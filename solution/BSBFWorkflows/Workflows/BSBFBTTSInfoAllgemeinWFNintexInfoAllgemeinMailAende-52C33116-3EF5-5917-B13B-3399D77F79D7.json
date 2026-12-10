@@ -662,7 +662,7 @@
               "type": "If",
               "runAfter": {},
               "expression": {
-                "and": [
+                "or": [
                   {
                     "equals": [
                       "@outputs('Element_aktuell_abrufen')?['statusCode']",

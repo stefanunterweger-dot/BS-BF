@@ -23,7 +23,9 @@ konnte ein Workflow andere Workflows auf diese Weise anstoßen.
 **Doppelversandschutz:** Flows, die bei Änderung starten, Mails senden und das Element selbst aktualisieren
 (typisch: Kennzeichen „Mail gesendet“ setzen), lesen das Element zu Beginn neu (*Element aktuell abrufen*).
 Ein Folgelauf sieht so das vom vorherigen Lauf gesetzte Kennzeichen und sendet nicht erneut. Wurde das Element
-vor dem Lauf gelöscht, endet der Lauf als *Abgebrochen* ohne Fehlermail. „Geändert von“ (`Editor`) wird weiter
+vor dem Lauf oder während einer Wartezeit gelöscht, endet der Lauf als *Abgebrochen* ohne Fehlermail.
+Nach einer Wartezeit wird die umschließende Bedingung (z. B. „MailAnforderer ist Ja“) am neu gelesenen Stand
+erneut geprüft; hat ein anderer Lauf das Kennzeichen inzwischen zurückgesetzt, wird nicht noch einmal gesendet. „Geändert von“ (`Editor`) wird weiter
 aus der auslösenden Änderung gelesen. Abschaltbar mit `"doppelversandSchutz": false` in `konfiguration/solution.json`.
 
 Bewusst **keine** Auslöser-Parallelität: Sie lässt sich nach dem Einschalten nicht mehr entfernen, senkt die
@@ -53,7 +55,7 @@ gelten die Startoptionen aus dem Nintex-Workflow, weil Nintex die SharePoint-Aut
 | Parallele Aktionen | parallele Zweige |
 | Switch | *Auswahl* (Switch) |
 | Zustandsautomat | linear als Folge von Bereichen; sonst Schleife *Bis* mit *Auswahl* |
-| Pause für (Delay) | *Verzögerung*; danach wird das Element neu abgerufen, damit Änderungen während der Wartezeit nicht überschrieben werden |
+| Pause für (Delay) | *Verzögerung*; danach wird das Element neu abgerufen (Änderungen während der Wartezeit bleiben erhalten) und die umschließende Bedingung erneut geprüft |
 | E-Mail senden | Office 365 Outlook *E-Mail senden (V2)* |
 | Liste abfragen | *Elemente abrufen* mit OData-Filter (aus CAML übersetzt), Seitenumbruch bis 5000 |
 | Sammlungsoperation „Verbinden“ | *Auswählen* + `join()` |

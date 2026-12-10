@@ -691,111 +691,128 @@
                     ]
                   }
                 },
-                "E-Mail_senden_-_an_angefordert_von": {
-                  "type": "OpenApiConnection",
-                  "inputs": {
-                    "host": {
-                      "connectionName": "shared_office365",
-                      "operationId": "SendEmailV2",
-                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_office365"
-                    },
-                    "parameters": {
-                      "emailMessage/To": "@if(empty(parameters('BS-BF Testmodus-Empfänger (bsbf_TestmodusEmpfaenger)')), if(empty(join(xpath(xml(concat('<r><v>', join(split(replace(replace(if(empty(variables('varElement')?['AngefordertVon']?['Email']), '', concat(variables('varElement')?['AngefordertVon']?['Email'], ';')), '&', '&amp;'), '<', '&lt;'), ';'), '</v><v>'), '</v></r>')), '/r/v[contains(., \"@\")]/text()'), ';')), parameters('BS-BF Ersatzempfänger (bsbf_Ersatzempfaenger)'), join(xpath(xml(concat('<r><v>', join(split(replace(replace(if(empty(variables('varElement')?['AngefordertVon']?['Email']), '', concat(variables('varElement')?['AngefordertVon']?['Email'], ';')), '&', '&amp;'), '<', '&lt;'), ';'), '</v><v>'), '</v></r>')), '/r/v[contains(., \"@\")]/text()'), ';')), parameters('BS-BF Testmodus-Empfänger (bsbf_TestmodusEmpfaenger)'))",
-                      "emailMessage/Subject": "@{if(empty(parameters('BS-BF Testmodus-Empfänger (bsbf_TestmodusEmpfaenger)')), '', '[TEST] ')}TA-@{variables('varElement')?['ID']} @{variables('varElement')?['Team']?['Value']}: \"@{variables('varElement')?['Title']}\" Statusinfo",
-                      "emailMessage/Body": "@{if(empty(parameters('BS-BF Testmodus-Empfänger (bsbf_TestmodusEmpfaenger)')), '', concat('<p style=\"background:#fff3cd;padding:6px;border:1px solid #e0c36c\">TESTMODUS – Empfänger im Echtbetrieb: An: ', join(xpath(xml(concat('<r><v>', join(split(replace(replace(if(empty(variables('varElement')?['AngefordertVon']?['Email']), '', concat(variables('varElement')?['AngefordertVon']?['Email'], ';')), '&', '&amp;'), '<', '&lt;'), ';'), '</v><v>'), '</v></r>')), '/r/v[contains(., \"@\")]/text()'), ';'), ' | Cc: ', '', '</p>'))}<p><span style='font-family: \"Segoe UI\",\"Segoe UI\",\"Segoe\",Tahoma,Helvetica,Arial,sans-serif; font-size: 9pt; background-color: yellow;' rtenodeid=\"242\">&lt;body bgcolor=\"#CCFF33\"&gt;</span><br style='font-family: \"Segoe UI\",\"Segoe UI\",\"Segoe\",Tahoma,Helvetica,Arial,sans-serif; font-size: 9pt;' rtenodeid=\"243\"><span style='font-family: \"Segoe UI\",\"Segoe UI\",\"Segoe\",Tahoma,Helvetica,Arial,sans-serif; font-size: 9pt;' rtenodeid=\"244\">Sg. Anforderer</span><br style='font-family: \"Segoe UI\",\"Segoe UI\",\"Segoe\",Tahoma,Helvetica,Arial,sans-serif; font-size: 9pt;' rtenodeid=\"253\"><span style='font-family: \"Segoe UI\",\"Segoe UI\",\"Segoe\",Tahoma,Helvetica,Arial,sans-serif; font-size: 9pt;' rtenodeid=\"254\">&nbsp;</span><br style='font-family: \"Segoe UI\",\"Segoe UI\",\"Segoe\",Tahoma,Helvetica,Arial,sans-serif; font-size: 9pt;' rtenodeid=\"255\"><span style='font-family: \"Segoe UI\",\"Segoe UI\",\"Segoe\",Tahoma,Helvetica,Arial,sans-serif; font-size: 9pt;' rtenodeid=\"256\">Die <strong rtenodeid=\"11\">Anforderung&nbsp;</strong></span><span style='font-family: \"Segoe UI\",\"Segoe UI\",\"Segoe\",Tahoma,Helvetica,Arial,sans-serif; font-size: 9pt;' rtenodeid=\"263\">wurde durch </span><span id=\"NWRTEReference1\" style='font-family: \"Segoe UI\",\"Segoe UI\",\"Segoe\",Tahoma,Helvetica,Arial,sans-serif; font-size: 9pt;' rtenodeid=\"264\">@{variables('varElement')?['GeaendertNamen']}</span><span style='font-family: \"Segoe UI\",\"Segoe UI\",\"Segoe\",Tahoma,Helvetica,Arial,sans-serif; font-size: 9pt;' rtenodeid=\"267\"> durchgeführt und&nbsp;hat den Status&nbsp;&nbsp;<span id=\"NWRTEReference1\" style=\"font-size: 11pt;\" rtenodeid=\"2\">@{variables('varElement')?['Status']?['Value']}</span></span><span style='color: red; font-family: \"Segoe UI\",\"Segoe UI\",\"Segoe\",Tahoma,Helvetica,Arial,sans-serif; font-size: 11pt;' rtenodeid=\"272\"><strong rtenodeid=\"10\">.</strong></span><br style='font-family: \"Segoe UI\",\"Segoe UI\",\"Segoe\",Tahoma,Helvetica,Arial,sans-serif; font-size: 9pt;' rtenodeid=\"274\"></p><p><span id=\"NWRTEReference1\" rtenodeid=\"2\">*** TA-<span id=\"NWRTEReference1\" rtenodeid=\"3\">@{variables('varElement')?['ID']}</span>&nbsp;***&nbsp;<span id=\"NWRTEReference3\">@{variables('varElement')?['Title']}</span>&nbsp;***</span></p><p><span id=\"NWRTEReference1\" style='font-family: \"Segoe UI\",\"Segoe UI\",\"Segoe\",Tahoma,Helvetica,Arial,sans-serif; font-size: 9pt;' rtenodeid=\"280\">@{variables('varElement')?['Body']}</span><span style='font-family: \"Segoe UI\",\"Segoe UI\",\"Segoe\",Tahoma,Helvetica,Arial,sans-serif; font-size: 9pt;' rtenodeid=\"283\">&nbsp;</span><br style='font-family: \"Segoe UI\",\"Segoe UI\",\"Segoe\",Tahoma,Helvetica,Arial,sans-serif; font-size: 9pt;' rtenodeid=\"284\"><br style='font-family: \"Segoe UI\",\"Segoe UI\",\"Segoe\",Tahoma,Helvetica,Arial,sans-serif; font-size: 9pt;' rtenodeid=\"285\"><strong style='font-family: \"Segoe UI\",\"Segoe UI\",\"Segoe\",Tahoma,Helvetica,Arial,sans-serif; font-size: 9pt;' rtenodeid=\"22\"><span style=\"text-decoration: underline;\" rtenodeid=\"14\">Status:</span> <strong>&nbsp;</strong><span id=\"NWRTEReference1\" style=\"color: green; text-decoration: underline;\" rtenodeid=\"8\">@{variables('varElement')?['Status']?['Value']}<span rtenodeid=\"10\"></span></span></strong><br style='color: green; font-family: \"Segoe UI\",\"Segoe UI\",\"Segoe\",Tahoma,Helvetica,Arial,sans-serif; font-size: 9pt;' rtenodeid=\"286\"><br><br style='font-family: \"Segoe UI\",\"Segoe UI\",\"Segoe\",Tahoma,Helvetica,Arial,sans-serif; font-size: 9pt;' rtenodeid=\"289\"><span style='font-family: \"Segoe UI\",\"Segoe UI\",\"Segoe\",Tahoma,Helvetica,Arial,sans-serif; font-size: 9pt;' rtenodeid=\"295\"><span style=\"color: red;\" rtenodeid=\"296\"><span style=\"color: rgb(68, 68, 68);\">Angefordert von/am:&nbsp;&nbsp;<span id=\"NWRTEReference1\" rtenodeid=\"2\">@{variables('varElement')?['AngefordertanNamen']}</span>&nbsp;/&nbsp;<span id=\"NWRTEReference1\" rtenodeid=\"3\">@{if(empty(variables('varElement')?['StartDate']), '', formatDateTime(convertFromUtc(variables('varElement')?['StartDate'], 'W. Europe Standard Time'), 'dd.MM.yyyy'))}</span><br></span><span style=\"color: rgb(68, 68, 68);\">Abgeschlossen durch: </span><span id=\"NWRTEReference1\">@{triggerBody()?['Editor']?['DisplayName']}</span></span></span><br style='font-family: \"Segoe UI\",\"Segoe UI\",\"Segoe\",Tahoma,Helvetica,Arial,sans-serif; font-size: 9pt;' rtenodeid=\"299\"><span style='font-family: \"Segoe UI\",\"Segoe UI\",\"Segoe\",Tahoma,Helvetica,Arial,sans-serif; font-size: 9pt; background-color: yellow;' rtenodeid=\"300\">&lt;/body&gt;</span><span style='font-family: \"Segoe UI\",\"Segoe UI\",\"Segoe\",Tahoma,Helvetica,Arial,sans-serif; font-size: 10pt; background-color: yellow;' rtenodeid=\"301\"></span></p>",
-                      "emailMessage/Importance": "Normal",
-                      "emailMessage/Attachments": "@variables('varAnhaenge')"
-                    },
-                    "authentication": "@parameters('$authentication')"
+                "Bedingung_-_nach_Wartezeit_weiterhin_MailAnforderer_ist_Ja": {
+                  "type": "If",
+                  "expression": {
+                    "and": [
+                      {
+                        "equals": [
+                          "@variables('varElement')?['MailAnforderer']?['Value']",
+                          "Ja"
+                        ]
+                      }
+                    ]
                   },
-                  "description": "Original-Empfänger: An=angefordert von; Cc=-",
+                  "actions": {
+                    "E-Mail_senden_-_an_angefordert_von": {
+                      "type": "OpenApiConnection",
+                      "inputs": {
+                        "host": {
+                          "connectionName": "shared_office365",
+                          "operationId": "SendEmailV2",
+                          "apiId": "/providers/Microsoft.PowerApps/apis/shared_office365"
+                        },
+                        "parameters": {
+                          "emailMessage/To": "@if(empty(parameters('BS-BF Testmodus-Empfänger (bsbf_TestmodusEmpfaenger)')), if(empty(join(xpath(xml(concat('<r><v>', join(split(replace(replace(if(empty(variables('varElement')?['AngefordertVon']?['Email']), '', concat(variables('varElement')?['AngefordertVon']?['Email'], ';')), '&', '&amp;'), '<', '&lt;'), ';'), '</v><v>'), '</v></r>')), '/r/v[contains(., \"@\")]/text()'), ';')), parameters('BS-BF Ersatzempfänger (bsbf_Ersatzempfaenger)'), join(xpath(xml(concat('<r><v>', join(split(replace(replace(if(empty(variables('varElement')?['AngefordertVon']?['Email']), '', concat(variables('varElement')?['AngefordertVon']?['Email'], ';')), '&', '&amp;'), '<', '&lt;'), ';'), '</v><v>'), '</v></r>')), '/r/v[contains(., \"@\")]/text()'), ';')), parameters('BS-BF Testmodus-Empfänger (bsbf_TestmodusEmpfaenger)'))",
+                          "emailMessage/Subject": "@{if(empty(parameters('BS-BF Testmodus-Empfänger (bsbf_TestmodusEmpfaenger)')), '', '[TEST] ')}TA-@{variables('varElement')?['ID']} @{variables('varElement')?['Team']?['Value']}: \"@{variables('varElement')?['Title']}\" Statusinfo",
+                          "emailMessage/Body": "@{if(empty(parameters('BS-BF Testmodus-Empfänger (bsbf_TestmodusEmpfaenger)')), '', concat('<p style=\"background:#fff3cd;padding:6px;border:1px solid #e0c36c\">TESTMODUS – Empfänger im Echtbetrieb: An: ', join(xpath(xml(concat('<r><v>', join(split(replace(replace(if(empty(variables('varElement')?['AngefordertVon']?['Email']), '', concat(variables('varElement')?['AngefordertVon']?['Email'], ';')), '&', '&amp;'), '<', '&lt;'), ';'), '</v><v>'), '</v></r>')), '/r/v[contains(., \"@\")]/text()'), ';'), ' | Cc: ', '', '</p>'))}<p><span style='font-family: \"Segoe UI\",\"Segoe UI\",\"Segoe\",Tahoma,Helvetica,Arial,sans-serif; font-size: 9pt; background-color: yellow;' rtenodeid=\"242\">&lt;body bgcolor=\"#CCFF33\"&gt;</span><br style='font-family: \"Segoe UI\",\"Segoe UI\",\"Segoe\",Tahoma,Helvetica,Arial,sans-serif; font-size: 9pt;' rtenodeid=\"243\"><span style='font-family: \"Segoe UI\",\"Segoe UI\",\"Segoe\",Tahoma,Helvetica,Arial,sans-serif; font-size: 9pt;' rtenodeid=\"244\">Sg. Anforderer</span><br style='font-family: \"Segoe UI\",\"Segoe UI\",\"Segoe\",Tahoma,Helvetica,Arial,sans-serif; font-size: 9pt;' rtenodeid=\"253\"><span style='font-family: \"Segoe UI\",\"Segoe UI\",\"Segoe\",Tahoma,Helvetica,Arial,sans-serif; font-size: 9pt;' rtenodeid=\"254\">&nbsp;</span><br style='font-family: \"Segoe UI\",\"Segoe UI\",\"Segoe\",Tahoma,Helvetica,Arial,sans-serif; font-size: 9pt;' rtenodeid=\"255\"><span style='font-family: \"Segoe UI\",\"Segoe UI\",\"Segoe\",Tahoma,Helvetica,Arial,sans-serif; font-size: 9pt;' rtenodeid=\"256\">Die <strong rtenodeid=\"11\">Anforderung&nbsp;</strong></span><span style='font-family: \"Segoe UI\",\"Segoe UI\",\"Segoe\",Tahoma,Helvetica,Arial,sans-serif; font-size: 9pt;' rtenodeid=\"263\">wurde durch </span><span id=\"NWRTEReference1\" style='font-family: \"Segoe UI\",\"Segoe UI\",\"Segoe\",Tahoma,Helvetica,Arial,sans-serif; font-size: 9pt;' rtenodeid=\"264\">@{variables('varElement')?['GeaendertNamen']}</span><span style='font-family: \"Segoe UI\",\"Segoe UI\",\"Segoe\",Tahoma,Helvetica,Arial,sans-serif; font-size: 9pt;' rtenodeid=\"267\"> durchgeführt und&nbsp;hat den Status&nbsp;&nbsp;<span id=\"NWRTEReference1\" style=\"font-size: 11pt;\" rtenodeid=\"2\">@{variables('varElement')?['Status']?['Value']}</span></span><span style='color: red; font-family: \"Segoe UI\",\"Segoe UI\",\"Segoe\",Tahoma,Helvetica,Arial,sans-serif; font-size: 11pt;' rtenodeid=\"272\"><strong rtenodeid=\"10\">.</strong></span><br style='font-family: \"Segoe UI\",\"Segoe UI\",\"Segoe\",Tahoma,Helvetica,Arial,sans-serif; font-size: 9pt;' rtenodeid=\"274\"></p><p><span id=\"NWRTEReference1\" rtenodeid=\"2\">*** TA-<span id=\"NWRTEReference1\" rtenodeid=\"3\">@{variables('varElement')?['ID']}</span>&nbsp;***&nbsp;<span id=\"NWRTEReference3\">@{variables('varElement')?['Title']}</span>&nbsp;***</span></p><p><span id=\"NWRTEReference1\" style='font-family: \"Segoe UI\",\"Segoe UI\",\"Segoe\",Tahoma,Helvetica,Arial,sans-serif; font-size: 9pt;' rtenodeid=\"280\">@{variables('varElement')?['Body']}</span><span style='font-family: \"Segoe UI\",\"Segoe UI\",\"Segoe\",Tahoma,Helvetica,Arial,sans-serif; font-size: 9pt;' rtenodeid=\"283\">&nbsp;</span><br style='font-family: \"Segoe UI\",\"Segoe UI\",\"Segoe\",Tahoma,Helvetica,Arial,sans-serif; font-size: 9pt;' rtenodeid=\"284\"><br style='font-family: \"Segoe UI\",\"Segoe UI\",\"Segoe\",Tahoma,Helvetica,Arial,sans-serif; font-size: 9pt;' rtenodeid=\"285\"><strong style='font-family: \"Segoe UI\",\"Segoe UI\",\"Segoe\",Tahoma,Helvetica,Arial,sans-serif; font-size: 9pt;' rtenodeid=\"22\"><span style=\"text-decoration: underline;\" rtenodeid=\"14\">Status:</span> <strong>&nbsp;</strong><span id=\"NWRTEReference1\" style=\"color: green; text-decoration: underline;\" rtenodeid=\"8\">@{variables('varElement')?['Status']?['Value']}<span rtenodeid=\"10\"></span></span></strong><br style='color: green; font-family: \"Segoe UI\",\"Segoe UI\",\"Segoe\",Tahoma,Helvetica,Arial,sans-serif; font-size: 9pt;' rtenodeid=\"286\"><br><br style='font-family: \"Segoe UI\",\"Segoe UI\",\"Segoe\",Tahoma,Helvetica,Arial,sans-serif; font-size: 9pt;' rtenodeid=\"289\"><span style='font-family: \"Segoe UI\",\"Segoe UI\",\"Segoe\",Tahoma,Helvetica,Arial,sans-serif; font-size: 9pt;' rtenodeid=\"295\"><span style=\"color: red;\" rtenodeid=\"296\"><span style=\"color: rgb(68, 68, 68);\">Angefordert von/am:&nbsp;&nbsp;<span id=\"NWRTEReference1\" rtenodeid=\"2\">@{variables('varElement')?['AngefordertanNamen']}</span>&nbsp;/&nbsp;<span id=\"NWRTEReference1\" rtenodeid=\"3\">@{if(empty(variables('varElement')?['StartDate']), '', formatDateTime(convertFromUtc(variables('varElement')?['StartDate'], 'W. Europe Standard Time'), 'dd.MM.yyyy'))}</span><br></span><span style=\"color: rgb(68, 68, 68);\">Abgeschlossen durch: </span><span id=\"NWRTEReference1\">@{triggerBody()?['Editor']?['DisplayName']}</span></span></span><br style='font-family: \"Segoe UI\",\"Segoe UI\",\"Segoe\",Tahoma,Helvetica,Arial,sans-serif; font-size: 9pt;' rtenodeid=\"299\"><span style='font-family: \"Segoe UI\",\"Segoe UI\",\"Segoe\",Tahoma,Helvetica,Arial,sans-serif; font-size: 9pt; background-color: yellow;' rtenodeid=\"300\">&lt;/body&gt;</span><span style='font-family: \"Segoe UI\",\"Segoe UI\",\"Segoe\",Tahoma,Helvetica,Arial,sans-serif; font-size: 10pt; background-color: yellow;' rtenodeid=\"301\"></span></p>",
+                          "emailMessage/Importance": "Normal",
+                          "emailMessage/Attachments": "@variables('varAnhaenge')"
+                        },
+                        "authentication": "@parameters('$authentication')"
+                      },
+                      "description": "Original-Empfänger: An=angefordert von; Cc=-",
+                      "runAfter": {}
+                    },
+                    "Element_aktualisieren_-_MailSendeInfo": {
+                      "type": "OpenApiConnection",
+                      "inputs": {
+                        "host": {
+                          "connectionName": "shared_sharepointonline",
+                          "operationId": "PatchItem",
+                          "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline"
+                        },
+                        "parameters": {
+                          "dataset": "@parameters('BS-BF Web BT-TS URL (bsbf_Web_BT_TS)')",
+                          "item/MailSendeInfo": "@variables('varElement')?['AngefordertVon']?['Email']",
+                          "item/Team/Value": "@variables('varElement')?['Team']?['Value']",
+                          "item/AngefordertVon/Claims": "@variables('varElement')?['AngefordertVon']?['Claims']",
+                          "item/AssignedTo": "@variables('varElement')?['AssignedTo']",
+                          "item/Title": "@variables('varElement')?['Title']",
+                          "item/Body": "@variables('varElement')?['Body']",
+                          "item/Aufwand": "@variables('varElement')?['Aufwand']",
+                          "item/DueDate": "@variables('varElement')?['DueDate']",
+                          "item/MailAnforderer/Value": "@variables('varElement')?['MailAnforderer']?['Value']",
+                          "table": "@parameters('BS-BF Liste BT-TS - Team Aufgaben (bsbf_Liste_BT_TS_Team_Aufgaben)')",
+                          "id": "@variables('varElement')?['ID']"
+                        },
+                        "authentication": "@parameters('$authentication')"
+                      },
+                      "description": "Felder: MailSendeInfo",
+                      "runAfter": {
+                        "E-Mail_senden_-_an_angefordert_von": [
+                          "Succeeded"
+                        ]
+                      }
+                    },
+                    "Elementdaten_nachführen_-_MailSendeInfo": {
+                      "type": "SetVariable",
+                      "inputs": {
+                        "name": "varElement",
+                        "value": "@body('Element_aktualisieren_-_MailSendeInfo')"
+                      },
+                      "runAfter": {
+                        "Element_aktualisieren_-_MailSendeInfo": [
+                          "Succeeded"
+                        ]
+                      }
+                    },
+                    "Element_aktualisieren_-_MailAnforderer": {
+                      "type": "OpenApiConnection",
+                      "inputs": {
+                        "host": {
+                          "connectionName": "shared_sharepointonline",
+                          "operationId": "PatchItem",
+                          "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline"
+                        },
+                        "parameters": {
+                          "dataset": "@parameters('BS-BF Web BT-TS URL (bsbf_Web_BT_TS)')",
+                          "item/MailAnforderer/Value": "Nein",
+                          "item/Team/Value": "@variables('varElement')?['Team']?['Value']",
+                          "item/AngefordertVon/Claims": "@variables('varElement')?['AngefordertVon']?['Claims']",
+                          "item/AssignedTo": "@variables('varElement')?['AssignedTo']",
+                          "item/Title": "@variables('varElement')?['Title']",
+                          "item/Body": "@variables('varElement')?['Body']",
+                          "item/Aufwand": "@variables('varElement')?['Aufwand']",
+                          "item/DueDate": "@variables('varElement')?['DueDate']",
+                          "table": "@parameters('BS-BF Liste BT-TS - Team Aufgaben (bsbf_Liste_BT_TS_Team_Aufgaben)')",
+                          "id": "@variables('varElement')?['ID']"
+                        },
+                        "authentication": "@parameters('$authentication')"
+                      },
+                      "description": "Felder: MailAnforderer",
+                      "runAfter": {
+                        "Elementdaten_nachführen_-_MailSendeInfo": [
+                          "Succeeded"
+                        ]
+                      }
+                    },
+                    "Elementdaten_nachführen_-_MailAnforderer": {
+                      "type": "SetVariable",
+                      "inputs": {
+                        "name": "varElement",
+                        "value": "@body('Element_aktualisieren_-_MailAnforderer')"
+                      },
+                      "runAfter": {
+                        "Element_aktualisieren_-_MailAnforderer": [
+                          "Succeeded"
+                        ]
+                      }
+                    }
+                  },
+                  "description": "Doppelversandschutz: Bedingung nach der Wartezeit am aktuellen Stand erneut prüfen (Original: Feld[MailAnforderer:Choice] Equal \"Ja\").",
                   "runAfter": {
                     "Elementdaten_nachführen_-_nach_Wartezeit": [
-                      "Succeeded"
-                    ]
-                  }
-                },
-                "Element_aktualisieren_-_MailSendeInfo": {
-                  "type": "OpenApiConnection",
-                  "inputs": {
-                    "host": {
-                      "connectionName": "shared_sharepointonline",
-                      "operationId": "PatchItem",
-                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline"
-                    },
-                    "parameters": {
-                      "dataset": "@parameters('BS-BF Web BT-TS URL (bsbf_Web_BT_TS)')",
-                      "item/MailSendeInfo": "@variables('varElement')?['AngefordertVon']?['Email']",
-                      "item/Team/Value": "@variables('varElement')?['Team']?['Value']",
-                      "item/AngefordertVon/Claims": "@variables('varElement')?['AngefordertVon']?['Claims']",
-                      "item/AssignedTo": "@variables('varElement')?['AssignedTo']",
-                      "item/Title": "@variables('varElement')?['Title']",
-                      "item/Body": "@variables('varElement')?['Body']",
-                      "item/Aufwand": "@variables('varElement')?['Aufwand']",
-                      "item/DueDate": "@variables('varElement')?['DueDate']",
-                      "item/MailAnforderer/Value": "@variables('varElement')?['MailAnforderer']?['Value']",
-                      "table": "@parameters('BS-BF Liste BT-TS - Team Aufgaben (bsbf_Liste_BT_TS_Team_Aufgaben)')",
-                      "id": "@variables('varElement')?['ID']"
-                    },
-                    "authentication": "@parameters('$authentication')"
-                  },
-                  "description": "Felder: MailSendeInfo",
-                  "runAfter": {
-                    "E-Mail_senden_-_an_angefordert_von": [
-                      "Succeeded"
-                    ]
-                  }
-                },
-                "Elementdaten_nachführen_-_MailSendeInfo": {
-                  "type": "SetVariable",
-                  "inputs": {
-                    "name": "varElement",
-                    "value": "@body('Element_aktualisieren_-_MailSendeInfo')"
-                  },
-                  "runAfter": {
-                    "Element_aktualisieren_-_MailSendeInfo": [
-                      "Succeeded"
-                    ]
-                  }
-                },
-                "Element_aktualisieren_-_MailAnforderer": {
-                  "type": "OpenApiConnection",
-                  "inputs": {
-                    "host": {
-                      "connectionName": "shared_sharepointonline",
-                      "operationId": "PatchItem",
-                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline"
-                    },
-                    "parameters": {
-                      "dataset": "@parameters('BS-BF Web BT-TS URL (bsbf_Web_BT_TS)')",
-                      "item/MailAnforderer/Value": "Nein",
-                      "item/Team/Value": "@variables('varElement')?['Team']?['Value']",
-                      "item/AngefordertVon/Claims": "@variables('varElement')?['AngefordertVon']?['Claims']",
-                      "item/AssignedTo": "@variables('varElement')?['AssignedTo']",
-                      "item/Title": "@variables('varElement')?['Title']",
-                      "item/Body": "@variables('varElement')?['Body']",
-                      "item/Aufwand": "@variables('varElement')?['Aufwand']",
-                      "item/DueDate": "@variables('varElement')?['DueDate']",
-                      "table": "@parameters('BS-BF Liste BT-TS - Team Aufgaben (bsbf_Liste_BT_TS_Team_Aufgaben)')",
-                      "id": "@variables('varElement')?['ID']"
-                    },
-                    "authentication": "@parameters('$authentication')"
-                  },
-                  "description": "Felder: MailAnforderer",
-                  "runAfter": {
-                    "Elementdaten_nachführen_-_MailSendeInfo": [
-                      "Succeeded"
-                    ]
-                  }
-                },
-                "Elementdaten_nachführen_-_MailAnforderer": {
-                  "type": "SetVariable",
-                  "inputs": {
-                    "name": "varElement",
-                    "value": "@body('Element_aktualisieren_-_MailAnforderer')"
-                  },
-                  "runAfter": {
-                    "Element_aktualisieren_-_MailAnforderer": [
                       "Succeeded"
                     ]
                   }
@@ -832,10 +849,16 @@
               "type": "If",
               "runAfter": {},
               "expression": {
-                "and": [
+                "or": [
                   {
                     "equals": [
                       "@outputs('Element_aktuell_abrufen')?['statusCode']",
+                      404
+                    ]
+                  },
+                  {
+                    "equals": [
+                      "@outputs('Element_nach_Wartezeit_neu_abrufen')?['statusCode']",
                       404
                     ]
                   }

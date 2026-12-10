@@ -18,14 +18,14 @@ Automatisch erzeugt von `werkzeuge/build.py` aus dem Export `WFExport_20261210_1
 | [BS-BF \| BT/TS \| InfoIntern \| WF-Nintex_InfoIntern_Mail_neu](flows/BS_BF_BT_TS_InfoIntern_WF_Nintex_InfoIntern_Mail_neu.md) | Nintex | beim Erstellen | 14 | 3 | 2 |
 | [BS-BF \| BT/TS \| InfoIntern \| WF-Nintex_InfoIntern_Mail_Ändern](flows/BS_BF_BT_TS_InfoIntern_WF_Nintex_InfoIntern_Mail_Aendern.md) | Nintex | beim Ändern | 19 | 4 | 2 |
 | [BS-BF \| BT/TS \| MFD_Info \| NWF_MFD-Info_Mail-Erstellt](flows/BS_BF_BT_TS_MFD_Info_NWF_MFD_Info_Mail_Erstellt.md) | Nintex | beim Erstellen | 24 | 3 | 3 |
-| [BS-BF \| BT/TS \| MFD_Info \| NWF_MFD-Info_Mail-Ändern](flows/BS_BF_BT_TS_MFD_Info_NWF_MFD_Info_Mail_Aendern.md) | Nintex | beim Ändern | 32 | 4 | 4 |
+| [BS-BF \| BT/TS \| MFD_Info \| NWF_MFD-Info_Mail-Ändern](flows/BS_BF_BT_TS_MFD_Info_NWF_MFD_Info_Mail_Aendern.md) | Nintex | beim Ändern | 33 | 5 | 4 |
 | [BS-BF \| BT/TS \| MX_Info \| WF_MX-Info_Mail-Erstellt](flows/BS_BF_BT_TS_MX_Info_WF_MX_Info_Mail_Erstellt.md) | Nintex | beim Erstellen | 22 | 3 | 2 |
 | [BS-BF \| BT/TS \| MX_Info \| WF_MX-Info_Mail-Ändern](flows/BS_BF_BT_TS_MX_Info_WF_MX_Info_Mail_Aendern.md) | Nintex | beim Ändern | 26 | 4 | 2 |
 | [BS-BF \| BT/TS \| SSP-Info \| NWF-SprSp-Info_Mail](flows/BS_BF_BT_TS_SSP_Info_NWF_SprSp_Info_Mail.md) | Nintex | beim Erstellen und Ändern | 44 | 6 | 5 |
 | [BS-BF \| BT/TS \| Störungshilfe \| WF_Stoerungshilfe_Mail_erstellt](flows/BS_BF_BT_TS_Stoerungshilfe_WF_Stoerungshilfe_Mail_erstellt.md) | Nintex | beim Erstellen | 8 | 3 | 0 |
 | [BS-BF \| BT/TS \| Störungshilfe \| WF_Stoerungshilfe_Mail_ändern](flows/BS_BF_BT_TS_Stoerungshilfe_WF_Stoerungshilfe_Mail_aendern.md) | Nintex | beim Ändern | 9 | 3 | 0 |
-| [BS-BF \| BT/TS \| Team Aufgaben \| NWF_BS-TBF-BK-Team-Aufgaben_Mail_erstellt](flows/BS_BF_BT_TS_Team_Aufgaben_NWF_BS_TBF_BK_Team_Aufgaben_Mail_erstellt.md) | Nintex | beim Erstellen | 36 | 4 | 3 |
-| [BS-BF \| BT/TS \| Team Aufgaben \| NWF_BS-TBF-BK-Team-Aufgaben_Mail_geändert](flows/BS_BF_BT_TS_Team_Aufgaben_NWF_BS_TBF_BK_Team_Aufgaben_Mail_geaendert.md) | Nintex | beim Ändern | 39 | 4 | 3 |
+| [BS-BF \| BT/TS \| Team Aufgaben \| NWF_BS-TBF-BK-Team-Aufgaben_Mail_erstellt](flows/BS_BF_BT_TS_Team_Aufgaben_NWF_BS_TBF_BK_Team_Aufgaben_Mail_erstellt.md) | Nintex | beim Erstellen | 39 | 4 | 3 |
+| [BS-BF \| BT/TS \| Team Aufgaben \| NWF_BS-TBF-BK-Team-Aufgaben_Mail_geändert](flows/BS_BF_BT_TS_Team_Aufgaben_NWF_BS_TBF_BK_Team_Aufgaben_Mail_geaendert.md) | Nintex | beim Ändern | 40 | 4 | 3 |
 | [BS-BF \| BT/TS \| ÖBB-Task \| Mail_an_Anforderer](flows/BS_BF_BT_TS_OeBB_Task_Mail_an_Anforderer.md) | Nintex | beim Ändern | 21 | 4 | 4 |
 | [BS-BF \| BT/TS \| ÖBB-Task \| NWF_OEBBTasks_MailVersand](flows/BS_BF_BT_TS_OeBB_Task_NWF_OEBBTasks_MailVersand.md) | Nintex | beim Erstellen und Ändern | 279 | 6 | 7 |
 | [BS-BF \| BT/TS \| ÖBB-Task \| NWF_setOeBBID](flows/BS_BF_BT_TS_OeBB_Task_NWF_setOeBBID.md) | Nintex | beim Erstellen und Ändern | 7 | 3 | 3 |

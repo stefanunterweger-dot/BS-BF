@@ -90,6 +90,8 @@ class FlowGenerator:
         self.used_fields = set()
         self.need_checkin = False
         self.display_shadow = {}   # Personenvariable -> Variable mit Anzeigenamen
+        self.cond_stack = []       # umschließende Bedingungen (None = Sonst-Zweig)
+        self.refetch_names = []    # Neuabruf-Aktionen (404 = Element gelöscht)
 
     # ------------------------------------------------------------------ Namen
     def name(self, text):
@@ -581,8 +583,21 @@ class FlowGenerator:
     def emit_seq(self, node):
         units = []
         items = self.merge_updates(node['items'])
-        for n in items:
+        for i, n in enumerate(items):
             units.extend(self.emit(n))
+            rest = items[i + 1:]
+            if (n['k'] == 'delay' and rest and self.item_mode == 'var' and self.ctx.list_title
+                    and self.cond_stack and self.cond_stack[-1] is not None):
+                # Nach der Wartezeit die umschließende Bedingung am neu gelesenen Stand erneut prüfen:
+                # Ein paralleler Lauf kann das Kennzeichen inzwischen zurückgesetzt haben (Doppelversand).
+                c = self.cond_stack[-1]
+                cn = self.name('Bedingung - nach Wartezeit weiterhin ' + self.cond_label(c))
+                act = {'type': 'If', 'expression': self.cond_wrap(self.cond(c)),
+                       'actions': self.container_actions(self.emit_seq({'k': 'seq', 'items': rest})),
+                       'description': 'Doppelversandschutz: Bedingung nach der Wartezeit am aktuellen Stand erneut '
+                                      'prüfen (Original: ' + cond_text(c)[:300] + ').'}
+                units.append(Unit(cn, act))
+                break
         return units
 
     def merge_updates(self, items):
@@ -644,8 +659,16 @@ class FlowGenerator:
     def emit_if(self, node):
         label = self.cond_label(node['cond'])
         n = self.name('Bedingung - ' + label)
-        then_units = self.emit(node['then'])
-        else_units = self.emit(node['else_']) if node.get('else_') else []
+        self.cond_stack.append(node['cond'])
+        try:
+            then_units = self.emit(node['then'])
+        finally:
+            self.cond_stack.pop()
+        self.cond_stack.append(None)
+        try:
+            else_units = self.emit(node['else_']) if node.get('else_') else []
+        finally:
+            self.cond_stack.pop()
         act = {'type': 'If', 'expression': self.cond_wrap(self.cond(node['cond'])),
                'actions': self.container_actions(then_units)}
         if else_units:
@@ -956,6 +979,7 @@ class FlowGenerator:
                 params['view'] = '@' + self.param(self.ctx.p_view)
             act = self.sp_action('GetFileItem' if self.ctx.is_library else 'GetItem', params)
             act['description'] = 'Wie in Nintex: nach der Wartezeit mit dem aktuellen Stand des Elements weiterarbeiten.'
+            self.refetch_names.append(g)
             units.append(Unit(g, act))
             units.append(Unit(self.name('Elementdaten nachführen - nach Wartezeit'),
                               {'type': 'SetVariable', 'inputs': {'name': 'varElement', 'value': "@body(%s)" % q(g)}}))
@@ -1229,7 +1253,7 @@ class FlowGenerator:
             act = self.sp_action('GetFileItem' if c.is_library else 'GetItem', params)
             act['description'] = ('Aktuellen Stand lesen (Doppelversandschutz): Ein Folgelauf sieht so die Kennzeichen, '
                                   'die ein vorheriger Lauf gesetzt hat, und sendet nicht erneut.')
-            self.refetch_name = g
+            self.refetch_names.insert(0, g)
             try_units.append(Unit(g, act))
             try_units.append(Unit(self.name('Elementdaten nachführen - aktueller Stand'),
                                   {'type': 'SetVariable', 'inputs': {'name': 'varElement', 'value': "@body(%s)" % q(g)}}))
@@ -1333,12 +1357,12 @@ class FlowGenerator:
         term = {'type': 'Terminate', 'runAfter': {cond_name: ['Succeeded', 'Failed', 'Skipped', 'TimedOut']},
                 'inputs': {'runStatus': 'Failed', 'runError': {'code': 'Fehler', 'message': 'Der Hauptablauf ist fehlgeschlagen.'}}}
         inner = {cond_name: cond, term_name: term}
-        rf = getattr(self, 'refetch_name', None)
-        if rf:
+        if self.refetch_names:
             del_name = 'Bedingung_-_Element_inzwischen_gelöscht'
             inner = {del_name: {
                 'type': 'If', 'runAfter': {},
-                'expression': {'and': [{'equals': ["@outputs(%s)?['statusCode']" % q(rf), 404]}]},
+                'expression': {'or': [{'equals': ["@outputs(%s)?['statusCode']" % q(rf), 404]}
+                                      for rf in self.refetch_names]},
                 'actions': {'Beenden_-_Element_gelöscht': {
                     'type': 'Terminate', 'runAfter': {},
                     'inputs': {'runStatus': 'Cancelled'},

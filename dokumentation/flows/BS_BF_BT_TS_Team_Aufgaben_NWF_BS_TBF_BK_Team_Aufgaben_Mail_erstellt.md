@@ -6,7 +6,7 @@
 | Liste | Team Aufgaben |
 | Ursprung | Nintex-Workflow „NWF_BS-TBF-BK-Team-Aufgaben_Mail_erstellt“ |
 | Start | beim Erstellen |
-| Aktionen | 36 |
+| Aktionen | 39 |
 | Flow-ID | `f364a5e1-d7cd-5e22-a6aa-c17d5c5df3c8` |
 
 ## Hinweise zur Umsetzung
@@ -84,12 +84,15 @@ WENN Feld[MailAnforderer:Choice] Equal "Ja"
 - `Verzögerung_-_15_Minuten`
 - `Element_nach_Wartezeit_neu_abrufen`
 - `Elementdaten_nachführen_-_nach_Wartezeit`
+- `Bedingung_-_nach_Wartezeit_weiterhin_MailAnforderer_ist_Ja`
 - `E-Mail_senden_-_an_angefordert_von`
 - `Element_aktualisieren_-_MailSendeInfo`
 - `Elementdaten_nachführen_-_MailSendeInfo`
 - `Element_aktualisieren_-_MailAnforderer`
 - `Elementdaten_nachführen_-_MailAnforderer`
 - `Fehler_-_Behandlung`
+- `Bedingung_-_Element_inzwischen_gelöscht`
+- `Beenden_-_Element_gelöscht`
 - `Bedingung_-_Fehler-Empfänger_hinterlegt`
 - `Fehlermail_an_Administratoren_senden`
 - `Beenden_-_Fehlgeschlagen`

@@ -6,7 +6,7 @@
 | Liste | MFD_Info |
 | Ursprung | Nintex-Workflow „NWF_MFD-Info_Mail-Ändern“ |
 | Start | beim Ändern |
-| Aktionen | 32 |
+| Aktionen | 33 |
 | Flow-ID | `37b410a1-b1c0-5931-a623-f92d426486f2` |
 
 ## Hinweise zur Umsetzung
@@ -91,6 +91,7 @@ PROTOKOLL "Änderungsmail NEIN? = {Feld:Aenderungsmail}"
 - `Verzögerung_-_1_Minuten`
 - `Element_nach_Wartezeit_neu_abrufen`
 - `Elementdaten_nachführen_-_nach_Wartezeit`
+- `Bedingung_-_nach_Wartezeit_weiterhin_Änderungsmail_ist_Ja`
 - `Element_aktualisieren_-_Änderungsmail`
 - `Elementdaten_nachführen_-_Änderungsmail`
 - `E-Mail_senden_-_an_g940576_5`
