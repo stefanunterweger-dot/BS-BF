@@ -6,7 +6,7 @@
 | Liste | Betriebstagebuch |
 | Ursprung | Nintex-Workflow „NWF_Betriebstagebuch_GSMR“ |
 | Start | beim Erstellen und Ändern |
-| Aktionen | 17 |
+| Aktionen | 19 |
 | Flow-ID | `f5a5b1b1-67a3-5570-b49e-5f1437e0ca58` |
 
 ## Hinweise zur Umsetzung
@@ -49,6 +49,8 @@ FELD SETZEN aenderungamail (Choice) = "Ja"
 - `Element_aktualisieren_-_Änderungsmail`
 - `Elementdaten_nachführen_-_Änderungsmail`
 - `Fehler_-_Behandlung`
+- `Bedingung_-_Element_inzwischen_gelöscht`
+- `Beenden_-_Element_gelöscht`
 - `Bedingung_-_Fehler-Empfänger_hinterlegt`
 - `Fehlermail_an_Administratoren_senden`
 - `Beenden_-_Fehlgeschlagen`

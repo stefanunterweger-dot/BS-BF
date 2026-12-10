@@ -129,6 +129,9 @@ class FlowGenerator:
         own_item = base is None
         if own_item:
             self.used_fields.add(field)
+        if own_item and field == 'Editor' and self.item_mode == 'var' and self.ctx.trigger not in ('manual', 'schedule'):
+            # Bearbeiter der auslösenden Änderung (wie Nintex), nicht der nach Neuabruf/Aktualisierung
+            base = 'triggerBody()'
         base = base or self.item_base()
         info = self.field_info(field, list_id)
         ftype = info['type'] or ftype_hint
@@ -1085,7 +1088,6 @@ class FlowGenerator:
     def override(self):
         ov = dict((self.ctx.config.get('ausloeserAnpassungen') or {}).get(self.ctx.flow_name) or {})
         if getattr(self, 'auto_guard', False) and self.ctx.config.get('doppelversandSchutz', True):
-            ov.setdefault('parallelitaet', 1)
             ov.setdefault('neuAbrufen', True)
         return ov
 
@@ -1225,8 +1227,9 @@ class FlowGenerator:
             if c.p_view:
                 params['view'] = '@' + self.param(c.p_view)
             act = self.sp_action('GetFileItem' if c.is_library else 'GetItem', params)
-            act['description'] = ('Aktuellen Stand lesen: Läufe sind nacheinander geschaltet, ein Folgelauf sieht so '
-                                  'die Änderungen des vorherigen (verhindert doppelte Mails).')
+            act['description'] = ('Aktuellen Stand lesen (Doppelversandschutz): Ein Folgelauf sieht so die Kennzeichen, '
+                                  'die ein vorheriger Lauf gesetzt hat, und sendet nicht erneut.')
+            self.refetch_name = g
             try_units.append(Unit(g, act))
             try_units.append(Unit(self.name('Elementdaten nachführen - aktueller Stand'),
                                   {'type': 'SetVariable', 'inputs': {'name': 'varElement', 'value': "@body(%s)" % q(g)}}))
@@ -1329,8 +1332,21 @@ class FlowGenerator:
                 'actions': {mail_name: mail}}
         term = {'type': 'Terminate', 'runAfter': {cond_name: ['Succeeded', 'Failed', 'Skipped', 'TimedOut']},
                 'inputs': {'runStatus': 'Failed', 'runError': {'code': 'Fehler', 'message': 'Der Hauptablauf ist fehlgeschlagen.'}}}
+        inner = {cond_name: cond, term_name: term}
+        rf = getattr(self, 'refetch_name', None)
+        if rf:
+            del_name = 'Bedingung_-_Element_inzwischen_gelöscht'
+            inner = {del_name: {
+                'type': 'If', 'runAfter': {},
+                'expression': {'and': [{'equals': ["@outputs(%s)?['statusCode']" % q(rf), 404]}]},
+                'actions': {'Beenden_-_Element_gelöscht': {
+                    'type': 'Terminate', 'runAfter': {},
+                    'inputs': {'runStatus': 'Cancelled'},
+                    'description': 'Das Element wurde vor dem Lauf gelöscht – nichts zu tun, keine Fehlermail.'}},
+                'else': {'actions': inner},
+                'description': 'Gelöschtes Element ist kein Fehler (Neuabruf liefert 404).'}}
         return {'type': 'Scope', 'runAfter': {try_name: ['Failed', 'TimedOut']},
-                'actions': {cond_name: cond, term_name: term},
+                'actions': inner,
                 'description': 'Fehlerbehandlung (Try/Catch nach Microsoft-Empfehlung): Benachrichtigung und Lauf als fehlgeschlagen markieren.'}
 
     def parameters_block(self):

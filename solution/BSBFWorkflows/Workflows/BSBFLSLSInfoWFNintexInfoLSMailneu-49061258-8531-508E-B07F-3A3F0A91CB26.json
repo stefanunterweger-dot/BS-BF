@@ -216,7 +216,7 @@
                 },
                 "parameters": {
                   "dataset": "@parameters('BS-BF Web LS URL (bsbf_Web_LS)')",
-                  "item/BesitzerNamen": "@variables('varElement')?['Editor']?['DisplayName']",
+                  "item/BesitzerNamen": "@triggerBody()?['Editor']?['DisplayName']",
                   "item/Title": "@variables('varElement')?['Title']",
                   "item/EventDate": "@variables('varElement')?['EventDate']",
                   "item/EndDate": "@variables('varElement')?['EndDate']",

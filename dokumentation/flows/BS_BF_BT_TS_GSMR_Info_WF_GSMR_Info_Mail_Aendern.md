@@ -6,7 +6,7 @@
 | Liste | GSMR_Info |
 | Ursprung | Nintex-Workflow „WF_GSMR-Info_Mail-Ändern“ |
 | Start | beim Ändern |
-| Aktionen | 14 |
+| Aktionen | 16 |
 | Flow-ID | `dd344ea5-39f5-5cfa-8433-4522d5ca5538` |
 
 ## Hinweise zur Umsetzung
@@ -36,6 +36,8 @@ FELD SETZEN Aenderungsmail (Choice) = "Nein"
 - `Element_aktualisieren_-_Änderungsmail`
 - `Elementdaten_nachführen_-_Änderungsmail`
 - `Fehler_-_Behandlung`
+- `Bedingung_-_Element_inzwischen_gelöscht`
+- `Beenden_-_Element_gelöscht`
 - `Bedingung_-_Fehler-Empfänger_hinterlegt`
 - `Fehlermail_an_Administratoren_senden`
 - `Beenden_-_Fehlgeschlagen`

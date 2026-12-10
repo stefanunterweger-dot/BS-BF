@@ -6,7 +6,7 @@
 | Liste | InfoIntern |
 | Ursprung | Nintex-Workflow „WF-Nintex_InfoIntern_Mail_Ändern“ |
 | Start | beim Ändern |
-| Aktionen | 17 |
+| Aktionen | 19 |
 | Flow-ID | `ca3abe57-f403-55ab-a04b-74014146874a` |
 
 ## Hinweise zur Umsetzung
@@ -41,6 +41,8 @@ FELD SETZEN Aenderungsmail (Choice) = "Nein"
 - `Element_aktualisieren_-_Änderungs-Mail`
 - `Elementdaten_nachführen_-_Änderungs-Mail`
 - `Fehler_-_Behandlung`
+- `Bedingung_-_Element_inzwischen_gelöscht`
+- `Beenden_-_Element_gelöscht`
 - `Bedingung_-_Fehler-Empfänger_hinterlegt`
 - `Fehlermail_an_Administratoren_senden`
 - `Beenden_-_Fehlgeschlagen`

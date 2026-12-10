@@ -21,17 +21,23 @@ lösen nicht aus. So kann ein Flow, der das Element selbst aktualisiert, nicht i
 konnte ein Workflow andere Workflows auf diese Weise anstoßen.
 
 **Doppelversandschutz:** Flows, die bei Änderung starten, Mails senden und das Element selbst aktualisieren
-(typisch: Kennzeichen „Mail gesendet“ setzen), laufen nacheinander (Auslöser-Parallelität 1) und lesen das
-Element zu Beginn neu (*Element aktuell abrufen*). So sieht ein Folgelauf das gesetzte Kennzeichen und sendet
-nicht doppelt – wie in SharePoint 2016, wo keine zweite Instanz startete, solange eine lief. Abschaltbar mit
-`"doppelversandSchutz": false` in `konfiguration/solution.json`.
+(typisch: Kennzeichen „Mail gesendet“ setzen), lesen das Element zu Beginn neu (*Element aktuell abrufen*).
+Ein Folgelauf sieht so das vom vorherigen Lauf gesetzte Kennzeichen und sendet nicht erneut. Wurde das Element
+vor dem Lauf gelöscht, endet der Lauf als *Abgebrochen* ohne Fehlermail. „Geändert von“ (`Editor`) wird weiter
+aus der auslösenden Änderung gelesen. Abschaltbar mit `"doppelversandSchutz": false` in `konfiguration/solution.json`.
+
+Bewusst **keine** Auslöser-Parallelität: Sie lässt sich nach dem Einschalten nicht mehr entfernen, senkt die
+Aufteilungsgrenze (splitOn) auf 100 Elemente je Abfrage und würde alle Läufe einer Liste hintereinander
+schalten (bei Flows mit Wartezeit spürbar). Restrisiko: Zwei Läufe für dasselbe Element, die sich zeitlich
+überlappen (zwei Abfragen innerhalb der Laufzeit), können doppelt senden. Bei Bedarf kann je Flow
+`"parallelitaet": 1` unter `ausloeserAnpassungen` gesetzt werden (Folgen siehe oben).
 
 **Ausnahme (konfigurierbar):** In `konfiguration/solution.json` unter `ausloeserAnpassungen` kann je Flow der
 Schleifenschutz aufgehoben, die Einschränkung „nur bei Änderung“ entfernt, eigene Auslösebedingungen ergänzt,
-die Parallelität begrenzt und ein Neuabruf des Elements zu Beginn eingeschaltet werden. Genutzt für
+die Parallelität begrenzt (`parallelitaet`) und ein Neuabruf des Elements zu Beginn eingeschaltet werden. Genutzt für
 `BS-BF | BT/TS | ÖBB-Task | Mail_an_Anforderer`: In SharePoint 2016 wurde er durch die Aktualisierung von
 NWF_setOeBBID gestartet; der Flow startet daher auch bei Änderungen des Dienstkontos, sobald MailAnforderer = Ja
-und die Tasknummer gesetzt ist, läuft nacheinander (Parallelität 1) und liest das Element zu Beginn neu.
+und die Tasknummer gesetzt ist, und liest das Element zu Beginn neu.
 
 Startart: Maßgeblich ist die SharePoint-Zuordnung im Inventar des Exports. Bei Nintex mit bedingtem Start
 gelten die Startoptionen aus dem Nintex-Workflow, weil Nintex die SharePoint-Autostarts dann ausschaltet.

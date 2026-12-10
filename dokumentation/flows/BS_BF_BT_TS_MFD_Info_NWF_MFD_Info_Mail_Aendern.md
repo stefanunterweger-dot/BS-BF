@@ -6,7 +6,7 @@
 | Liste | MFD_Info |
 | Ursprung | Nintex-Workflow „NWF_MFD-Info_Mail-Ändern“ |
 | Start | beim Ändern |
-| Aktionen | 30 |
+| Aktionen | 32 |
 | Flow-ID | `37b410a1-b1c0-5931-a623-f92d426486f2` |
 
 ## Hinweise zur Umsetzung
@@ -109,6 +109,8 @@ PROTOKOLL "Änderungsmail NEIN? = {Feld:Aenderungsmail}"
 - `Bedingung_-_Mail-Bfz-Leiter_ist_BFZ-Innsbruck`
 - `E-Mail_senden_-_an_g800031_3`
 - `Fehler_-_Behandlung`
+- `Bedingung_-_Element_inzwischen_gelöscht`
+- `Beenden_-_Element_gelöscht`
 - `Bedingung_-_Fehler-Empfänger_hinterlegt`
 - `Fehlermail_an_Administratoren_senden`
 - `Beenden_-_Fehlgeschlagen`

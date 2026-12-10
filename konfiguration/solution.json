@@ -40,7 +40,7 @@
   },
   "ausloeserAnpassungen": {
     "BS-BF | BT/TS | ÖBB-Task | Mail_an_Anforderer": {
-      "begruendung": "In SharePoint 2016 startete dieser Workflow (Start bei Ändern) durch die Aktualisierung von NWF_setOeBBID nach der Neuanlage – die Mail ging mit gesetzter Tasknummer hinaus. Die Flows schreiben als Dienstkonto, das der Schleifenschutz ausschließt. Deshalb hier: Start bei jeder Änderung (auch durch das Dienstkonto), sobald MailAnforderer = Ja und die Tasknummer gesetzt ist. Eine Schleife entsteht nicht, weil der Flow MailAnforderer auf Nein setzt.",
+      "begruendung": "In SharePoint 2016 startete dieser Workflow (Start bei Ändern) durch die Aktualisierung von NWF_setOeBBID nach der Neuanlage – die Mail ging mit gesetzter Tasknummer hinaus. Die Flows schreiben als Dienstkonto, das der Schleifenschutz ausschließt. Deshalb hier: Start bei jeder Änderung (auch durch das Dienstkonto), sobald MailAnforderer = Ja und die Tasknummer gesetzt ist. Der Neuabruf zu Beginn verhindert doppelte Mails; eine Schleife entsteht nicht, weil der Flow MailAnforderer auf Nein setzt.",
       "schleifenschutz": false,
       "nurAenderung": false,
       "bedingungen": [
@@ -53,7 +53,6 @@
           "text": "Tasknummer (OeBBID) ist gesetzt"
         }
       ],
-      "parallelitaet": 1,
       "neuAbrufen": true
     }
   }

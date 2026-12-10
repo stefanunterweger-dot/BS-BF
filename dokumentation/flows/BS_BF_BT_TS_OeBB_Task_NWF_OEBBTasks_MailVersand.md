@@ -6,7 +6,7 @@
 | Liste | ÖBB-Task |
 | Ursprung | Nintex-Workflow „NWF_OEBBTasks_MailVersand“ |
 | Start | beim Erstellen und Ändern |
-| Aktionen | 277 |
+| Aktionen | 279 |
 | Flow-ID | `ca3fd362-1614-5463-b430-0ae2863f55ce` |
 
 ## Hinweise zur Umsetzung
@@ -901,6 +901,8 @@ PROTOKOLL "beendet"
 - `Element_aktualisieren_-_Änderungsmail_ErstelltFlag`
 - `Elementdaten_nachführen_-_Änderungsmail_ErstelltFlag`
 - `Fehler_-_Behandlung`
+- `Bedingung_-_Element_inzwischen_gelöscht`
+- `Beenden_-_Element_gelöscht`
 - `Bedingung_-_Fehler-Empfänger_hinterlegt`
 - `Fehlermail_an_Administratoren_senden`
 - `Beenden_-_Fehlgeschlagen`

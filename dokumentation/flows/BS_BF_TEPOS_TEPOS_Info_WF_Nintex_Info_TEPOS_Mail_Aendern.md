@@ -6,7 +6,7 @@
 | Liste | TEPOS-Info |
 | Ursprung | Nintex-Workflow „WF-Nintex_Info-TEPOS_Mail_Ändern“ |
 | Start | beim Ändern |
-| Aktionen | 28 |
+| Aktionen | 30 |
 | Flow-ID | `850d81b8-7d29-5c72-92f6-b8f6752dbe1f` |
 
 ## Hinweise zur Umsetzung
@@ -84,6 +84,8 @@ FELD SETZEN Aenderungsmail (Choice) = "Nein"
 - `Element_aktualisieren_-_Änderungs-Mail`
 - `Elementdaten_nachführen_-_Änderungs-Mail`
 - `Fehler_-_Behandlung`
+- `Bedingung_-_Element_inzwischen_gelöscht`
+- `Beenden_-_Element_gelöscht`
 - `Bedingung_-_Fehler-Empfänger_hinterlegt`
 - `Fehlermail_an_Administratoren_senden`
 - `Beenden_-_Fehlgeschlagen`

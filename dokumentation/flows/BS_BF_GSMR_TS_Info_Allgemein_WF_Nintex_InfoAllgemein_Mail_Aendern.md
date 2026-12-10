@@ -6,7 +6,7 @@
 | Liste | Info Allgemein |
 | Ursprung | Nintex-Workflow „WF-Nintex_InfoAllgemein_Mail_Ändern“ |
 | Start | beim Ändern |
-| Aktionen | 29 |
+| Aktionen | 31 |
 | Flow-ID | `95ae464d-f0cb-5039-a8b2-0f5af5338784` |
 
 ## Hinweise zur Umsetzung
@@ -85,6 +85,8 @@ FELD SETZEN Aenderungsmail (Choice) = "Nein"
 - `Element_aktualisieren_-_Änderungs-Mail`
 - `Elementdaten_nachführen_-_Änderungs-Mail`
 - `Fehler_-_Behandlung`
+- `Bedingung_-_Element_inzwischen_gelöscht`
+- `Beenden_-_Element_gelöscht`
 - `Bedingung_-_Fehler-Empfänger_hinterlegt`
 - `Fehlermail_an_Administratoren_senden`
 - `Beenden_-_Fehlgeschlagen`

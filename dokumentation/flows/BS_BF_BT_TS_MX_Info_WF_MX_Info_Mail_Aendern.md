@@ -6,7 +6,7 @@
 | Liste | MX_Info |
 | Ursprung | Nintex-Workflow „WF_MX-Info_Mail-Ändern“ |
 | Start | beim Ändern |
-| Aktionen | 24 |
+| Aktionen | 26 |
 | Flow-ID | `f09f0de6-639a-556e-a210-059b126dba7c` |
 
 ## Hinweise zur Umsetzung
@@ -65,6 +65,8 @@ FELD SETZEN MailVCC (Choice) = "Nein"
 - `Element_aktualisieren_-_Änderungsmail_Mail-BK_Mail-APP_Mail-CORE`
 - `Elementdaten_nachführen_-_Änderungsmail_Mail-BK_Mail-APP_Mail-CORE`
 - `Fehler_-_Behandlung`
+- `Bedingung_-_Element_inzwischen_gelöscht`
+- `Beenden_-_Element_gelöscht`
 - `Bedingung_-_Fehler-Empfänger_hinterlegt`
 - `Fehlermail_an_Administratoren_senden`
 - `Beenden_-_Fehlgeschlagen`

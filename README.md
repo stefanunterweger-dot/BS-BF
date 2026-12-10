@@ -119,6 +119,8 @@ Flowseite unter `dokumentation/flows/`.
   der Flow läuft Mo–Fr um 07:00 (`konfiguration/solution.json`).
 * **Verlaufsprotokoll und Absender:** Einträge ins Workflow-Verlaufsprotokoll entfallen (Ausführungsverlauf in
   Power Automate), Mails gehen vom Postfach der Outlook-Verbindung.
+* **Doppelte Mails** sind durch den Neuabruf zu Beginn weitgehend ausgeschlossen; überlappen sich zwei Läufe für
+  dasselbe Element zeitlich, bleibt ein kleines Restrisiko (Details in den Umsetzungsregeln).
 * **Zusätzlicher manueller Start** neben dem automatischen Start wird nicht abgebildet.
 * **Listen müssen mit denselben internen Spaltennamen** in SharePoint Online vorhanden sein (1:1-Migration).
 * Hinweise, die nur einzelne Flows betreffen, stehen auf der jeweiligen Flowseite unter `dokumentation/flows/`.

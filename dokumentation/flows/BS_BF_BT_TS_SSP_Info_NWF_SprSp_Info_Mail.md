@@ -6,7 +6,7 @@
 | Liste | SSP-Info |
 | Ursprung | Nintex-Workflow „NWF-SprSp-Info_Mail“ |
 | Start | beim Erstellen und Ändern |
-| Aktionen | 42 |
+| Aktionen | 44 |
 | Flow-ID | `6cd4ea8a-6644-59be-8cd5-a7e024ad2403` |
 
 ## Hinweise zur Umsetzung
@@ -98,6 +98,8 @@ WENN Feld[Flag:Text] NotEqual "erstellt"
 - `Element_aktualisieren_-_Flag`
 - `Elementdaten_nachführen_-_Flag`
 - `Fehler_-_Behandlung`
+- `Bedingung_-_Element_inzwischen_gelöscht`
+- `Beenden_-_Element_gelöscht`
 - `Bedingung_-_Fehler-Empfänger_hinterlegt`
 - `Fehlermail_an_Administratoren_senden`
 - `Beenden_-_Fehlgeschlagen`

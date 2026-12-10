@@ -6,7 +6,7 @@
 | Liste | Anfragen Störungen |
 | Ursprung | Nintex-Workflow „NWF_Extern-VCC_Aufgaben_V2“ |
 | Start | beim Erstellen und Ändern |
-| Aktionen | 18 |
+| Aktionen | 20 |
 | Flow-ID | `8a38fcd5-dd35-549c-a059-f4abcdf3737a` |
 
 ## Hinweise zur Umsetzung
@@ -50,6 +50,8 @@ PROTOKOLL "beendet"
 - `Bedingung_-_Automatisches_Mail_ist_Ja`
 - `E-Mail_senden_-_an_f001294`
 - `Fehler_-_Behandlung`
+- `Bedingung_-_Element_inzwischen_gelöscht`
+- `Beenden_-_Element_gelöscht`
 - `Bedingung_-_Fehler-Empfänger_hinterlegt`
 - `Fehlermail_an_Administratoren_senden`
 - `Beenden_-_Fehlgeschlagen`

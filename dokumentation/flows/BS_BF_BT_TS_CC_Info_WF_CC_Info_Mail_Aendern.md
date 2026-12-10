@@ -6,7 +6,7 @@
 | Liste | CC_Info |
 | Ursprung | Nintex-Workflow „WF_CC-Info_Mail-Ändern“ |
 | Start | beim Ändern |
-| Aktionen | 29 |
+| Aktionen | 31 |
 | Flow-ID | `4d3763d2-ea07-5a15-a06c-ceac615bc69a` |
 
 ## Hinweise zur Umsetzung
@@ -77,6 +77,8 @@ FELD SETZEN MailCMN (Choice) = "Nein"
 - `Element_aktualisieren_-_Änderungsmail_Mail-BT_Mail-CORE_Mail-APP_Mail-VCC_Mail-T`
 - `Elementdaten_nachführen_-_Änderungsmail_Mail-BT_Mail-CORE_Mail-APP_Mail-VCC_Mail`
 - `Fehler_-_Behandlung`
+- `Bedingung_-_Element_inzwischen_gelöscht`
+- `Beenden_-_Element_gelöscht`
 - `Bedingung_-_Fehler-Empfänger_hinterlegt`
 - `Fehlermail_an_Administratoren_senden`
 - `Beenden_-_Fehlgeschlagen`

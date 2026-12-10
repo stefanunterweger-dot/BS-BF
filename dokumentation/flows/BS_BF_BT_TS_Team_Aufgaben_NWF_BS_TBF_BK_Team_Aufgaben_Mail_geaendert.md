@@ -6,7 +6,7 @@
 | Liste | Team Aufgaben |
 | Ursprung | Nintex-Workflow „NWF_BS-TBF-BK-Team-Aufgaben_Mail_geändert“ |
 | Start | beim Ändern |
-| Aktionen | 37 |
+| Aktionen | 39 |
 | Flow-ID | `5ba5e3e9-83a9-5388-a48d-da38fc3bf1c7` |
 
 ## Hinweise zur Umsetzung
@@ -89,6 +89,8 @@ WENN Feld[MailAnforderer:Choice] Equal "Ja"
 - `Element_aktualisieren_-_MailAnforderer`
 - `Elementdaten_nachführen_-_MailAnforderer`
 - `Fehler_-_Behandlung`
+- `Bedingung_-_Element_inzwischen_gelöscht`
+- `Beenden_-_Element_gelöscht`
 - `Bedingung_-_Fehler-Empfänger_hinterlegt`
 - `Fehlermail_an_Administratoren_senden`
 - `Beenden_-_Fehlgeschlagen`

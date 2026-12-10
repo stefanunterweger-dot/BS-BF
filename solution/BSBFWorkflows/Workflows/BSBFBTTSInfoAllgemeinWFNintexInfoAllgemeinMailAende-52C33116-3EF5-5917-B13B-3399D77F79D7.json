@@ -197,12 +197,7 @@
               "expression": "@not(equals(triggerBody()?['Created'], triggerBody()?['Modified']))"
             }
           ],
-          "description": "Änderungen durch das Dienstkonto der Flows lösen nicht erneut aus (Schleifenschutz). Nur bei Änderung (nicht bei Neuanlage), wie in SharePoint 2016.",
-          "runtimeConfiguration": {
-            "concurrency": {
-              "runs": 1
-            }
-          }
+          "description": "Änderungen durch das Dienstkonto der Flows lösen nicht erneut aus (Schleifenschutz). Nur bei Änderung (nicht bei Neuanlage), wie in SharePoint 2016."
         }
       },
       "actions": {
@@ -243,7 +238,7 @@
                 },
                 "authentication": "@parameters('$authentication')"
               },
-              "description": "Aktuellen Stand lesen: Läufe sind nacheinander geschaltet, ein Folgelauf sieht so die Änderungen des vorherigen (verhindert doppelte Mails).",
+              "description": "Aktuellen Stand lesen (Doppelversandschutz): Ein Folgelauf sieht so die Kennzeichen, die ein vorheriger Lauf gesetzt hat, und sendet nicht erneut.",
               "runAfter": {}
             },
             "Elementdaten_nachführen_-_aktueller_Stand": {
@@ -293,7 +288,7 @@
                 },
                 "parameters": {
                   "dataset": "@parameters('BS-BF Web BT-TS URL (bsbf_Web_BT_TS)')",
-                  "item/BesitzerNamen": "@variables('varElement')?['Editor']?['DisplayName']",
+                  "item/BesitzerNamen": "@triggerBody()?['Editor']?['DisplayName']",
                   "item/Title": "@variables('varElement')?['Title']",
                   "item/EventDate": "@variables('varElement')?['EventDate']",
                   "item/EndDate": "@variables('varElement')?['EndDate']",
@@ -663,59 +658,88 @@
             ]
           },
           "actions": {
-            "Bedingung_-_Fehler-Empfänger_hinterlegt": {
+            "Bedingung_-_Element_inzwischen_gelöscht": {
               "type": "If",
               "runAfter": {},
               "expression": {
                 "and": [
                   {
-                    "not": {
-                      "equals": [
-                        "@empty(parameters('BS-BF Fehler-Empfänger (bsbf_FehlerEmpfaenger)'))",
-                        true
-                      ]
-                    }
+                    "equals": [
+                      "@outputs('Element_aktuell_abrufen')?['statusCode']",
+                      404
+                    ]
                   }
                 ]
               },
               "actions": {
-                "Fehlermail_an_Administratoren_senden": {
-                  "type": "OpenApiConnection",
+                "Beenden_-_Element_gelöscht": {
+                  "type": "Terminate",
                   "runAfter": {},
                   "inputs": {
-                    "host": {
-                      "connectionName": "shared_office365",
-                      "operationId": "SendEmailV2",
-                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_office365"
+                    "runStatus": "Cancelled"
+                  },
+                  "description": "Das Element wurde vor dem Lauf gelöscht – nichts zu tun, keine Fehlermail."
+                }
+              },
+              "else": {
+                "actions": {
+                  "Bedingung_-_Fehler-Empfänger_hinterlegt": {
+                    "type": "If",
+                    "runAfter": {},
+                    "expression": {
+                      "and": [
+                        {
+                          "not": {
+                            "equals": [
+                              "@empty(parameters('BS-BF Fehler-Empfänger (bsbf_FehlerEmpfaenger)'))",
+                              true
+                            ]
+                          }
+                        }
+                      ]
                     },
-                    "parameters": {
-                      "emailMessage/To": "@parameters('BS-BF Fehler-Empfänger (bsbf_FehlerEmpfaenger)')",
-                      "emailMessage/Subject": "Power Automate – Fehler im Flow @{workflow()?['tags']?['flowDisplayName']}",
-                      "emailMessage/Body": "<p>Der Flow <b>@{workflow()?['tags']?['flowDisplayName']}</b> ist fehlgeschlagen.</p><p>Zeitpunkt: @{formatDateTime(convertFromUtc(utcNow(), 'W. Europe Standard Time'), 'dd.MM.yyyy HH:mm:ss')}</p><p><a href=\"@{concat('https://make.powerautomate.com/environments/', workflow()?['tags']?['environmentName'], '/flows/', workflow()?['name'], '/runs/', workflow()?['run']?['name'])}\">Flow-Ausführung öffnen</a></p><p>Element: @{triggerBody()?['{Link}']}</p>",
-                      "emailMessage/Importance": "High"
+                    "actions": {
+                      "Fehlermail_an_Administratoren_senden": {
+                        "type": "OpenApiConnection",
+                        "runAfter": {},
+                        "inputs": {
+                          "host": {
+                            "connectionName": "shared_office365",
+                            "operationId": "SendEmailV2",
+                            "apiId": "/providers/Microsoft.PowerApps/apis/shared_office365"
+                          },
+                          "parameters": {
+                            "emailMessage/To": "@parameters('BS-BF Fehler-Empfänger (bsbf_FehlerEmpfaenger)')",
+                            "emailMessage/Subject": "Power Automate – Fehler im Flow @{workflow()?['tags']?['flowDisplayName']}",
+                            "emailMessage/Body": "<p>Der Flow <b>@{workflow()?['tags']?['flowDisplayName']}</b> ist fehlgeschlagen.</p><p>Zeitpunkt: @{formatDateTime(convertFromUtc(utcNow(), 'W. Europe Standard Time'), 'dd.MM.yyyy HH:mm:ss')}</p><p><a href=\"@{concat('https://make.powerautomate.com/environments/', workflow()?['tags']?['environmentName'], '/flows/', workflow()?['name'], '/runs/', workflow()?['run']?['name'])}\">Flow-Ausführung öffnen</a></p><p>Element: @{triggerBody()?['{Link}']}</p>",
+                            "emailMessage/Importance": "High"
+                          },
+                          "authentication": "@parameters('$authentication')"
+                        }
+                      }
+                    }
+                  },
+                  "Beenden_-_Fehlgeschlagen": {
+                    "type": "Terminate",
+                    "runAfter": {
+                      "Bedingung_-_Fehler-Empfänger_hinterlegt": [
+                        "Succeeded",
+                        "Failed",
+                        "Skipped",
+                        "TimedOut"
+                      ]
                     },
-                    "authentication": "@parameters('$authentication')"
+                    "inputs": {
+                      "runStatus": "Failed",
+                      "runError": {
+                        "code": "Fehler",
+                        "message": "Der Hauptablauf ist fehlgeschlagen."
+                      }
+                    }
                   }
                 }
-              }
-            },
-            "Beenden_-_Fehlgeschlagen": {
-              "type": "Terminate",
-              "runAfter": {
-                "Bedingung_-_Fehler-Empfänger_hinterlegt": [
-                  "Succeeded",
-                  "Failed",
-                  "Skipped",
-                  "TimedOut"
-                ]
               },
-              "inputs": {
-                "runStatus": "Failed",
-                "runError": {
-                  "code": "Fehler",
-                  "message": "Der Hauptablauf ist fehlgeschlagen."
-                }
-              }
+              "description": "Gelöschtes Element ist kein Fehler (Neuabruf liefert 404)."
             }
           },
           "description": "Fehlerbehandlung (Try/Catch nach Microsoft-Empfehlung): Benachrichtigung und Lauf als fehlgeschlagen markieren."

@@ -144,7 +144,7 @@
                 },
                 "parameters": {
                   "dataset": "@parameters('BS-BF Web GSMR-TS URL (bsbf_Web_GSMR_TS)')",
-                  "item/Description": "@variables('varElement')?['Editor']?['DisplayName']",
+                  "item/Description": "@triggerBody()?['Editor']?['DisplayName']",
                   "item/Title": "@variables('varElement')?['Title']",
                   "item/EventDate": "@variables('varElement')?['EventDate']",
                   "item/EndDate": "@variables('varElement')?['EndDate']",
