@@ -6,7 +6,7 @@
 | Liste | Doku BT1 |
 | Ursprung | Nintex-Workflow „NWF_Doku_BT1“ |
 | Start | beim Erstellen und Ändern |
-| Aktionen | 20 |
+| Aktionen | 21 |
 | Flow-ID | `06d5fab9-2698-5c85-9c42-7e0734eaae1d` |
 
 ## Hinweise zur Umsetzung
@@ -50,6 +50,7 @@ PARALLEL (2 Zweige)
 - `Versuch_-_Hauptablauf`
 - `SharePoint-Gruppe_abrufen_-_TE-BN-BF-BT-GSMR`
 - `SharePoint-Gruppe_abrufen_-_TE-BN-BF-BT-SZ-Team_Mail`
+- `Eincheckkommentar_abrufen`
 - `Variable_setzen_-_Var_DokuTyp`
 - `E-Mail_senden_-_an_z643139`
 - `Bedingung_-_…_und_Mail-Unterdrückung_ist_Nein`

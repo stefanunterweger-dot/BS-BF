@@ -284,7 +284,7 @@
                   "type": "SetVariable",
                   "inputs": {
                     "name": "varTitel",
-                    "value": "@items('Für_jedes_Element_-_ListColl')?['Title']"
+                    "value": "@{items('Für_jedes_Element_-_ListColl')?['Title']}"
                   },
                   "runAfter": {}
                 },
@@ -292,7 +292,7 @@
                   "type": "SetVariable",
                   "inputs": {
                     "name": "varTermin",
-                    "value": "@if(empty(items('Für_jedes_Element_-_ListColl')?['DueDate']), '', formatDateTime(convertFromUtc(items('Für_jedes_Element_-_ListColl')?['DueDate'], 'W. Europe Standard Time'), 'dd.MM.yyyy'))"
+                    "value": "@{if(empty(items('Für_jedes_Element_-_ListColl')?['DueDate']), '', formatDateTime(convertFromUtc(items('Für_jedes_Element_-_ListColl')?['DueDate'], 'W. Europe Standard Time'), 'dd.MM.yyyy'))}"
                   },
                   "runAfter": {
                     "Variable_setzen_-_varTitel": [
@@ -304,7 +304,7 @@
                   "type": "SetVariable",
                   "inputs": {
                     "name": "varSM",
-                    "value": "@items('Für_jedes_Element_-_ListColl')?['SM']"
+                    "value": "@{items('Für_jedes_Element_-_ListColl')?['SM']}"
                   },
                   "runAfter": {
                     "Variable_setzen_-_varTermin": [
@@ -316,7 +316,7 @@
                   "type": "SetVariable",
                   "inputs": {
                     "name": "varTeam",
-                    "value": "@items('Für_jedes_Element_-_ListColl')?['Team']?['Value']"
+                    "value": "@{items('Für_jedes_Element_-_ListColl')?['Team']?['Value']}"
                   },
                   "runAfter": {
                     "Variable_setzen_-_varSM": [
@@ -343,7 +343,7 @@
                       "type": "SetVariable",
                       "inputs": {
                         "name": "varZugewiesenAn",
-                        "value": "@join(xpath(xml(json(concat('{\"r\":{\"v\":', string(coalesce(items('Für_jedes_Element_-_ListColl')?['AssignedTo'], createArray())), '}}'))), '/r/v/Email/text()'), ';')"
+                        "value": "@{join(xpath(xml(json(concat('{\"r\":{\"v\":', string(coalesce(items('Für_jedes_Element_-_ListColl')?['AssignedTo'], createArray())), '}}'))), '/r/v/Email/text()'), ';')}"
                       },
                       "runAfter": {}
                     }
@@ -359,7 +359,7 @@
                   "type": "SetVariable",
                   "inputs": {
                     "name": "varStatus",
-                    "value": "@items('Für_jedes_Element_-_ListColl')?['Status']?['Value']"
+                    "value": "@{items('Für_jedes_Element_-_ListColl')?['Status']?['Value']}"
                   },
                   "runAfter": {
                     "Bedingung_-_AssignedTo_ist_nicht_leer": [

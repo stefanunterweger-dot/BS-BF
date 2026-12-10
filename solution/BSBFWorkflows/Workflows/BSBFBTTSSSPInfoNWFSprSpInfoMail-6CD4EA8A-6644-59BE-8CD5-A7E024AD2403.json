@@ -324,7 +324,7 @@
                     "parameters": {
                       "dataset": "@parameters('BS-BF Web BT-TS URL (bsbf_Web_BT_TS)')",
                       "item/gesendetAN": "@{variables('var_mailadressen_senden')}",
-                      "item/gesendetAM": "@{formatDateTime(convertFromUtc(utcNow(), 'W. Europe Standard Time'), 'dd.MM.yyyy')}",
+                      "item/GesendetAM": "@{formatDateTime(convertFromUtc(utcNow(), 'W. Europe Standard Time'), 'dd.MM.yyyy')}",
                       "item/Ansprechpartner/Id": "@variables('varElement')?['Ansprechpartner']?['Id']",
                       "item/Title": "@variables('varElement')?['Title']",
                       "item/Detailinfo": "@variables('varElement')?['Detailinfo']",
@@ -335,7 +335,7 @@
                     },
                     "authentication": "@parameters('$authentication')"
                   },
-                  "description": "Felder: gesendetAN, gesendetAM",
+                  "description": "Felder: gesendetAN, GesendetAM",
                   "runAfter": {
                     "E-Mail_senden_-_an_var_mailadressen_senden": [
                       "Succeeded"
@@ -675,7 +675,7 @@
                             "parameters": {
                               "dataset": "@parameters('BS-BF Web BT-TS URL (bsbf_Web_BT_TS)')",
                               "item/gesendetAN": "@{variables('var_Mail_an-1')};@{variables('var_Mail_an-2')};@{variables('var_Mail_an-3')};@{variables('var_Mail_an-4')};@{variables('var_Mail_an-5')};@{variables('var_Mail_an-6')};@{variables('var_Mail_an-7')}",
-                              "item/gesendetAM": "@{formatDateTime(convertFromUtc(utcNow(), 'W. Europe Standard Time'), 'dd.MM.yyyy')}",
+                              "item/GesendetAM": "@{formatDateTime(convertFromUtc(utcNow(), 'W. Europe Standard Time'), 'dd.MM.yyyy')}",
                               "item/Ansprechpartner/Id": "@variables('varElement')?['Ansprechpartner']?['Id']",
                               "item/Title": "@variables('varElement')?['Title']",
                               "item/Detailinfo": "@variables('varElement')?['Detailinfo']",
@@ -686,7 +686,7 @@
                             },
                             "authentication": "@parameters('$authentication')"
                           },
-                          "description": "Felder: gesendetAN, gesendetAM",
+                          "description": "Felder: gesendetAN, GesendetAM",
                           "runAfter": {
                             "E-Mail_senden_-_an_var_Mail_an-1_6": [
                               "Succeeded"
@@ -731,14 +731,14 @@
                 },
                 "parameters": {
                   "dataset": "@parameters('BS-BF Web BT-TS URL (bsbf_Web_BT_TS)')",
-                  "item/Mail-BK-APP/Value": "Nein",
-                  "item/Mail-Mitte/Value": "Nein",
-                  "item/Mail-Nord/Value": "Nein",
-                  "item/Mail-Ost/Value": "Nein",
-                  "item/Mail-Sued/Value": "Nein",
-                  "item/Mail-West/Value": "Nein",
-                  "item/Mail-NM/Value": "Nein",
-                  "item/Mail-VLC-User/Value": "Nein",
+                  "item/Mail_x002d_BT/Value": "Nein",
+                  "item/Mail_x002d_Mitte/Value": "Nein",
+                  "item/Mail_x002d_Nord/Value": "Nein",
+                  "item/Mail_x002d_Ost/Value": "Nein",
+                  "item/Mail_x002d_Sued/Value": "Nein",
+                  "item/Mail_x002d_West/Value": "Nein",
+                  "item/Mail_x002d_ZEM/Value": "Nein",
+                  "item/OData__x00c4_nderungsmail/Value": "Nein",
                   "item/Ansprechpartner/Id": "@variables('varElement')?['Ansprechpartner']?['Id']",
                   "item/Title": "@variables('varElement')?['Title']",
                   "item/Detailinfo": "@variables('varElement')?['Detailinfo']",
@@ -749,7 +749,7 @@
                 },
                 "authentication": "@parameters('$authentication')"
               },
-              "description": "Felder: Mail-BK-APP, Mail-Mitte, Mail-Nord, Mail-Ost, Mail-Sued, Mail-West, Mail-NM, Mail-VLC-User",
+              "description": "Felder: Mail_x002d_BT, Mail_x002d_Mitte, Mail_x002d_Nord, Mail_x002d_Ost, Mail_x002d_Sued, Mail_x002d_West, Mail_x002d_ZEM, _x00c4_nderungsmail",
               "runAfter": {
                 "Bedingung_-_InfoType_ist_nicht_Passwort-Info": [
                   "Succeeded"

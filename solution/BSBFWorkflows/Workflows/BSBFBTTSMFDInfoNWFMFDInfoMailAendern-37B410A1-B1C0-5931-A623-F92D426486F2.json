@@ -249,6 +249,40 @@
                   },
                   "runAfter": {}
                 },
+                "Element_nach_Wartezeit_neu_abrufen": {
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_sharepointonline",
+                      "operationId": "GetItem",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline"
+                    },
+                    "parameters": {
+                      "dataset": "@parameters('BS-BF Web BT-TS URL (bsbf_Web_BT_TS)')",
+                      "table": "@parameters('BS-BF Liste BT-TS - MFD_Info (bsbf_Liste_BT_TS_MFD_Info)')",
+                      "id": "@variables('varElement')?['ID']"
+                    },
+                    "authentication": "@parameters('$authentication')"
+                  },
+                  "description": "Wie in Nintex: nach der Wartezeit mit dem aktuellen Stand des Elements weiterarbeiten.",
+                  "runAfter": {
+                    "Verzögerung_-_1_Minuten": [
+                      "Succeeded"
+                    ]
+                  }
+                },
+                "Elementdaten_nachführen_-_nach_Wartezeit": {
+                  "type": "SetVariable",
+                  "inputs": {
+                    "name": "varElement",
+                    "value": "@body('Element_nach_Wartezeit_neu_abrufen')"
+                  },
+                  "runAfter": {
+                    "Element_nach_Wartezeit_neu_abrufen": [
+                      "Succeeded"
+                    ]
+                  }
+                },
                 "Element_aktualisieren_-_Änderungsmail": {
                   "type": "OpenApiConnection",
                   "inputs": {
@@ -273,7 +307,7 @@
                   },
                   "description": "Felder: Aenderungsmail",
                   "runAfter": {
-                    "Verzögerung_-_1_Minuten": [
+                    "Elementdaten_nachführen_-_nach_Wartezeit": [
                       "Succeeded"
                     ]
                   }

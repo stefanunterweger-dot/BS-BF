@@ -208,9 +208,9 @@ PARALLEL (2 Zweige)
                   VAR varContent (Text) = Var[varContent_1]
                 ZWEIG 9
                   WENN Feld[Versionsart:Choice] Equal "Live"
-                    VAR varKBC (Text) = Var[varKBC_2]
-                  SONST
                     VAR varKBC (Text) = Var[varKBC_1]
+                  SONST
+                    VAR varKBC (Text) = Var[varKBC_2]
               PROTOKOLL "Mail vorbereitet laut 'Produktgruppe = {Feld:betrifft}'"
           ZWEIG 2
             WENN Feld[betrifft:Choice] Equal "Server-Plattform"
@@ -490,9 +490,9 @@ PARALLEL (2 Zweige)
                   VAR varContent (Text) = Var[varContent_4]
                 ZWEIG 9
                   WENN Feld[Versionsart:Choice] Equal "Live"
-                    VAR varKBC (Text) = Var[varKBC_2]
-                  SONST
                     VAR varKBC (Text) = Var[varKBC_1]
+                  SONST
+                    VAR varKBC (Text) = Var[varKBC_2]
               PROTOKOLL "Mail vorbereitet laut 'Produktgruppe = {Feld:betrifft}'"
           ZWEIG 17
             WENN Feld[betrifft:Choice] Equal "VCC"
@@ -537,9 +537,9 @@ PARALLEL (2 Zweige)
                   VAR varContent (Text) = Var[varContent_1]
                 ZWEIG 9
                   WENN Feld[Versionsart:Choice] Equal "Live"
-                    VAR varKBC (Text) = Var[varKBC_2]
-                  SONST
                     VAR varKBC (Text) = Var[varKBC_1]
+                  SONST
+                    VAR varKBC (Text) = Var[varKBC_2]
               PROTOKOLL "Mail vorbereitet laut 'Produktgruppe = {Feld:betrifft}'"
           ZWEIG 19
             WENN Feld[betrifft:Choice] Equal "MX-One (Basa)"

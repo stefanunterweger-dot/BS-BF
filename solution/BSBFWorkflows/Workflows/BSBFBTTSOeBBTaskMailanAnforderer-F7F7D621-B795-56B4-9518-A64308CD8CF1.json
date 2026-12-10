@@ -176,131 +176,128 @@
                   }
                 ]
               },
-              "actions": {},
-              "else": {
-                "actions": {
-                  "Variable_setzen_-_varTaskName": {
-                    "type": "SetVariable",
-                    "inputs": {
-                      "name": "varTaskName",
-                      "value": "@{variables('varElement')?['Title']}"
-                    },
-                    "runAfter": {}
+              "actions": {
+                "Variable_setzen_-_varTaskName": {
+                  "type": "SetVariable",
+                  "inputs": {
+                    "name": "varTaskName",
+                    "value": "@{variables('varElement')?['Title']}"
                   },
-                  "Variable_setzen_-_varTaskNr": {
-                    "type": "SetVariable",
-                    "inputs": {
-                      "name": "varTaskNr",
-                      "value": "@{variables('varElement')?['OeBBID']}"
-                    },
-                    "runAfter": {
-                      "Variable_setzen_-_varTaskName": [
-                        "Succeeded"
-                      ]
-                    }
+                  "runAfter": {}
+                },
+                "Variable_setzen_-_varTaskNr": {
+                  "type": "SetVariable",
+                  "inputs": {
+                    "name": "varTaskNr",
+                    "value": "@{variables('varElement')?['OeBBID']}"
                   },
-                  "Variable_setzen_-_varTaskStatus": {
-                    "type": "SetVariable",
-                    "inputs": {
-                      "name": "varTaskStatus",
-                      "value": "@variables('varElement')?['Status0']?['Value']"
-                    },
-                    "runAfter": {
-                      "Variable_setzen_-_varTaskNr": [
-                        "Succeeded"
-                      ]
-                    }
+                  "runAfter": {
+                    "Variable_setzen_-_varTaskName": [
+                      "Succeeded"
+                    ]
+                  }
+                },
+                "Variable_setzen_-_varTaskStatus": {
+                  "type": "SetVariable",
+                  "inputs": {
+                    "name": "varTaskStatus",
+                    "value": "@{variables('varElement')?['Status0']?['Value']}"
                   },
-                  "Variable_setzen_-_varStatusOEBB": {
-                    "type": "SetVariable",
-                    "inputs": {
-                      "name": "varStatusOEBB",
-                      "value": "@variables('varElement')?['TaskStatusOeBB']"
-                    },
-                    "runAfter": {
-                      "Variable_setzen_-_varTaskStatus": [
-                        "Succeeded"
-                      ]
-                    }
+                  "runAfter": {
+                    "Variable_setzen_-_varTaskNr": [
+                      "Succeeded"
+                    ]
+                  }
+                },
+                "Variable_setzen_-_varStatusOEBB": {
+                  "type": "SetVariable",
+                  "inputs": {
+                    "name": "varStatusOEBB",
+                    "value": "@{variables('varElement')?['TaskStatusOeBB']}"
                   },
-                  "Variable_setzen_-_varAngefordertVon": {
-                    "type": "SetVariable",
-                    "inputs": {
-                      "name": "varAngefordertVon",
-                      "value": "@variables('varElement')?['angefordertvon']?['Email']"
-                    },
-                    "runAfter": {
-                      "Variable_setzen_-_varStatusOEBB": [
-                        "Succeeded"
-                      ]
-                    }
+                  "runAfter": {
+                    "Variable_setzen_-_varTaskStatus": [
+                      "Succeeded"
+                    ]
+                  }
+                },
+                "Variable_setzen_-_varAngefordertVon": {
+                  "type": "SetVariable",
+                  "inputs": {
+                    "name": "varAngefordertVon",
+                    "value": "@{variables('varElement')?['angefordertvon']?['Email']}"
                   },
-                  "E-Mail_senden_-_an_varAngefordertVon": {
-                    "type": "OpenApiConnection",
-                    "inputs": {
-                      "host": {
-                        "connectionName": "shared_office365",
-                        "operationId": "SendEmailV2",
-                        "apiId": "/providers/Microsoft.PowerApps/apis/shared_office365"
-                      },
-                      "parameters": {
-                        "emailMessage/To": "@if(empty(parameters('BS-BF Testmodus-Empfänger (bsbf_TestmodusEmpfaenger)')), if(empty(join(xpath(xml(concat('<r><v>', join(split(replace(replace(if(empty(variables('varAngefordertVon')), '', concat(variables('varAngefordertVon'), ';')), '&', '&amp;'), '<', '&lt;'), ';'), '</v><v>'), '</v></r>')), '/r/v[contains(., \"@\")]/text()'), ';')), parameters('BS-BF Ersatzempfänger (bsbf_Ersatzempfaenger)'), join(xpath(xml(concat('<r><v>', join(split(replace(replace(if(empty(variables('varAngefordertVon')), '', concat(variables('varAngefordertVon'), ';')), '&', '&amp;'), '<', '&lt;'), ';'), '</v><v>'), '</v></r>')), '/r/v[contains(., \"@\")]/text()'), ';')), parameters('BS-BF Testmodus-Empfänger (bsbf_TestmodusEmpfaenger)'))",
-                        "emailMessage/Subject": "@{if(empty(parameters('BS-BF Testmodus-Empfänger (bsbf_TestmodusEmpfaenger)')), '', '[TEST] ')}Aktueller Status ÖBBTask-@{replace(variables('varTaskNr'), '&nbsp;', ' ')} '@{variables('varElement')?['Title']}'",
-                        "emailMessage/Body": "@{if(empty(parameters('BS-BF Testmodus-Empfänger (bsbf_TestmodusEmpfaenger)')), '', concat('<p style=\"background:#fff3cd;padding:6px;border:1px solid #e0c36c\">TESTMODUS – Empfänger im Echtbetrieb: An: ', join(xpath(xml(concat('<r><v>', join(split(replace(replace(if(empty(variables('varAngefordertVon')), '', concat(variables('varAngefordertVon'), ';')), '&', '&amp;'), '<', '&lt;'), ';'), '</v><v>'), '</v></r>')), '/r/v[contains(., \"@\")]/text()'), ';'), ' | Cc: ', '', '</p>'))}Sehr geehrter Ticketmelder,<br><br>der&nbsp;ÖBB-Task&nbsp;<span id=\"NWRTEReference1\">@{variables('varTaskNr')}</span><br>&nbsp;\"<span id=\"NWRTEReference1\">@{variables('varTaskName')}</span>\"<br>&nbsp;<br>hat aktuell folgende Stati:<br><br>Status:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\"<span id=\"NWRTEReference3\">@{variables('varTaskStatus')}</span>\"<br>TastStatusOEBB:&nbsp;&nbsp;&nbsp;\"<span id=\"NWRTEReference4\">@{variables('varStatusOEBB')}</span>\"<br>&nbsp;<br>&nbsp;Wenn sie sich im ÖBB-Netzwerk befinden, klicken sie&nbsp;<span id=\"NWRTEReference2\"><A href=\"@{variables('varElement')?['{Link}']}\" nw=\"true\" style=\"color: blue; text-decoration: underline;\">hier</A></span> für&nbsp;weitere Informationen<br>&nbsp;<br>Dies ist eine automatisch erstellte E-Mail, bitte darauf nicht antworten.<span aria-hidden=\"true\"></span><br>&nbsp;-------------------------------------------------------------------------------<br>Angefordert von :&nbsp;<span id=\"NWRTEReference5\">@{variables('varAngefordertVon')}</span>",
-                        "emailMessage/Importance": "Normal"
-                      },
-                      "authentication": "@parameters('$authentication')"
+                  "runAfter": {
+                    "Variable_setzen_-_varStatusOEBB": [
+                      "Succeeded"
+                    ]
+                  }
+                },
+                "E-Mail_senden_-_an_varAngefordertVon": {
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_office365",
+                      "operationId": "SendEmailV2",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_office365"
                     },
-                    "description": "Original-Empfänger: An=varAngefordertVon; Cc=-",
-                    "runAfter": {
-                      "Variable_setzen_-_varAngefordertVon": [
-                        "Succeeded"
-                      ]
-                    }
+                    "parameters": {
+                      "emailMessage/To": "@if(empty(parameters('BS-BF Testmodus-Empfänger (bsbf_TestmodusEmpfaenger)')), if(empty(join(xpath(xml(concat('<r><v>', join(split(replace(replace(if(empty(variables('varAngefordertVon')), '', concat(variables('varAngefordertVon'), ';')), '&', '&amp;'), '<', '&lt;'), ';'), '</v><v>'), '</v></r>')), '/r/v[contains(., \"@\")]/text()'), ';')), parameters('BS-BF Ersatzempfänger (bsbf_Ersatzempfaenger)'), join(xpath(xml(concat('<r><v>', join(split(replace(replace(if(empty(variables('varAngefordertVon')), '', concat(variables('varAngefordertVon'), ';')), '&', '&amp;'), '<', '&lt;'), ';'), '</v><v>'), '</v></r>')), '/r/v[contains(., \"@\")]/text()'), ';')), parameters('BS-BF Testmodus-Empfänger (bsbf_TestmodusEmpfaenger)'))",
+                      "emailMessage/Subject": "@{if(empty(parameters('BS-BF Testmodus-Empfänger (bsbf_TestmodusEmpfaenger)')), '', '[TEST] ')}Aktueller Status ÖBBTask-@{replace(variables('varTaskNr'), '&nbsp;', ' ')} '@{variables('varElement')?['Title']}'",
+                      "emailMessage/Body": "@{if(empty(parameters('BS-BF Testmodus-Empfänger (bsbf_TestmodusEmpfaenger)')), '', concat('<p style=\"background:#fff3cd;padding:6px;border:1px solid #e0c36c\">TESTMODUS – Empfänger im Echtbetrieb: An: ', join(xpath(xml(concat('<r><v>', join(split(replace(replace(if(empty(variables('varAngefordertVon')), '', concat(variables('varAngefordertVon'), ';')), '&', '&amp;'), '<', '&lt;'), ';'), '</v><v>'), '</v></r>')), '/r/v[contains(., \"@\")]/text()'), ';'), ' | Cc: ', '', '</p>'))}Sehr geehrter Ticketmelder,<br><br>der&nbsp;ÖBB-Task&nbsp;<span id=\"NWRTEReference1\">@{variables('varTaskNr')}</span><br>&nbsp;\"<span id=\"NWRTEReference1\">@{variables('varTaskName')}</span>\"<br>&nbsp;<br>hat aktuell folgende Stati:<br><br>Status:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\"<span id=\"NWRTEReference3\">@{variables('varTaskStatus')}</span>\"<br>TastStatusOEBB:&nbsp;&nbsp;&nbsp;\"<span id=\"NWRTEReference4\">@{variables('varStatusOEBB')}</span>\"<br>&nbsp;<br>&nbsp;Wenn sie sich im ÖBB-Netzwerk befinden, klicken sie&nbsp;<span id=\"NWRTEReference2\"><A href=\"@{variables('varElement')?['{Link}']}\" nw=\"true\" style=\"color: blue; text-decoration: underline;\">hier</A></span> für&nbsp;weitere Informationen<br>&nbsp;<br>Dies ist eine automatisch erstellte E-Mail, bitte darauf nicht antworten.<span aria-hidden=\"true\"></span><br>&nbsp;-------------------------------------------------------------------------------<br>Angefordert von :&nbsp;<span id=\"NWRTEReference5\">@{variables('varAngefordertVon')}</span>",
+                      "emailMessage/Importance": "Normal"
+                    },
+                    "authentication": "@parameters('$authentication')"
                   },
-                  "Element_aktualisieren_-_MailAnforderer": {
-                    "type": "OpenApiConnection",
-                    "inputs": {
-                      "host": {
-                        "connectionName": "shared_sharepointonline",
-                        "operationId": "PatchItem",
-                        "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline"
-                      },
-                      "parameters": {
-                        "dataset": "@parameters('BS-BF Web BT-TS URL (bsbf_Web_BT_TS)')",
-                        "item/MailAnforderer/Value": "Nein",
-                        "item/Title": "@variables('varElement')?['Title']",
-                        "item/AssignedTo": "@variables('varElement')?['AssignedTo']",
-                        "item/ArtdesTask/Value": "@variables('varElement')?['ArtdesTask']?['Value']",
-                        "item/betrifft/Value": "@variables('varElement')?['betrifft']?['Value']",
-                        "item/Bereich/Value": "@variables('varElement')?['Bereich']?['Value']",
-                        "item/Versionsart/Value": "@variables('varElement')?['Versionsart']?['Value']",
-                        "item/SG_KBC/Value": "@variables('varElement')?['SG_KBC']?['Value']",
-                        "item/angefordertvon/Claims": "@variables('varElement')?['angefordertvon']?['Claims']",
-                        "table": "@parameters('BS-BF Liste BT-TS - ÖBB-Task (bsbf_Liste_BT_TS_OeBB_Task)')",
-                        "id": "@variables('varElement')?['ID']",
-                        "view": "@parameters('BS-BF Ansicht BT-TS - ÖBB-Task (bsbf_Ansicht_BT_TS_OeBB_Task)')"
-                      },
-                      "authentication": "@parameters('$authentication')"
+                  "description": "Original-Empfänger: An=varAngefordertVon; Cc=-",
+                  "runAfter": {
+                    "Variable_setzen_-_varAngefordertVon": [
+                      "Succeeded"
+                    ]
+                  }
+                },
+                "Element_aktualisieren_-_MailAnforderer": {
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_sharepointonline",
+                      "operationId": "PatchItem",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline"
                     },
-                    "description": "Felder: MailAnforderer",
-                    "runAfter": {
-                      "E-Mail_senden_-_an_varAngefordertVon": [
-                        "Succeeded"
-                      ]
-                    }
+                    "parameters": {
+                      "dataset": "@parameters('BS-BF Web BT-TS URL (bsbf_Web_BT_TS)')",
+                      "item/MailAnforderer/Value": "Nein",
+                      "item/Title": "@variables('varElement')?['Title']",
+                      "item/AssignedTo": "@variables('varElement')?['AssignedTo']",
+                      "item/ArtdesTask/Value": "@variables('varElement')?['ArtdesTask']?['Value']",
+                      "item/betrifft/Value": "@variables('varElement')?['betrifft']?['Value']",
+                      "item/Bereich/Value": "@variables('varElement')?['Bereich']?['Value']",
+                      "item/Versionsart/Value": "@variables('varElement')?['Versionsart']?['Value']",
+                      "item/SG_KBC/Value": "@variables('varElement')?['SG_KBC']?['Value']",
+                      "item/angefordertvon/Claims": "@variables('varElement')?['angefordertvon']?['Claims']",
+                      "table": "@parameters('BS-BF Liste BT-TS - ÖBB-Task (bsbf_Liste_BT_TS_OeBB_Task)')",
+                      "id": "@variables('varElement')?['ID']",
+                      "view": "@parameters('BS-BF Ansicht BT-TS - ÖBB-Task (bsbf_Ansicht_BT_TS_OeBB_Task)')"
+                    },
+                    "authentication": "@parameters('$authentication')"
                   },
-                  "Elementdaten_nachführen_-_MailAnforderer": {
-                    "type": "SetVariable",
-                    "inputs": {
-                      "name": "varElement",
-                      "value": "@body('Element_aktualisieren_-_MailAnforderer')"
-                    },
-                    "runAfter": {
-                      "Element_aktualisieren_-_MailAnforderer": [
-                        "Succeeded"
-                      ]
-                    }
+                  "description": "Felder: MailAnforderer",
+                  "runAfter": {
+                    "E-Mail_senden_-_an_varAngefordertVon": [
+                      "Succeeded"
+                    ]
+                  }
+                },
+                "Elementdaten_nachführen_-_MailAnforderer": {
+                  "type": "SetVariable",
+                  "inputs": {
+                    "name": "varElement",
+                    "value": "@body('Element_aktualisieren_-_MailAnforderer')"
+                  },
+                  "runAfter": {
+                    "Element_aktualisieren_-_MailAnforderer": [
+                      "Succeeded"
+                    ]
                   }
                 }
               },

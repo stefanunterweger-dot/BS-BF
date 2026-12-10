@@ -6,7 +6,7 @@
 | Liste | Team Aufgaben |
 | Ursprung | Nintex-Workflow „NWF_BS-TBF-BK-Team-Aufgaben_Mail_geändert“ |
 | Start | beim Ändern |
-| Aktionen | 33 |
+| Aktionen | 35 |
 | Flow-ID | `5ba5e3e9-83a9-5388-a48d-da38fc3bf1c7` |
 
 ## Hinweise zur Umsetzung
@@ -34,7 +34,7 @@ PARALLEL (2 Zweige)
            Text: &lt;body bgcolor="#FFFF33"&gt; Hallo ADMIN ! Eine {Feld:Team} -Team-Aufgabe an {Feld:GeaendertNamen} wurde durch {InitiatorsDisplayName} abgeschlossen . *** TA- {Feld:ID} *** {Feld:Title} *** {Feld:Body} Status: {Feld:Status} {Feld:StatusZusatzInfo} Aufwand: {Feld:Aufwand} Std Servicemanager- {Feld:
            (Anhänge des Elements mitsenden)
       WENN Feld[AbgeschlossenAm:Text] IsEmpty ""
-        VAR varAbgeschlossenAm (Text) = ""
+        VAR varAbgeschlossenAm (Text) = "{CurrentDate}"
         FELD SETZEN AbgeschlossenAm (Text) = Var[varAbgeschlossenAm]
       FELD SETZEN PercentComplete (Number) = "1"
   ZWEIG 2
@@ -79,6 +79,8 @@ WENN Feld[MailAnforderer:Choice] Equal "Ja"
 - `E-Mail_senden_-_an_z643139_2`
 - `Bedingung_-_MailAnforderer_ist_Ja`
 - `Verzögerung_-_5_Minuten`
+- `Element_nach_Wartezeit_neu_abrufen`
+- `Elementdaten_nachführen_-_nach_Wartezeit`
 - `E-Mail_senden_-_an_angefordert_von`
 - `Element_aktualisieren_-_MailSendeInfo`
 - `Elementdaten_nachführen_-_MailSendeInfo`

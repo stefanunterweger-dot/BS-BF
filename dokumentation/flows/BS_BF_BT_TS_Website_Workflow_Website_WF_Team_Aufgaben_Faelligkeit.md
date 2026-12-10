@@ -12,6 +12,7 @@
 ## Hinweise zur Umsetzung
 
 - Website-Workflow: Der Nintex-Zeitplan ist nicht im Export enthalten. Der Flow läuft nach dem Zeitplan aus konfiguration/solution.json (zeitplanWebsiteWorkflow) – bitte prüfen.
+- Personenfeld zugewiesen an erlaubt auch SharePoint-Gruppen: der Connector liefert für Gruppen keine E-Mail-Adresse, diese Empfänger entfallen – bei Bedarf Gruppe als Empfänger ergänzen oder E-Mail-aktivierte Gruppe verwenden.
 
 ## Ursprüngliche Logik (vereinfachte Darstellung)
 

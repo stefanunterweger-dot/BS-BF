@@ -13,7 +13,7 @@
 
 - Startoptionen laut Nintex-Workflow (bedingter Start) übernommen: Erstellen=True, Ändern=True (SharePoint-Zuordnung: Erstellen=True, Ändern=False).
 - Liste „SSP-VLC-User“ ist nicht im Export enthalten (kein Workflow) – angenommen im selben Web; Feldtypen unbekannt, Umgebungsvariable prüfen.
-- Felder werden im Ablauf geschrieben und danach wieder gelesen (Flag) – Elementdaten werden in der Variable varElement nachgeführt.
+- Felder werden im Ablauf geschrieben und danach wieder gelesen (Flag, Mail_x002d_BT, Mail_x002d_Mitte, Mail_x002d_Nord, Mail_x002d_Ost, Mail_x002d_Sued, Mail_x002d_West, Mail_x002d_ZEM, _x00c4_nderungsmail) – Elementdaten werden in der Variable varElement nachgeführt.
 - Variable var_Mail_an-1: ungültige Adressteile entfernt: &nbsp
 - Pflichtfelder der Liste werden bei „Element aktualisieren“ mit ihrem aktuellen Wert mitgegeben (Vorgabe des SharePoint-Connectors): Ansprechpartner, Bereich, Datum, Detailinfo, Title.
 
@@ -28,7 +28,7 @@ WENN (Feld[InfoType:Choice] Equal "Passwort-Info" UND Feld[_x00c4_nderungsmail:C
   MAIL an=[Ausdruck:{'r': 'tpl', 'parts': [('var', 'var_mailadressen_senden')]}] cc=[] bcc=[]
        Betreff: &nbsp;VLC-Passwort-Info von INFRA.BS-TBF-BK&nbsp;&nbsp;** {{Feld:Title}}&nbsp;**
        Text: Sg. VLC-Administrator Das Passwort für die VLC wurde mit {Feld:Datum} auf {Feld:Detailinfo} geändert. Betrifft: alle Voice Line Cards Geändert am {Feld:Modified} von {InitiatorsDisplayName}
-  ELEMENT AKTUALISIEREN aktuelles: gesendetAN="{Var:var_mailadressen_senden}"; gesendetAM="{CurrentDate}"
+  ELEMENT AKTUALISIEREN aktuelles: gesendetAN="{Var:var_mailadressen_senden}"; GesendetAM="{CurrentDate}"
   PROTOKOLL "Mailversand fertig
 In var_Mailadressen_senden steht nach dem Versand  ({Var:var_mailadressen_senden})"
 WENN Feld[InfoType:Choice] NotEqual "Passwort-Info"
@@ -51,9 +51,9 @@ WENN Feld[InfoType:Choice] NotEqual "Passwort-Info"
       MAIL an=[Ausdruck:{'r': 'tpl', 'parts': [('var', 'var_Mail_an-1')]}, Ausdruck:{'r': 'tpl', 'parts': [('var', 'var_Mail_an-2')]}, Ausdruck:{'r': 'tpl', 'parts': [('var', 'var_Mail_an-3')]}, Ausdruck:{'r': 'tpl', 'parts': [('var', 'var_Mail_an-4')]}, Ausdruck:{'r': 'tpl', 'parts': [('var', 'var_Mail_an-5')]}, Ausdruck:{'r': 'tpl', 'parts': [('var', 'var_Mail_an-6')]}, Ausdruck:{'r': 'tpl', 'parts': [('var', 'var_Mail_an-7')]}] cc=[] bcc=[]
            Betreff: Sprachspeicher-Info von INFRA.BS-TBF-BK&nbsp;&nbsp;** Bereich&nbsp;{Feld:Bereich} ** {{Feld:Title}}&nbsp;**
            Text: In der "Sprachspeicher-Info" der Betrieblichen Kommunikation wurde folgende Info für den Bereich {Feld:Bereich} erstellt bzw. geändert. ***** {Feld:Title} ***** {Feld:Detailinfo} ***** ***** ***** ***** ***** ***** Betrifft: {Feld:betrifft} Datum: {Feld:Datum} Geändert am {Feld:Modified} von {Initia
-      ELEMENT AKTUALISIEREN aktuelles: gesendetAN="{Var:var_Mail_an-1};{Var:var_Mail_an-2};{Var:var_Mail_an-3};{Var:var_Mail_an-4};{Var:var_Mail_an-5};{Var:var_Mail_an-6};{Var:var_Mail_an-7}"; gesendetAM="{CurrentDate}"
+      ELEMENT AKTUALISIEREN aktuelles: gesendetAN="{Var:var_Mail_an-1};{Var:var_Mail_an-2};{Var:var_Mail_an-3};{Var:var_Mail_an-4};{Var:var_Mail_an-5};{Var:var_Mail_an-6};{Var:var_Mail_an-7}"; GesendetAM="{CurrentDate}"
       PROTOKOLL "Mail gesendet  Bereich:   {Feld:Bereich}"
-ELEMENT AKTUALISIEREN aktuelles: Mail-BK-APP="Nein"; Mail-Mitte="Nein"; Mail-Nord="Nein"; Mail-Ost="Nein"; Mail-Sued="Nein"; Mail-West="Nein"; Mail-NM="Nein"; Mail-VLC-User="Nein"
+ELEMENT AKTUALISIEREN aktuelles: Mail_x002d_BT="Nein"; Mail_x002d_Mitte="Nein"; Mail_x002d_Nord="Nein"; Mail_x002d_Ost="Nein"; Mail_x002d_Sued="Nein"; Mail_x002d_West="Nein"; Mail_x002d_ZEM="Nein"; _x00c4_nderungsmail="Nein"
 WENN Feld[Flag:Text] NotEqual "erstellt"
   ELEMENT AKTUALISIEREN aktuelles: Flag="erstellt"
 ```

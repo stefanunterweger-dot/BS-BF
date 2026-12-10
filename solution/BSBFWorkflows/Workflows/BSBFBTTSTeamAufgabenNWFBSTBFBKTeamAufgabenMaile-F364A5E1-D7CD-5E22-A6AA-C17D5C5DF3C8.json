@@ -309,7 +309,7 @@
                 },
                 "parameters": {
                   "dataset": "@parameters('BS-BF Web BT-TS URL (bsbf_Web_BT_TS)')",
-                  "item/GeaendertNamen": "@join(xpath(xml(json(concat('{\"r\":{\"v\":', string(coalesce(variables('varElement')?['AssignedTo'], createArray())), '}}'))), '/r/v/DisplayName/text()'), ', ')",
+                  "item/GeaendertNamen": "@join(xpath(xml(json(concat('{\"r\":{\"v\":', string(coalesce(variables('varElement')?['AssignedTo'], createArray())), '}}'))), '/r/v/DisplayName/text()'), ';')",
                   "item/AngefordertanNamen": "@variables('varElement')?['AngefordertVon']?['DisplayName']",
                   "item/IDTA": "@float(coalesce(variables('varElement')?['ID'], 0))",
                   "item/Team/Value": "@variables('varElement')?['Team']?['Value']",
@@ -348,7 +348,7 @@
               "type": "SetVariable",
               "inputs": {
                 "name": "varSM",
-                "value": "@variables('varElement')?['SM']"
+                "value": "@{variables('varElement')?['SM']}"
               },
               "runAfter": {
                 "Elementdaten_nachführen_-_zugewiesen_an_Namen_angefordert_von_Namen_TA-ID": [
@@ -430,7 +430,7 @@
                       "type": "SetVariable",
                       "inputs": {
                         "name": "varAbgeschlossenAm",
-                        "value": ""
+                        "value": "@{formatDateTime(convertFromUtc(utcNow(), 'W. Europe Standard Time'), 'dd.MM.yyyy')}"
                       },
                       "runAfter": {}
                     },
@@ -626,6 +626,40 @@
                   },
                   "runAfter": {}
                 },
+                "Element_nach_Wartezeit_neu_abrufen": {
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_sharepointonline",
+                      "operationId": "GetItem",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline"
+                    },
+                    "parameters": {
+                      "dataset": "@parameters('BS-BF Web BT-TS URL (bsbf_Web_BT_TS)')",
+                      "table": "@parameters('BS-BF Liste BT-TS - Team Aufgaben (bsbf_Liste_BT_TS_Team_Aufgaben)')",
+                      "id": "@variables('varElement')?['ID']"
+                    },
+                    "authentication": "@parameters('$authentication')"
+                  },
+                  "description": "Wie in Nintex: nach der Wartezeit mit dem aktuellen Stand des Elements weiterarbeiten.",
+                  "runAfter": {
+                    "Verzögerung_-_15_Minuten": [
+                      "Succeeded"
+                    ]
+                  }
+                },
+                "Elementdaten_nachführen_-_nach_Wartezeit": {
+                  "type": "SetVariable",
+                  "inputs": {
+                    "name": "varElement",
+                    "value": "@body('Element_nach_Wartezeit_neu_abrufen')"
+                  },
+                  "runAfter": {
+                    "Element_nach_Wartezeit_neu_abrufen": [
+                      "Succeeded"
+                    ]
+                  }
+                },
                 "E-Mail_senden_-_an_angefordert_von": {
                   "type": "OpenApiConnection",
                   "inputs": {
@@ -644,7 +678,7 @@
                   },
                   "description": "Original-Empfänger: An=angefordert von; Cc=-",
                   "runAfter": {
-                    "Verzögerung_-_15_Minuten": [
+                    "Elementdaten_nachführen_-_nach_Wartezeit": [
                       "Succeeded"
                     ]
                   }

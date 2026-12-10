@@ -6,7 +6,7 @@
 | Liste | Definierte Abläufe |
 | Ursprung | Nintex-Workflow „Wf_Doku_Definierte Abläufe“ |
 | Start | beim Erstellen und Ändern |
-| Aktionen | 19 |
+| Aktionen | 20 |
 | Flow-ID | `576f60df-ca88-5765-a740-c91e4aeb37bb` |
 
 ## Hinweise zur Umsetzung
@@ -49,6 +49,7 @@ PARALLEL (2 Zweige)
 - `Versuch_-_Hauptablauf`
 - `SharePoint-Gruppe_abrufen_-_TE-BN-BF-BT-GSMR`
 - `SharePoint-Gruppe_abrufen_-_TE-BN-BF-BT-SZ-Team_Mail`
+- `Eincheckkommentar_abrufen`
 - `Variable_setzen_-_Var_DokuTyp`
 - `E-Mail_senden_-_an_z643139`
 - `Bedingung_-_Pdf_Kopie_ist_Nein_und_Version_enthält_.0`

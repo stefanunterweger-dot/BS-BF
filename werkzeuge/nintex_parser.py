@@ -52,6 +52,9 @@ def parse_value(el, vtype_hint=None):
     sr = el.findtext('SpecialReference')
     if sr:
         return {'v': 'tpl', 'parts': [('common', sr)]}
+    wcd = el.find('WorkflowContextData')
+    if wcd is not None and wcd.get('Name'):
+        return {'v': 'tpl', 'parts': [('common', wcd.get('Name'))]}
     var = el.find('Variable')
     pv = el.find('PrimitiveValue')
     if var is not None and var.get('Name') and (pv is None or el.tag in ('Param',)):
@@ -173,9 +176,10 @@ def parse_action(a):
     if t == 'NWRunIf2Adapter':
         return {'k': 'if', 'cond': parse_condition(a.find('Condition')), 'then': _seq(kids), 'else_': None}
     if t == 'WFIfElseAdapter':
-        # Bedingung hängt am Container, Zweig 1 = Ja, Zweig 2 = Nein
+        # Bedingung hängt am Container. Zweig 1 = linkes Label = NEIN, Zweig 2 = rechtes Label = JA
+        # (belegt durch die kompilierte XOML im Export: dort trägt der zweite NWF-Zweig die Bedingung)
         branches = kids + [_seq([])] * (2 - len(kids))
-        return {'k': 'if', 'cond': parse_condition(a.find('Condition')), 'then': branches[0], 'else_': branches[1]}
+        return {'k': 'if', 'cond': parse_condition(a.find('Condition')), 'then': branches[1], 'else_': branches[0]}
     if t == 'WFIfElseBranchAdapter':
         return _seq(kids)
     if t == 'NWSwitchAdapter':
@@ -231,7 +235,8 @@ def parse_action(a):
         fields = []
         frs = a.find('FieldReferences')
         for fr in (frs if frs is not None else []):
-            fields.append((fr.get('Name'), fr.get('Type'), parse_value(fr)))
+            # Name = Anzeigename, Value = interner Name
+            fields.append((fr.get('Value') or fr.get('Name'), fr.get('Type'), parse_value(fr)))
         this = _prim(ps.get('ThisItem')).lower() == 'true'
         return {'k': 'update', 'this': this, 'list': _prim(ps.get('ListId')).strip('{}').lower(), 'fields': fields,
                 'lookup_field': _prim(ps.get('LookupField')), 'lookup_value': parse_value(ps.get('LookupFieldValue'))}

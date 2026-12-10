@@ -21,8 +21,6 @@
 ```
 PROTOKOLL "started {CurrentTime}  {CurrentDate}"
 WENN Feld[MailAnforderer:Choice] Equal "Ja"
-  PROTOKOLL "Bedingung nicht erfüllt! Keine E-Mail Benachrichtigung versendet."
-SONST
   VAR varTaskName (Text) = "{Feld:Title}"
   VAR varTaskNr (Text) = "{Feld:OeBBID}"
   VAR varTaskStatus (Text) = Feld[Status0:Lookup]
@@ -38,6 +36,8 @@ varTaskNr: '{Var:varTaskNr}'"
        Text: Sehr geehrter Ticketmelder, der ÖBB-Task {Var:varTaskNr} " {Var:varTaskName} " hat aktuell folgende Stati: Status: " {Var:varTaskStatus} " TastStatusOEBB: " {Var:varStatusOEBB} " Wenn sie sich im ÖBB-Netzwerk befinden, klicken sie hier für weitere Informationen Dies ist eine automatisch erstellte E-
   PROTOKOLL "mail versendet"
   ELEMENT AKTUALISIEREN aktuelles: MailAnforderer="Nein"
+SONST
+  PROTOKOLL "Bedingung nicht erfüllt! Keine E-Mail Benachrichtigung versendet."
 PROTOKOLL "ended {CurrentTime}  {CurrentDate}"
 ```
 

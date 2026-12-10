@@ -88,6 +88,7 @@ class FlowGenerator:
         self.counter = {}
         self.required_filled = set()
         self.used_fields = set()
+        self.need_checkin = False
 
     # ------------------------------------------------------------------ Namen
     def name(self, text):
@@ -124,11 +125,15 @@ class FlowGenerator:
 
     def field_raw(self, field, base=None, list_id=None, purpose='text', ftype_hint=None, coercion=None):
         """Rohausdruck für ein Feld. purpose: text | compare | email | empty | number | bool | obj."""
-        if base is None:
+        own_item = base is None
+        if own_item:
             self.used_fields.add(field)
         base = base or self.item_base()
         info = self.field_info(field, list_id)
         ftype = info['type'] or ftype_hint
+        if field == '_CheckinComment' and own_item and self.ctx.is_library:
+            self.need_checkin = True
+            return "coalesce(body('Eincheckkommentar_abrufen')?['CheckInComment'], '')"
         key = connector_key(field)
         if field in ('ItemUrl',):
             key = '{Link}'
@@ -138,6 +143,12 @@ class FlowGenerator:
                 return path_get(base, key, 'Value')
             return x
         if purpose == 'email':
+            if ftype in ('User', 'UserMulti') and info.get('groups'):
+                hint = ('Personenfeld %s erlaubt auch SharePoint-Gruppen: der Connector liefert für Gruppen '
+                        'keine E-Mail-Adresse, diese Empfänger entfallen – bei Bedarf Gruppe als Empfänger '
+                        'ergänzen oder E-Mail-aktivierte Gruppe verwenden.' % info.get('display', field))
+                if hint not in self.notes:
+                    self.notes.append(hint)
             if ftype == 'User':
                 return path_get(base, key, 'Email')
             if ftype == 'UserMulti':
@@ -145,14 +156,15 @@ class FlowGenerator:
             return x
         if ftype in ('Choice', 'Lookup', 'WorkflowStatus'):
             return path_get(base, key, 'Value')
+        co = coercion or ''
+        prop = 'Email' if 'Email' in co else 'Claims' if 'Login' in co else 'DisplayName'
         if ftype == 'User':
-            prop = {'EmailAddressAsText': 'Email', 'LoginNameAsText': 'Claims'}.get(coercion or '', 'DisplayName')
             return path_get(base, key, prop)
         if ftype == 'UserMulti':
-            prop = {'EmailAddressAsText': 'Email', 'LoginNameAsText': 'Claims'}.get(coercion or '', 'DisplayName')
-            return xpath_join(x, prop, '; ' if prop != 'DisplayName' else ', ')
+            sep = ';' if 'Semicolon' in co else ('; ' if prop != 'DisplayName' else ', ')
+            return xpath_join(x, prop, sep)
         if ftype in ('LookupMulti', 'MultiChoice'):
-            return xpath_join(x, 'Value', ', ')
+            return xpath_join(x, 'Value', ';' if 'Semicolon' in (coercion or '') else ', ')
         if ftype in BOOL_TYPES:
             if purpose in ('compare', 'bool'):
                 return "coalesce(%s, false)" % x
@@ -164,7 +176,8 @@ class FlowGenerator:
         if ftype == 'DateTime':
             if purpose == 'compare':
                 return x
-            fmt = 'dd.MM.yyyy' if info.get('format') == 'DateOnly' else 'dd.MM.yyyy HH:mm'
+            fmt = 'dd.MM.yyyy' if info.get('format') == 'DateOnly' or coercion == 'DateTimeToStringShortDate' \
+                else 'dd.MM.yyyy HH:mm'
             return "if(empty(%s), '', formatDateTime(convertFromUtc(%s, %s), %s))" % (x, x, q(self.tz), q(fmt))
         return x
 
@@ -881,6 +894,10 @@ class FlowGenerator:
             if isinstance(val, str) and val.startswith('@') and not val.startswith('@{') and not val.startswith('@@'):
                 if v.get('v') != 'tpl':
                     val = '@string(%s)' % val[1:] if v.get('v') == 'var' and self.var_types.get(v['name']) not in ('Text', 'User') else val
+        if (vt not in ('Number', 'ArrayList', 'Boolean', 'Integer') and isinstance(val, str) and val.startswith('@')
+                and not val.startswith('@{') and not val.startswith('@@')):
+            # Text-Variable: Interpolation liefert bei leerem Feld '' statt null (null wäre ein Laufzeitfehler)
+            val = '@{' + val[1:] + '}'
         n = self.name('Variable setzen - ' + var)
         return [Unit(n, {'type': 'SetVariable', 'inputs': {'name': var, 'value': val}})]
 
@@ -904,7 +921,18 @@ class FlowGenerator:
     def emit_delay(self, node):
         m = node['minutes']
         n = self.name('Verzögerung - %d Minuten' % m)
-        return [Unit(n, {'type': 'Wait', 'inputs': {'interval': {'count': m, 'unit': 'Minute'}}})]
+        units = [Unit(n, {'type': 'Wait', 'inputs': {'interval': {'count': m, 'unit': 'Minute'}}})]
+        if self.item_mode == 'var' and self.ctx.list_title:
+            g = self.name('Element nach Wartezeit neu abrufen')
+            params = {'table': self.table(), 'id': '@' + self.item_id_raw()}
+            if self.ctx.p_view:
+                params['view'] = '@' + self.param(self.ctx.p_view)
+            act = self.sp_action('GetFileItem' if self.ctx.is_library else 'GetItem', params)
+            act['description'] = 'Wie in Nintex: nach der Wartezeit mit dem aktuellen Stand des Elements weiterarbeiten.'
+            units.append(Unit(g, act))
+            units.append(Unit(self.name('Elementdaten nachführen - nach Wartezeit'),
+                              {'type': 'SetVariable', 'inputs': {'name': 'varElement', 'value': "@body(%s)" % q(g)}}))
+        return units
 
     def emit_terminate(self, node):
         n = self.name('Beenden - Workflow abgeschlossen')
@@ -1095,7 +1123,9 @@ class FlowGenerator:
         n_updates = sum(1 for n in walk(model) if n['k'] == 'setfield' or (n['k'] == 'update' and n.get('this')))
         if c.trigger in ('manual', 'schedule'):
             self.item_mode = 'get' if c.trigger == 'manual' else 'none'
-        if (written & read or (n_updates > 1 and c.required_fields)) and c.trigger != 'schedule':
+        has_delay = any(n['k'] == 'delay' for n in walk(model))
+        if (written & read or (n_updates > 1 and c.required_fields) or (has_delay and (written or read))) \
+                and c.trigger != 'schedule':
             self.item_mode = 'var'
             if written & read:
                 self.notes.append('Felder werden im Ablauf geschrieben und danach wieder gelesen (%s) – '
@@ -1143,7 +1173,7 @@ class FlowGenerator:
         if self.attach_needed:
             init_vars.append({'name': 'varAnhaenge', 'type': 'array', 'value': []})
 
-        try_units = []
+        try_units = list(pre_units) if self.item_mode != 'var' else []
         # SharePoint-Gruppen einmal je Lauf auflösen
         for group, an in self.group_actions.items():
             act = self.sp_action('HttpRequest', {
@@ -1156,7 +1186,18 @@ class FlowGenerator:
             try_units.append(Unit(an, act))
         if self.attach_needed:
             try_units.extend(self.attachment_units())
-        try_units.extend(pre_units if self.item_mode != 'var' else [])
+        if self.need_checkin:
+            lst = self.param(c.p_list)
+            uri = ("_api/web/@{if(equals(length(%s), 36), concat('lists(guid''', %s, ''')'), "
+                   "concat('lists/getbytitle(''', replace(%s, '''', ''''''), ''')'))}/items(@{%s})/File?$select=CheckInComment"
+                   % (lst, lst, lst, self.item_id_raw()))
+            act = self.sp_action('HttpRequest', {'parameters/method': 'GET', 'parameters/uri': uri,
+                                                 'parameters/headers': {'Accept': 'application/json;odata=nometadata'}})
+            act['description'] = ('Eincheck-Kommentar der Datei (liefert der Datei-Auslöser nicht). '
+                                  'Bei Ordnern schlägt die Anfrage fehl, der Flow läuft ohne Kommentar weiter.')
+            self.names.add('Eincheckkommentar_abrufen')
+            self.success_states['Eincheckkommentar_abrufen'] = ['Succeeded', 'Failed']
+            try_units.append(Unit('Eincheckkommentar_abrufen', act))
         try_units.extend(main_units)
 
         actions = {}

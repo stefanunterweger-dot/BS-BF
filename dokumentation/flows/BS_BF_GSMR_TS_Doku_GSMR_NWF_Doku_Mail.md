@@ -6,7 +6,7 @@
 | Liste | Doku_GSMR |
 | Ursprung | Nintex-Workflow „NWF_Doku_Mail“ |
 | Start | beim Erstellen und Ändern |
-| Aktionen | 11 |
+| Aktionen | 12 |
 | Flow-ID | `2181c3fe-5f37-5131-89d3-8eef8f375696` |
 
 ## Hinweise zur Umsetzung
@@ -31,6 +31,7 @@ PARALLEL (2 Zweige)
 - `Variablen_initialisieren`
 - `Versuch_-_Hauptablauf`
 - `SharePoint-Gruppe_abrufen_-_BS-TBF-GSMR-Team`
+- `Eincheckkommentar_abrufen`
 - `Variable_setzen_-_Var_DokuTyp`
 - `Bedingung_-_Version_enthält_.0`
 - `E-Mail_senden_-_an_SP-Gruppe_BS-TBF-GSMR-Team`

@@ -19,15 +19,15 @@
 
 ```
 WENN Feld[aenderungamail:Choice] Equal "Ja"
-  WENN Feld[aenderungamail:Choice] Equal "Nein"
-    MAIL an=[SP-Gruppe:BS-TBF-GSMR-Team] cc=[] bcc=[]
-         Betreff: Neuer Eintrag im Betriebstagebuch
-         Text: &lt;body bgcolor="#99FF66"&gt; Im {ListName} von GSMR wurde ein neuer Eintrag gemacht. Erstellt ***************************************** *** {Feld:_x0054_yp1} *** {Feld:Datum} {Feld:Zeit} ***************************************** Ort: {Feld:Standort} Tätigkeit: {Feld:Was} am {Feld:Created} von {Ini
-SONST
   WENN Feld[aenderungamail:Choice] Equal "Ja"
     MAIL an=[SP-Gruppe:BS-TBF-GSMR-Team] cc=[] bcc=[]
          Betreff: Änderung im Betriebstagebuch
          Text: &lt;body bgcolor="#99FF66"&gt; Im {ListName} von GSMR wurde ein Änderung durchgeführt. Änderung ***************************************** *** {Feld:_x0054_yp1} *** {Feld:Datum} {Feld:Zeit} ***************************************** Ort: {Feld:Standort} Tätigkeit: {Feld:Was} am {Feld:Modified} von {In
+SONST
+  WENN Feld[aenderungamail:Choice] Equal "Nein"
+    MAIL an=[SP-Gruppe:BS-TBF-GSMR-Team] cc=[] bcc=[]
+         Betreff: Neuer Eintrag im Betriebstagebuch
+         Text: &lt;body bgcolor="#99FF66"&gt; Im {ListName} von GSMR wurde ein neuer Eintrag gemacht. Erstellt ***************************************** *** {Feld:_x0054_yp1} *** {Feld:Datum} {Feld:Zeit} ***************************************** Ort: {Feld:Standort} Tätigkeit: {Feld:Was} am {Feld:Created} von {Ini
 PARALLEL (2 Zweige)
   ZWEIG 1
   ZWEIG 2
@@ -40,9 +40,9 @@ FELD SETZEN aenderungamail (Choice) = "Ja"
 - `Versuch_-_Hauptablauf`
 - `SharePoint-Gruppe_abrufen_-_BS-TBF-GSMR-Team`
 - `Bedingung_-_Änderungsmail_ist_Ja`
-- `Bedingung_-_Änderungsmail_ist_Nein`
-- `E-Mail_senden_-_an_SP-Gruppe_BS-TBF-GSMR-Team`
 - `Bedingung_-_Änderungsmail_ist_Ja_2`
+- `E-Mail_senden_-_an_SP-Gruppe_BS-TBF-GSMR-Team`
+- `Bedingung_-_Änderungsmail_ist_Nein`
 - `E-Mail_senden_-_an_SP-Gruppe_BS-TBF-GSMR-Team_2`
 - `Element_aktualisieren_-_Änderungsmail`
 - `Elementdaten_nachführen_-_Änderungsmail`

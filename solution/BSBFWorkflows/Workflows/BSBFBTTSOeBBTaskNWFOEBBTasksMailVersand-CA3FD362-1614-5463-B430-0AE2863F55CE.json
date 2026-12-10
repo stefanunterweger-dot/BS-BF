@@ -621,7 +621,7 @@
               "type": "SetVariable",
               "inputs": {
                 "name": "varMailSendeInfo",
-                "value": "@variables('varElement')?['MailSendeInfo']"
+                "value": "@{variables('varElement')?['MailSendeInfo']}"
               },
               "runAfter": {
                 "Bedingung_-_Element_hat_Anhänge": [
@@ -1067,7 +1067,7 @@
                       "type": "SetVariable",
                       "inputs": {
                         "name": "emailBeistzer2",
-                        "value": "@variables('varElement')?['Besitzer20']?['Email']"
+                        "value": "@{variables('varElement')?['Besitzer20']?['Email']}"
                       },
                       "runAfter": {}
                     }
@@ -1507,7 +1507,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varTo",
-                            "value": "@variables('varTo_1')"
+                            "value": "@{variables('varTo_1')}"
                           },
                           "runAfter": {}
                         },
@@ -1515,7 +1515,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varBestTo",
-                            "value": "@variables('varBestTo_1')"
+                            "value": "@{variables('varBestTo_1')}"
                           },
                           "runAfter": {}
                         },
@@ -1523,7 +1523,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varCc",
-                            "value": "@variables('varCC_1_sl')"
+                            "value": "@{variables('varCC_1_sl')}"
                           },
                           "runAfter": {}
                         },
@@ -1531,7 +1531,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varBestCC",
-                            "value": "@variables('varBestCC_1')"
+                            "value": "@{variables('varBestCC_1')}"
                           },
                           "runAfter": {}
                         },
@@ -1539,7 +1539,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varBetr",
-                            "value": "@variables('varBetr_1')"
+                            "value": "@{variables('varBetr_1')}"
                           },
                           "runAfter": {}
                         },
@@ -1547,7 +1547,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varBetr2",
-                            "value": "@variables('varBetr2_1')"
+                            "value": "@{variables('varBetr2_1')}"
                           },
                           "runAfter": {}
                         },
@@ -1555,7 +1555,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varColour",
-                            "value": "@variables('varColour_1')"
+                            "value": "@{variables('varColour_1')}"
                           },
                           "runAfter": {}
                         },
@@ -1563,7 +1563,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varContent",
-                            "value": "@variables('varContent_1')"
+                            "value": "@{variables('varContent_1')}"
                           },
                           "runAfter": {}
                         },
@@ -1584,7 +1584,7 @@
                               "type": "SetVariable",
                               "inputs": {
                                 "name": "varKBC",
-                                "value": "@variables('varKBC_2')"
+                                "value": "@{variables('varKBC_1')}"
                               },
                               "runAfter": {}
                             }
@@ -1595,7 +1595,7 @@
                                 "type": "SetVariable",
                                 "inputs": {
                                   "name": "varKBC",
-                                  "value": "@variables('varKBC_1')"
+                                  "value": "@{variables('varKBC_2')}"
                                 },
                                 "runAfter": {}
                               }
@@ -1625,7 +1625,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varTo",
-                            "value": "@variables('varTo_1')"
+                            "value": "@{variables('varTo_1')}"
                           },
                           "runAfter": {}
                         },
@@ -1633,7 +1633,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varBestTo",
-                            "value": "@variables('varBestTo_1')"
+                            "value": "@{variables('varBestTo_1')}"
                           },
                           "runAfter": {}
                         },
@@ -1641,7 +1641,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varCc",
-                            "value": "@variables('varCC_1_sl')"
+                            "value": "@{variables('varCC_1_sl')}"
                           },
                           "runAfter": {}
                         },
@@ -1649,7 +1649,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varBestCC",
-                            "value": "@variables('varBestCC_1')"
+                            "value": "@{variables('varBestCC_1')}"
                           },
                           "runAfter": {}
                         },
@@ -1657,7 +1657,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varBetr",
-                            "value": "@variables('varBetr_1')"
+                            "value": "@{variables('varBetr_1')}"
                           },
                           "runAfter": {}
                         },
@@ -1665,7 +1665,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varBetr2",
-                            "value": "@variables('varBetr2_1')"
+                            "value": "@{variables('varBetr2_1')}"
                           },
                           "runAfter": {}
                         },
@@ -1673,7 +1673,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varColour",
-                            "value": "@variables('varColour_1')"
+                            "value": "@{variables('varColour_1')}"
                           },
                           "runAfter": {}
                         },
@@ -1681,7 +1681,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varContent",
-                            "value": "@variables('varContent_1')"
+                            "value": "@{variables('varContent_1')}"
                           },
                           "runAfter": {}
                         },
@@ -1689,7 +1689,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varKBC",
-                            "value": "@variables('varKBC_5')"
+                            "value": "@{variables('varKBC_5')}"
                           },
                           "runAfter": {}
                         }
@@ -1714,7 +1714,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varTo",
-                            "value": "@variables('varTo_4')"
+                            "value": "@{variables('varTo_4')}"
                           },
                           "runAfter": {}
                         },
@@ -1722,7 +1722,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varBestTo",
-                            "value": "@variables('varBestTo_1')"
+                            "value": "@{variables('varBestTo_1')}"
                           },
                           "runAfter": {}
                         },
@@ -1730,7 +1730,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varCc",
-                            "value": "@variables('varCC_4_sl')"
+                            "value": "@{variables('varCC_4_sl')}"
                           },
                           "runAfter": {}
                         },
@@ -1738,7 +1738,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varBestCC",
-                            "value": "@variables('varBestCC_6')"
+                            "value": "@{variables('varBestCC_6')}"
                           },
                           "runAfter": {}
                         },
@@ -1746,7 +1746,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varBetr",
-                            "value": "@variables('varBetr_4')"
+                            "value": "@{variables('varBetr_4')}"
                           },
                           "runAfter": {}
                         },
@@ -1754,7 +1754,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varBetr2",
-                            "value": "@variables('varBetr2_1')"
+                            "value": "@{variables('varBetr2_1')}"
                           },
                           "runAfter": {}
                         },
@@ -1762,7 +1762,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varColour",
-                            "value": "@variables('varColour_1')"
+                            "value": "@{variables('varColour_1')}"
                           },
                           "runAfter": {}
                         },
@@ -1770,7 +1770,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varContent",
-                            "value": "@variables('varContent_4')"
+                            "value": "@{variables('varContent_4')}"
                           },
                           "runAfter": {}
                         },
@@ -1778,7 +1778,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varKBC",
-                            "value": "@variables('varKBC_4')"
+                            "value": "@{variables('varKBC_4')}"
                           },
                           "runAfter": {}
                         }
@@ -1803,7 +1803,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varTo",
-                            "value": "@variables('varTo_2')"
+                            "value": "@{variables('varTo_2')}"
                           },
                           "runAfter": {}
                         },
@@ -1811,7 +1811,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varBestTo",
-                            "value": "@variables('varBestTo_1')"
+                            "value": "@{variables('varBestTo_1')}"
                           },
                           "runAfter": {}
                         },
@@ -1819,7 +1819,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varCc",
-                            "value": "@variables('varCC_2_sl')"
+                            "value": "@{variables('varCC_2_sl')}"
                           },
                           "runAfter": {}
                         },
@@ -1827,7 +1827,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varBestCC",
-                            "value": "@variables('varBestCC_1')"
+                            "value": "@{variables('varBestCC_1')}"
                           },
                           "runAfter": {}
                         },
@@ -1835,7 +1835,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varBetr",
-                            "value": "@variables('varBetr_2')"
+                            "value": "@{variables('varBetr_2')}"
                           },
                           "runAfter": {}
                         },
@@ -1843,7 +1843,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varBetr2",
-                            "value": "@variables('varBetr2_1')"
+                            "value": "@{variables('varBetr2_1')}"
                           },
                           "runAfter": {}
                         },
@@ -1851,7 +1851,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varColour",
-                            "value": "@variables('varColour_1')"
+                            "value": "@{variables('varColour_1')}"
                           },
                           "runAfter": {}
                         },
@@ -1859,7 +1859,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varContent",
-                            "value": "@variables('varContent_2')"
+                            "value": "@{variables('varContent_2')}"
                           },
                           "runAfter": {}
                         },
@@ -1880,7 +1880,7 @@
                               "type": "SetVariable",
                               "inputs": {
                                 "name": "varKBC",
-                                "value": "@variables('varLeer')"
+                                "value": "@{variables('varLeer')}"
                               },
                               "runAfter": {}
                             }
@@ -1891,7 +1891,7 @@
                                 "type": "SetVariable",
                                 "inputs": {
                                   "name": "varKBC",
-                                  "value": "@variables('varLeer')"
+                                  "value": "@{variables('varLeer')}"
                                 },
                                 "runAfter": {}
                               }
@@ -1904,7 +1904,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varKBC",
-                            "value": "@variables('varLeer')"
+                            "value": "@{variables('varLeer')}"
                           },
                           "runAfter": {
                             "Bedingung_-_Versionsart_ist_Live_2": [
@@ -1933,7 +1933,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varTo",
-                            "value": "@variables('varTo_2')"
+                            "value": "@{variables('varTo_2')}"
                           },
                           "runAfter": {}
                         },
@@ -1941,7 +1941,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varBestTo",
-                            "value": "@variables('varBestTo_1')"
+                            "value": "@{variables('varBestTo_1')}"
                           },
                           "runAfter": {}
                         },
@@ -1949,7 +1949,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varCc",
-                            "value": "@variables('varCC_2_sl')"
+                            "value": "@{variables('varCC_2_sl')}"
                           },
                           "runAfter": {}
                         },
@@ -1957,7 +1957,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varBestCC",
-                            "value": "@variables('varBestCC_1')"
+                            "value": "@{variables('varBestCC_1')}"
                           },
                           "runAfter": {}
                         },
@@ -1965,7 +1965,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varBetr",
-                            "value": "@variables('varBetr_2')"
+                            "value": "@{variables('varBetr_2')}"
                           },
                           "runAfter": {}
                         },
@@ -1973,7 +1973,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varBetr2",
-                            "value": "@variables('varBetr2_1')"
+                            "value": "@{variables('varBetr2_1')}"
                           },
                           "runAfter": {}
                         },
@@ -1981,7 +1981,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varColour",
-                            "value": "@variables('varColour_1')"
+                            "value": "@{variables('varColour_1')}"
                           },
                           "runAfter": {}
                         },
@@ -1989,7 +1989,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varContent",
-                            "value": "@variables('varContent_2')"
+                            "value": "@{variables('varContent_2')}"
                           },
                           "runAfter": {}
                         },
@@ -2010,7 +2010,7 @@
                               "type": "SetVariable",
                               "inputs": {
                                 "name": "varKBC",
-                                "value": "@variables('varLeer')"
+                                "value": "@{variables('varLeer')}"
                               },
                               "runAfter": {}
                             }
@@ -2021,7 +2021,7 @@
                                 "type": "SetVariable",
                                 "inputs": {
                                   "name": "varKBC",
-                                  "value": "@variables('varLeer')"
+                                  "value": "@{variables('varLeer')}"
                                 },
                                 "runAfter": {}
                               }
@@ -2034,7 +2034,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varKBC",
-                            "value": "@variables('varLeer')"
+                            "value": "@{variables('varLeer')}"
                           },
                           "runAfter": {
                             "Bedingung_-_Versionsart_ist_Live_3": [
@@ -2063,7 +2063,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varTo",
-                            "value": "@variables('varTo_2')"
+                            "value": "@{variables('varTo_2')}"
                           },
                           "runAfter": {}
                         },
@@ -2071,7 +2071,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varBestTo",
-                            "value": "@variables('varBestTo_1')"
+                            "value": "@{variables('varBestTo_1')}"
                           },
                           "runAfter": {}
                         },
@@ -2079,7 +2079,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varCc",
-                            "value": "@variables('varCC_2_sl')"
+                            "value": "@{variables('varCC_2_sl')}"
                           },
                           "runAfter": {}
                         },
@@ -2087,7 +2087,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varBestCC",
-                            "value": "@variables('varBestCC_1')"
+                            "value": "@{variables('varBestCC_1')}"
                           },
                           "runAfter": {}
                         },
@@ -2095,7 +2095,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varBetr",
-                            "value": "@variables('varBetr_2')"
+                            "value": "@{variables('varBetr_2')}"
                           },
                           "runAfter": {}
                         },
@@ -2103,7 +2103,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varBetr2",
-                            "value": "@variables('varBetr2_1')"
+                            "value": "@{variables('varBetr2_1')}"
                           },
                           "runAfter": {}
                         },
@@ -2111,7 +2111,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varColour",
-                            "value": "@variables('varColour_1')"
+                            "value": "@{variables('varColour_1')}"
                           },
                           "runAfter": {}
                         },
@@ -2119,7 +2119,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varContent",
-                            "value": "@variables('varContent_2')"
+                            "value": "@{variables('varContent_2')}"
                           },
                           "runAfter": {}
                         },
@@ -2140,7 +2140,7 @@
                               "type": "SetVariable",
                               "inputs": {
                                 "name": "varKBC",
-                                "value": "@variables('varLeer')"
+                                "value": "@{variables('varLeer')}"
                               },
                               "runAfter": {}
                             }
@@ -2151,7 +2151,7 @@
                                 "type": "SetVariable",
                                 "inputs": {
                                   "name": "varKBC",
-                                  "value": "@variables('varLeer')"
+                                  "value": "@{variables('varLeer')}"
                                 },
                                 "runAfter": {}
                               }
@@ -2164,7 +2164,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varKBC",
-                            "value": "@variables('varLeer')"
+                            "value": "@{variables('varLeer')}"
                           },
                           "runAfter": {
                             "Bedingung_-_Versionsart_ist_Live_4": [
@@ -2193,7 +2193,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varTo",
-                            "value": "@variables('varTo_2')"
+                            "value": "@{variables('varTo_2')}"
                           },
                           "runAfter": {}
                         },
@@ -2201,7 +2201,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varBestTo",
-                            "value": "@variables('varBestTo_1')"
+                            "value": "@{variables('varBestTo_1')}"
                           },
                           "runAfter": {}
                         },
@@ -2209,7 +2209,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varCc",
-                            "value": "@variables('varCC_2_sl')"
+                            "value": "@{variables('varCC_2_sl')}"
                           },
                           "runAfter": {}
                         },
@@ -2217,7 +2217,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varBestCC",
-                            "value": "@variables('varBestCC_1')"
+                            "value": "@{variables('varBestCC_1')}"
                           },
                           "runAfter": {}
                         },
@@ -2225,7 +2225,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varBetr",
-                            "value": "@variables('varBetr_2')"
+                            "value": "@{variables('varBetr_2')}"
                           },
                           "runAfter": {}
                         },
@@ -2233,7 +2233,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varBetr2",
-                            "value": "@variables('varBetr2_1')"
+                            "value": "@{variables('varBetr2_1')}"
                           },
                           "runAfter": {}
                         },
@@ -2241,7 +2241,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varColour",
-                            "value": "@variables('varColour_1')"
+                            "value": "@{variables('varColour_1')}"
                           },
                           "runAfter": {}
                         },
@@ -2249,7 +2249,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varContent",
-                            "value": "@variables('varContent_2')"
+                            "value": "@{variables('varContent_2')}"
                           },
                           "runAfter": {}
                         },
@@ -2270,7 +2270,7 @@
                               "type": "SetVariable",
                               "inputs": {
                                 "name": "varKBC",
-                                "value": "@variables('varLeer')"
+                                "value": "@{variables('varLeer')}"
                               },
                               "runAfter": {}
                             }
@@ -2281,7 +2281,7 @@
                                 "type": "SetVariable",
                                 "inputs": {
                                   "name": "varKBC",
-                                  "value": "@variables('varLeer')"
+                                  "value": "@{variables('varLeer')}"
                                 },
                                 "runAfter": {}
                               }
@@ -2294,7 +2294,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varKBC",
-                            "value": "@variables('varLeer')"
+                            "value": "@{variables('varLeer')}"
                           },
                           "runAfter": {
                             "Bedingung_-_Versionsart_ist_Live_5": [
@@ -2323,7 +2323,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varTo",
-                            "value": "@variables('varTo_2')"
+                            "value": "@{variables('varTo_2')}"
                           },
                           "runAfter": {}
                         },
@@ -2331,7 +2331,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varBestTo",
-                            "value": "@variables('varBestTo_1')"
+                            "value": "@{variables('varBestTo_1')}"
                           },
                           "runAfter": {}
                         },
@@ -2339,7 +2339,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varCc",
-                            "value": "@variables('varCC_2_sl')"
+                            "value": "@{variables('varCC_2_sl')}"
                           },
                           "runAfter": {}
                         },
@@ -2347,7 +2347,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varBestCC",
-                            "value": "@variables('varBestCC_2')"
+                            "value": "@{variables('varBestCC_2')}"
                           },
                           "runAfter": {}
                         },
@@ -2355,7 +2355,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varBetr",
-                            "value": "@variables('varBetr_2')"
+                            "value": "@{variables('varBetr_2')}"
                           },
                           "runAfter": {}
                         },
@@ -2363,7 +2363,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varBetr2",
-                            "value": "@variables('varBetr2_1')"
+                            "value": "@{variables('varBetr2_1')}"
                           },
                           "runAfter": {}
                         },
@@ -2371,7 +2371,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varColour",
-                            "value": "@variables('varColour_1')"
+                            "value": "@{variables('varColour_1')}"
                           },
                           "runAfter": {}
                         },
@@ -2379,7 +2379,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varContent",
-                            "value": "@variables('varContent_3')"
+                            "value": "@{variables('varContent_3')}"
                           },
                           "runAfter": {}
                         },
@@ -2400,7 +2400,7 @@
                               "type": "SetVariable",
                               "inputs": {
                                 "name": "varKBC",
-                                "value": "@variables('varLeer')"
+                                "value": "@{variables('varLeer')}"
                               },
                               "runAfter": {}
                             }
@@ -2411,7 +2411,7 @@
                                 "type": "SetVariable",
                                 "inputs": {
                                   "name": "varKBC",
-                                  "value": "@variables('varLeer')"
+                                  "value": "@{variables('varLeer')}"
                                 },
                                 "runAfter": {}
                               }
@@ -2424,7 +2424,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varKBC",
-                            "value": "@variables('varLeer')"
+                            "value": "@{variables('varLeer')}"
                           },
                           "runAfter": {
                             "Bedingung_-_Versionsart_ist_Live_6": [
@@ -2453,7 +2453,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varTo",
-                            "value": "@variables('varTo_2')"
+                            "value": "@{variables('varTo_2')}"
                           },
                           "runAfter": {}
                         },
@@ -2461,7 +2461,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varBestTo",
-                            "value": "@variables('varBestTo_1')"
+                            "value": "@{variables('varBestTo_1')}"
                           },
                           "runAfter": {}
                         },
@@ -2469,7 +2469,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varCc",
-                            "value": "@variables('varCC_2_sl')"
+                            "value": "@{variables('varCC_2_sl')}"
                           },
                           "runAfter": {}
                         },
@@ -2477,7 +2477,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varBestCC",
-                            "value": "@variables('varBestCC_3')"
+                            "value": "@{variables('varBestCC_3')}"
                           },
                           "runAfter": {}
                         },
@@ -2485,7 +2485,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varBetr",
-                            "value": "@variables('varBetr_2')"
+                            "value": "@{variables('varBetr_2')}"
                           },
                           "runAfter": {}
                         },
@@ -2493,7 +2493,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varBetr2",
-                            "value": "@variables('varBetr2_1')"
+                            "value": "@{variables('varBetr2_1')}"
                           },
                           "runAfter": {}
                         },
@@ -2501,7 +2501,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varColour",
-                            "value": "@variables('varColour_1')"
+                            "value": "@{variables('varColour_1')}"
                           },
                           "runAfter": {}
                         },
@@ -2509,7 +2509,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varContent",
-                            "value": "@variables('varContent_3')"
+                            "value": "@{variables('varContent_3')}"
                           },
                           "runAfter": {}
                         },
@@ -2530,7 +2530,7 @@
                               "type": "SetVariable",
                               "inputs": {
                                 "name": "varKBC",
-                                "value": "@variables('varLeer')"
+                                "value": "@{variables('varLeer')}"
                               },
                               "runAfter": {}
                             }
@@ -2541,7 +2541,7 @@
                                 "type": "SetVariable",
                                 "inputs": {
                                   "name": "varKBC",
-                                  "value": "@variables('varLeer')"
+                                  "value": "@{variables('varLeer')}"
                                 },
                                 "runAfter": {}
                               }
@@ -2554,7 +2554,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varKBC",
-                            "value": "@variables('varLeer')"
+                            "value": "@{variables('varLeer')}"
                           },
                           "runAfter": {
                             "Bedingung_-_Versionsart_ist_Live_7": [
@@ -2583,7 +2583,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varTo",
-                            "value": "@variables('varTo_2')"
+                            "value": "@{variables('varTo_2')}"
                           },
                           "runAfter": {}
                         },
@@ -2591,7 +2591,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varBestTo",
-                            "value": "@variables('varBestTo_1')"
+                            "value": "@{variables('varBestTo_1')}"
                           },
                           "runAfter": {}
                         },
@@ -2599,7 +2599,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varCc",
-                            "value": "@variables('varCC_2_sl')"
+                            "value": "@{variables('varCC_2_sl')}"
                           },
                           "runAfter": {}
                         },
@@ -2607,7 +2607,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varBestCC",
-                            "value": "@variables('varBestCC_3')"
+                            "value": "@{variables('varBestCC_3')}"
                           },
                           "runAfter": {}
                         },
@@ -2615,7 +2615,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varBetr",
-                            "value": "@variables('varBetr_2')"
+                            "value": "@{variables('varBetr_2')}"
                           },
                           "runAfter": {}
                         },
@@ -2623,7 +2623,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varBetr2",
-                            "value": "@variables('varBetr2_1')"
+                            "value": "@{variables('varBetr2_1')}"
                           },
                           "runAfter": {}
                         },
@@ -2631,7 +2631,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varColour",
-                            "value": "@variables('varColour_1')"
+                            "value": "@{variables('varColour_1')}"
                           },
                           "runAfter": {}
                         },
@@ -2639,7 +2639,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varContent",
-                            "value": "@variables('varContent_3')"
+                            "value": "@{variables('varContent_3')}"
                           },
                           "runAfter": {}
                         },
@@ -2660,7 +2660,7 @@
                               "type": "SetVariable",
                               "inputs": {
                                 "name": "varKBC",
-                                "value": "@variables('varLeer')"
+                                "value": "@{variables('varLeer')}"
                               },
                               "runAfter": {}
                             }
@@ -2671,7 +2671,7 @@
                                 "type": "SetVariable",
                                 "inputs": {
                                   "name": "varKBC",
-                                  "value": "@variables('varLeer')"
+                                  "value": "@{variables('varLeer')}"
                                 },
                                 "runAfter": {}
                               }
@@ -2684,7 +2684,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varKBC",
-                            "value": "@variables('varLeer')"
+                            "value": "@{variables('varLeer')}"
                           },
                           "runAfter": {
                             "Bedingung_-_Versionsart_ist_Live_8": [
@@ -2713,7 +2713,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varTo",
-                            "value": "@variables('varTo_2')"
+                            "value": "@{variables('varTo_2')}"
                           },
                           "runAfter": {}
                         },
@@ -2721,7 +2721,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varBestTo",
-                            "value": "@variables('varBestTo_1')"
+                            "value": "@{variables('varBestTo_1')}"
                           },
                           "runAfter": {}
                         },
@@ -2729,7 +2729,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varCc",
-                            "value": "@variables('varCC_2_sl')"
+                            "value": "@{variables('varCC_2_sl')}"
                           },
                           "runAfter": {}
                         },
@@ -2737,7 +2737,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varBestCC",
-                            "value": "@variables('varBestCC_1')"
+                            "value": "@{variables('varBestCC_1')}"
                           },
                           "runAfter": {}
                         },
@@ -2745,7 +2745,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varBetr",
-                            "value": "@variables('varBetr_2')"
+                            "value": "@{variables('varBetr_2')}"
                           },
                           "runAfter": {}
                         },
@@ -2753,7 +2753,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varBetr2",
-                            "value": "@variables('varBetr2_1')"
+                            "value": "@{variables('varBetr2_1')}"
                           },
                           "runAfter": {}
                         },
@@ -2761,7 +2761,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varColour",
-                            "value": "@variables('varColour_1')"
+                            "value": "@{variables('varColour_1')}"
                           },
                           "runAfter": {}
                         },
@@ -2769,7 +2769,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varContent",
-                            "value": "@variables('varContent_3')"
+                            "value": "@{variables('varContent_3')}"
                           },
                           "runAfter": {}
                         },
@@ -2790,7 +2790,7 @@
                               "type": "SetVariable",
                               "inputs": {
                                 "name": "varKBC",
-                                "value": "@variables('varLeer')"
+                                "value": "@{variables('varLeer')}"
                               },
                               "runAfter": {}
                             }
@@ -2801,7 +2801,7 @@
                                 "type": "SetVariable",
                                 "inputs": {
                                   "name": "varKBC",
-                                  "value": "@variables('varLeer')"
+                                  "value": "@{variables('varLeer')}"
                                 },
                                 "runAfter": {}
                               }
@@ -2814,7 +2814,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varKBC",
-                            "value": "@variables('varLeer')"
+                            "value": "@{variables('varLeer')}"
                           },
                           "runAfter": {
                             "Bedingung_-_Versionsart_ist_Live_9": [
@@ -2843,7 +2843,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varTo",
-                            "value": "@variables('varTo_5')"
+                            "value": "@{variables('varTo_5')}"
                           },
                           "runAfter": {}
                         },
@@ -2851,7 +2851,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varBestTo",
-                            "value": "@variables('varBestTo_1')"
+                            "value": "@{variables('varBestTo_1')}"
                           },
                           "runAfter": {}
                         },
@@ -2859,7 +2859,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varCc",
-                            "value": "@variables('varCC_5_sl')"
+                            "value": "@{variables('varCC_5_sl')}"
                           },
                           "runAfter": {}
                         },
@@ -2867,7 +2867,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varBestCC",
-                            "value": "@variables('varBestCC_5')"
+                            "value": "@{variables('varBestCC_5')}"
                           },
                           "runAfter": {}
                         },
@@ -2875,7 +2875,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varBetr",
-                            "value": "@variables('varBetr_5')"
+                            "value": "@{variables('varBetr_5')}"
                           },
                           "runAfter": {}
                         },
@@ -2883,7 +2883,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varBetr2",
-                            "value": "@variables('varBetr2_1')"
+                            "value": "@{variables('varBetr2_1')}"
                           },
                           "runAfter": {}
                         },
@@ -2891,7 +2891,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varColour",
-                            "value": "@variables('varColour_1')"
+                            "value": "@{variables('varColour_1')}"
                           },
                           "runAfter": {}
                         },
@@ -2899,7 +2899,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varContent",
-                            "value": "@variables('varContent_4')"
+                            "value": "@{variables('varContent_4')}"
                           },
                           "runAfter": {}
                         },
@@ -2920,7 +2920,7 @@
                               "type": "SetVariable",
                               "inputs": {
                                 "name": "varKBC",
-                                "value": "@variables('varKBC_2')"
+                                "value": "@{variables('varKBC_1')}"
                               },
                               "runAfter": {}
                             }
@@ -2931,7 +2931,7 @@
                                 "type": "SetVariable",
                                 "inputs": {
                                   "name": "varKBC",
-                                  "value": "@variables('varKBC_1')"
+                                  "value": "@{variables('varKBC_2')}"
                                 },
                                 "runAfter": {}
                               }
@@ -2961,7 +2961,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varTo",
-                            "value": "@variables('varTo_3')"
+                            "value": "@{variables('varTo_3')}"
                           },
                           "runAfter": {}
                         },
@@ -2969,7 +2969,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varBestTo",
-                            "value": "@variables('varBestTo_1')"
+                            "value": "@{variables('varBestTo_1')}"
                           },
                           "runAfter": {}
                         },
@@ -2977,7 +2977,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varCc",
-                            "value": "@variables('varCC_3_sl')"
+                            "value": "@{variables('varCC_3_sl')}"
                           },
                           "runAfter": {}
                         },
@@ -2985,7 +2985,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varBestCC",
-                            "value": "@variables('varBestCC_4')"
+                            "value": "@{variables('varBestCC_4')}"
                           },
                           "runAfter": {}
                         },
@@ -2993,7 +2993,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varBetr",
-                            "value": "@variables('varBetr_3')"
+                            "value": "@{variables('varBetr_3')}"
                           },
                           "runAfter": {}
                         },
@@ -3001,7 +3001,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varBetr2",
-                            "value": "@variables('varBetr2_1')"
+                            "value": "@{variables('varBetr2_1')}"
                           },
                           "runAfter": {}
                         },
@@ -3009,7 +3009,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varColour",
-                            "value": "@variables('varColour_1')"
+                            "value": "@{variables('varColour_1')}"
                           },
                           "runAfter": {}
                         },
@@ -3017,7 +3017,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varContent",
-                            "value": "@variables('varContent_5')"
+                            "value": "@{variables('varContent_5')}"
                           },
                           "runAfter": {}
                         },
@@ -3025,7 +3025,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varKBC",
-                            "value": "@variables('varKBC_41')"
+                            "value": "@{variables('varKBC_41')}"
                           },
                           "runAfter": {}
                         }
@@ -3050,7 +3050,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varTo",
-                            "value": "@variables('varTo_1')"
+                            "value": "@{variables('varTo_1')}"
                           },
                           "runAfter": {}
                         },
@@ -3058,7 +3058,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varBestTo",
-                            "value": "@variables('varBestTo_1')"
+                            "value": "@{variables('varBestTo_1')}"
                           },
                           "runAfter": {}
                         },
@@ -3066,7 +3066,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varCc",
-                            "value": "@variables('varCC_1_sl')"
+                            "value": "@{variables('varCC_1_sl')}"
                           },
                           "runAfter": {}
                         },
@@ -3074,7 +3074,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varBestCC",
-                            "value": "@variables('varBestCC_1')"
+                            "value": "@{variables('varBestCC_1')}"
                           },
                           "runAfter": {}
                         },
@@ -3082,7 +3082,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varBetr",
-                            "value": "@variables('varBetr_1')"
+                            "value": "@{variables('varBetr_1')}"
                           },
                           "runAfter": {}
                         },
@@ -3090,7 +3090,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varBetr2",
-                            "value": "@variables('varBetr2_1')"
+                            "value": "@{variables('varBetr2_1')}"
                           },
                           "runAfter": {}
                         },
@@ -3098,7 +3098,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varColour",
-                            "value": "@variables('varColour_1')"
+                            "value": "@{variables('varColour_1')}"
                           },
                           "runAfter": {}
                         },
@@ -3106,7 +3106,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varContent",
-                            "value": "@variables('varContent_1')"
+                            "value": "@{variables('varContent_1')}"
                           },
                           "runAfter": {}
                         },
@@ -3127,7 +3127,7 @@
                               "type": "SetVariable",
                               "inputs": {
                                 "name": "varKBC",
-                                "value": "@variables('varKBC_2')"
+                                "value": "@{variables('varKBC_1')}"
                               },
                               "runAfter": {}
                             }
@@ -3138,7 +3138,7 @@
                                 "type": "SetVariable",
                                 "inputs": {
                                   "name": "varKBC",
-                                  "value": "@variables('varKBC_1')"
+                                  "value": "@{variables('varKBC_2')}"
                                 },
                                 "runAfter": {}
                               }
@@ -3168,7 +3168,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varTo",
-                            "value": "@variables('varTo_4')"
+                            "value": "@{variables('varTo_4')}"
                           },
                           "runAfter": {}
                         },
@@ -3176,7 +3176,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varBestTo",
-                            "value": "@variables('varBestTo_1')"
+                            "value": "@{variables('varBestTo_1')}"
                           },
                           "runAfter": {}
                         },
@@ -3184,7 +3184,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varCc",
-                            "value": "@variables('varCC_4_sl')"
+                            "value": "@{variables('varCC_4_sl')}"
                           },
                           "runAfter": {}
                         },
@@ -3192,7 +3192,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varBestCC",
-                            "value": "@variables('varBestCC_6')"
+                            "value": "@{variables('varBestCC_6')}"
                           },
                           "runAfter": {}
                         },
@@ -3200,7 +3200,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varBetr",
-                            "value": "@variables('varBetr_4')"
+                            "value": "@{variables('varBetr_4')}"
                           },
                           "runAfter": {}
                         },
@@ -3208,7 +3208,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varBetr2",
-                            "value": "@variables('varBetr2_1')"
+                            "value": "@{variables('varBetr2_1')}"
                           },
                           "runAfter": {}
                         },
@@ -3216,7 +3216,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varColour",
-                            "value": "@variables('varColour_1')"
+                            "value": "@{variables('varColour_1')}"
                           },
                           "runAfter": {}
                         },
@@ -3224,7 +3224,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varContent",
-                            "value": "@variables('varContent_4')"
+                            "value": "@{variables('varContent_4')}"
                           },
                           "runAfter": {}
                         },
@@ -3232,7 +3232,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varKBC",
-                            "value": "@variables('varKBC_4')"
+                            "value": "@{variables('varKBC_4')}"
                           },
                           "runAfter": {}
                         }
@@ -3257,7 +3257,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varTo",
-                            "value": "@variables('varTo_4')"
+                            "value": "@{variables('varTo_4')}"
                           },
                           "runAfter": {}
                         },
@@ -3265,7 +3265,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varBestTo",
-                            "value": "@variables('varBestTo_1')"
+                            "value": "@{variables('varBestTo_1')}"
                           },
                           "runAfter": {}
                         },
@@ -3273,7 +3273,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varCc",
-                            "value": "@variables('varCC_4_sl')"
+                            "value": "@{variables('varCC_4_sl')}"
                           },
                           "runAfter": {}
                         },
@@ -3281,7 +3281,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varBestCC",
-                            "value": "@variables('varBestCC_6')"
+                            "value": "@{variables('varBestCC_6')}"
                           },
                           "runAfter": {}
                         },
@@ -3289,7 +3289,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varBetr",
-                            "value": "@variables('varBetr_4')"
+                            "value": "@{variables('varBetr_4')}"
                           },
                           "runAfter": {}
                         },
@@ -3297,7 +3297,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varBetr2",
-                            "value": "@variables('varBetr2_1')"
+                            "value": "@{variables('varBetr2_1')}"
                           },
                           "runAfter": {}
                         },
@@ -3305,7 +3305,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varColour",
-                            "value": "@variables('varColour_1')"
+                            "value": "@{variables('varColour_1')}"
                           },
                           "runAfter": {}
                         },
@@ -3313,7 +3313,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varContent",
-                            "value": "@variables('varContent_4')"
+                            "value": "@{variables('varContent_4')}"
                           },
                           "runAfter": {}
                         },
@@ -3321,7 +3321,7 @@
                           "type": "SetVariable",
                           "inputs": {
                             "name": "varKBC",
-                            "value": "@variables('varKBC_4')"
+                            "value": "@{variables('varKBC_4')}"
                           },
                           "runAfter": {}
                         }

@@ -91,6 +91,7 @@ def list_fields(list_dir):
     """Felder einer Liste: interner Name -> {type, format, display}; plus Kopfdaten."""
     schema = load_json(os.path.join(list_dir, 'ListSchema.json'))
     formats = {}
+    groups = set()
     sx = os.path.join(list_dir, 'SchemaXml.xml')
     if os.path.exists(sx):
         xml = open(sx, encoding='utf-8-sig').read()
@@ -98,8 +99,11 @@ def list_fields(list_dir):
             tag = m.group(0)
             n = re.search(r'\sName="([^"]+)"', tag)
             fm = re.search(r'\sFormat="([^"]+)"', tag)
+            um = re.search(r'\sUserSelectionMode="([^"]+)"', tag)
             if n and fm:
                 formats[n.group(1)] = fm.group(1)
+            if n and um and um.group(1) in ('PeopleAndGroups', '1'):
+                groups.add(n.group(1))
     fields = {}
     for f in schema['Fields']:
         t = f['Type']
@@ -108,7 +112,7 @@ def list_fields(list_dir):
         if t == 'Calculated':
             t = 'Text'
         fields[f['InternalName']] = {'type': t, 'format': formats.get(f['InternalName']), 'display': f['Title'],
-                                     'choices': f.get('Choices')}
+                                     'choices': f.get('Choices'), 'groups': f['InternalName'] in groups}
     return schema, fields
 
 
