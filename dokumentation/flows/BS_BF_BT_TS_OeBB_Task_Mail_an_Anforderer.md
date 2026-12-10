@@ -6,7 +6,7 @@
 | Liste | ÖBB-Task |
 | Ursprung | Nintex-Workflow „Mail_an_Anforderer“ |
 | Start | beim Ändern |
-| Aktionen | 16 |
+| Aktionen | 19 |
 | Flow-ID | `f7f7d621-b795-56b4-9518-a64308cd8cf1` |
 
 ## Hinweise zur Umsetzung
@@ -45,12 +45,15 @@ PROTOKOLL "ended {CurrentTime}  {CurrentDate}"
 
 - `Variablen_initialisieren`
 - `Versuch_-_Hauptablauf`
+- `Element_aktuell_abrufen`
+- `Elementdaten_nachführen_-_aktueller_Stand`
 - `Bedingung_-_MailAnforderer_ist_Ja`
 - `Variable_setzen_-_varTaskName`
 - `Variable_setzen_-_varTaskNr`
 - `Variable_setzen_-_varTaskStatus`
 - `Variable_setzen_-_varStatusOEBB`
 - `Variable_setzen_-_varAngefordertVon`
+- `Variable_setzen_-_varAngefordertVon_Anzeigename`
 - `E-Mail_senden_-_an_varAngefordertVon`
 - `Element_aktualisieren_-_MailAnforderer`
 - `Elementdaten_nachführen_-_MailAnforderer`

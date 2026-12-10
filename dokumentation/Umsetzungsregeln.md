@@ -20,6 +20,13 @@ lösen nicht aus. So kann ein Flow, der das Element selbst aktualisiert, nicht i
 **Folge:** Ändert ein Flow ein Element, starten dadurch auch keine anderen Änderungs-Flows. In SharePoint 2016
 konnte ein Workflow andere Workflows auf diese Weise anstoßen.
 
+**Ausnahme (konfigurierbar):** In `konfiguration/solution.json` unter `ausloeserAnpassungen` kann je Flow der
+Schleifenschutz aufgehoben, die Einschränkung „nur bei Änderung“ entfernt, eigene Auslösebedingungen ergänzt,
+die Parallelität begrenzt und ein Neuabruf des Elements zu Beginn eingeschaltet werden. Genutzt für
+`BS-BF | BT/TS | ÖBB-Task | Mail_an_Anforderer`: In SharePoint 2016 wurde er durch die Aktualisierung von
+NWF_setOeBBID gestartet; der Flow startet daher auch bei Änderungen des Dienstkontos, sobald MailAnforderer = Ja
+und die Tasknummer gesetzt ist, läuft nacheinander (Parallelität 1) und liest das Element zu Beginn neu.
+
 Startart: Maßgeblich ist die SharePoint-Zuordnung im Inventar des Exports. Bei Nintex mit bedingtem Start
 gelten die Startoptionen aus dem Nintex-Workflow, weil Nintex die SharePoint-Autostarts dann ausschaltet.
 
@@ -50,9 +57,11 @@ gelten die Startoptionen aus dem Nintex-Workflow, weil Nintex die SharePoint-Aut
 | Text, Notiz, Zahl | direkt |
 | Auswahl, Nachschlagen | `?['Value']` |
 | Person | Anzeige: `?['DisplayName']`, Mail-Empfänger: `?['Email']`; Nintex-Umwandlung „E-Mail-Adresse“ → `?['Email']`, „Anmeldename“ → `?['Claims']` |
+| Personenvariable mit Umwandlung „Anzeigename“ | Variable = Mailadresse (für Empfänger), zusätzliche Variable `<Name>_Anzeigename` für Texte |
 | Mehrfach-Person / -Nachschlagen / -Auswahl | Werte mit `, ` bzw. `;` verbunden (ohne Zusatzaktion) |
 | Ja/Nein | in Texten „Ja“/„Nein“, in Bedingungen boolesch |
 | Datum/Uhrzeit | Umrechnung von UTC nach W. Europe Standard Time, Format `dd.MM.yyyy` bzw. `dd.MM.yyyy HH:mm` |
+| Kalender: Beginn/Ende ganztägiger Termine (`fAllDayEvent`) | ohne Zeitzonenumrechnung (SharePoint speichert sie ohne Zeitzone) |
 | `_UIVersionString` | `{VersionNumber}` |
 | `_CheckinComment` (Bibliothek) | eigene Abfrage *Eincheckkommentar abrufen* (REST `…/File?$select=CheckInComment`), der Dateiauslöser liefert ihn nicht |
 | Felder mit führendem `_` | `OData__…` (Namenskonvention des SharePoint-Connectors) |

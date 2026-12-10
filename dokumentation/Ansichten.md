@@ -34,6 +34,7 @@ Spalten (interne Namen):
 - `AnalyseInfo`
 - `ArtdesTask`
 - `AssignedTo`
+- `Attachments`
 - `Bereich`
 - `Besitzer2`
 - `Besitzer20`
@@ -60,11 +61,6 @@ Spalten (interne Namen):
 - `Modified`
 - `OeBBID`
 - `Priority`
-- `Rolle_x003a_Bereich`
-- `Rolle_x003a_Domain`
-- `Rolle_x003a_Rolle`
-- `Rolle_x003a_Rolleninfo`
-- `Rolle_x003a_Rufnummer`
 - `SAMID`
 - `SG_KBC`
 - `Server_x002d_MFD_x003a_Bereich`

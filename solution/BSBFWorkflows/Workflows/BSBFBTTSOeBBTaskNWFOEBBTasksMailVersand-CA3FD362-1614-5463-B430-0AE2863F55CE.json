@@ -37,7 +37,7 @@
           "type": "String",
           "metadata": {
             "schemaName": "bsbf_Ansicht_BT_TS_OeBB_Task",
-            "description": "GUID einer Ansicht der Liste „ÖBB-Task“ (Web BT/TS), die nur die von den Flows benötigten Spalten enthält. Pflicht: Die Liste hat mehr als 12 Nachschlage-/Personenspalten (Grenze in SharePoint Online), ohne Ansicht scheitern Auslöser und „Element aktualisieren“. Spalten (interne Namen): ArtdesTask, AssignedTo, Bereich, Created, Editor, ID, MailAnforderer, Modified, OeBBID, SG_KBC, Status0, TaskStatusOeBB, Title, Versionsart, angefordertvon, betrifft"
+            "description": "GUID einer Ansicht der Liste „ÖBB-Task“ (Web BT/TS) mit den benötigten Spalten – Spaltenliste siehe Beschreibung der Umgebungsvariable bsbf_Ansicht_BT_TS_OeBB_Task bzw. dokumentation/Ansichten.md."
           }
         },
         "BS-BF Dienstkonto E-Mail (bsbf_DienstkontoEMail)": {

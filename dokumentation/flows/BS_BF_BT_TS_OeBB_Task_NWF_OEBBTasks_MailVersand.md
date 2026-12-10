@@ -12,6 +12,7 @@
 ## Hinweise zur Umsetzung
 
 - Der zusätzliche manuelle Start aus SharePoint 2016 ist nicht enthalten (bei Bedarf eigenen Sofort-Flow für ausgewählte Elemente ergänzen).
+- Felder aus dem Original, die es in der Liste nicht gibt (bleiben leer, nicht in der Ansicht): Rolle_x003a_Bereich, Rolle_x003a_Domain, Rolle_x003a_Rolle, Rolle_x003a_Rolleninfo, Rolle_x003a_Rufnummer
 - Liste mit mehr als 12 Nachschlagespalten: Auslöser und Aktualisierung sind über die Ansicht (Umgebungsvariable bsbf_Ansicht_BT_TS_OeBB_Task) auf die benötigten Spalten begrenzt.
 - Felder werden im Ablauf geschrieben und danach wieder gelesen (AenderungsMail, Besitzer2, ErstelltFlag, MailSendeInfo, TaskStatusOeBB) – Elementdaten werden in der Variable varElement nachgeführt.
 - „Workflow starten NWF_setOeBBID“ wurde als eigener Bereich eingebettet (statt Unterflow).

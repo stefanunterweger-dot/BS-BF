@@ -37,15 +37,7 @@
           "type": "String",
           "metadata": {
             "schemaName": "bsbf_Ansicht_BT_TS_OeBB_Task",
-            "description": "Platzhalter"
-          }
-        },
-        "BS-BF Dienstkonto E-Mail (bsbf_DienstkontoEMail)": {
-          "defaultValue": "",
-          "type": "String",
-          "metadata": {
-            "schemaName": "bsbf_DienstkontoEMail",
-            "description": "E-Mail-Adresse des Kontos, mit dem die SharePoint-Verbindung der Flows läuft. Änderungen dieses Kontos lösen die Änderungs-Flows nicht erneut aus (Schleifenschutz). Unbedingt setzen!"
+            "description": "GUID einer Ansicht der Liste „ÖBB-Task“ (Web BT/TS) mit den benötigten Spalten – Spaltenliste siehe Beschreibung der Umgebungsvariable bsbf_Ansicht_BT_TS_OeBB_Task bzw. dokumentation/Ansichten.md."
           }
         },
         "BS-BF Ersatzempfänger (bsbf_Ersatzempfaenger)": {
@@ -112,13 +104,18 @@
           },
           "conditions": [
             {
-              "expression": "@not(equals(toLower(coalesce(triggerBody()?['Editor']?['Email'], '')), toLower(coalesce(parameters('BS-BF Dienstkonto E-Mail (bsbf_DienstkontoEMail)'), '-'))))"
+              "expression": "@equals(triggerBody()?['MailAnforderer']?['Value'], 'Ja')"
             },
             {
-              "expression": "@not(equals(triggerBody()?['Created'], triggerBody()?['Modified']))"
+              "expression": "@greater(float(coalesce(triggerBody()?['OeBBID'], 0)), 0)"
             }
           ],
-          "description": "Änderungen durch das Dienstkonto der Flows lösen nicht erneut aus (Schleifenschutz). Nur bei Änderung (nicht bei Neuanlage), wie in SharePoint 2016."
+          "description": "Angepasster Start: In SharePoint 2016 startete dieser Workflow (Start bei Ändern) durch die Aktualisierung von NWF_setOeBBID nach der Neuanlage – die Mail ging mit gesetzter Tasknummer hinaus. Die Flows schreiben als Dienstkonto, das der Schleifenschutz ausschließt. Deshalb hier: Start bei jeder Änderung (auch durch das Dienstkonto), sobald MailAnforderer = Ja und die Tasknummer gesetzt ist. Eine Schleife entsteht nicht, weil der Flow MailAnforderer auf Nein setzt. Bedingung: MailAnforderer ist Ja. Bedingung: Tasknummer (OeBBID) ist gesetzt.",
+          "runtimeConfiguration": {
+            "concurrency": {
+              "runs": 1
+            }
+          }
         }
       },
       "actions": {
@@ -155,6 +152,11 @@
                 "name": "varTaskNr",
                 "type": "string",
                 "value": ""
+              },
+              {
+                "name": "varAngefordertVon_Anzeigename",
+                "type": "string",
+                "value": ""
               }
             ]
           },
@@ -164,6 +166,37 @@
         "Versuch_-_Hauptablauf": {
           "type": "Scope",
           "actions": {
+            "Element_aktuell_abrufen": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_sharepointonline",
+                  "operationId": "GetItem",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline"
+                },
+                "parameters": {
+                  "dataset": "@parameters('BS-BF Web BT-TS URL (bsbf_Web_BT_TS)')",
+                  "table": "@parameters('BS-BF Liste BT-TS - ÖBB-Task (bsbf_Liste_BT_TS_OeBB_Task)')",
+                  "id": "@variables('varElement')?['ID']",
+                  "view": "@parameters('BS-BF Ansicht BT-TS - ÖBB-Task (bsbf_Ansicht_BT_TS_OeBB_Task)')"
+                },
+                "authentication": "@parameters('$authentication')"
+              },
+              "description": "Aktuellen Stand lesen: Läufe sind nacheinander geschaltet, ein Folgelauf sieht so die Änderungen des vorherigen (verhindert doppelte Mails).",
+              "runAfter": {}
+            },
+            "Elementdaten_nachführen_-_aktueller_Stand": {
+              "type": "SetVariable",
+              "inputs": {
+                "name": "varElement",
+                "value": "@body('Element_aktuell_abrufen')"
+              },
+              "runAfter": {
+                "Element_aktuell_abrufen": [
+                  "Succeeded"
+                ]
+              }
+            },
             "Bedingung_-_MailAnforderer_ist_Ja": {
               "type": "If",
               "expression": {
@@ -225,10 +258,22 @@
                   "type": "SetVariable",
                   "inputs": {
                     "name": "varAngefordertVon",
-                    "value": "@{variables('varElement')?['angefordertvon']?['Email']}"
+                    "value": "@variables('varElement')?['angefordertvon']?['Email']"
                   },
                   "runAfter": {
                     "Variable_setzen_-_varStatusOEBB": [
+                      "Succeeded"
+                    ]
+                  }
+                },
+                "Variable_setzen_-_varAngefordertVon_Anzeigename": {
+                  "type": "SetVariable",
+                  "inputs": {
+                    "name": "varAngefordertVon_Anzeigename",
+                    "value": "@{variables('varElement')?['angefordertvon']?['DisplayName']}"
+                  },
+                  "runAfter": {
+                    "Variable_setzen_-_varAngefordertVon": [
                       "Succeeded"
                     ]
                   }
@@ -244,14 +289,14 @@
                     "parameters": {
                       "emailMessage/To": "@if(empty(parameters('BS-BF Testmodus-Empfänger (bsbf_TestmodusEmpfaenger)')), if(empty(join(xpath(xml(concat('<r><v>', join(split(replace(replace(if(empty(variables('varAngefordertVon')), '', concat(variables('varAngefordertVon'), ';')), '&', '&amp;'), '<', '&lt;'), ';'), '</v><v>'), '</v></r>')), '/r/v[contains(., \"@\")]/text()'), ';')), parameters('BS-BF Ersatzempfänger (bsbf_Ersatzempfaenger)'), join(xpath(xml(concat('<r><v>', join(split(replace(replace(if(empty(variables('varAngefordertVon')), '', concat(variables('varAngefordertVon'), ';')), '&', '&amp;'), '<', '&lt;'), ';'), '</v><v>'), '</v></r>')), '/r/v[contains(., \"@\")]/text()'), ';')), parameters('BS-BF Testmodus-Empfänger (bsbf_TestmodusEmpfaenger)'))",
                       "emailMessage/Subject": "@{if(empty(parameters('BS-BF Testmodus-Empfänger (bsbf_TestmodusEmpfaenger)')), '', '[TEST] ')}Aktueller Status ÖBBTask-@{replace(variables('varTaskNr'), '&nbsp;', ' ')} '@{variables('varElement')?['Title']}'",
-                      "emailMessage/Body": "@{if(empty(parameters('BS-BF Testmodus-Empfänger (bsbf_TestmodusEmpfaenger)')), '', concat('<p style=\"background:#fff3cd;padding:6px;border:1px solid #e0c36c\">TESTMODUS – Empfänger im Echtbetrieb: An: ', join(xpath(xml(concat('<r><v>', join(split(replace(replace(if(empty(variables('varAngefordertVon')), '', concat(variables('varAngefordertVon'), ';')), '&', '&amp;'), '<', '&lt;'), ';'), '</v><v>'), '</v></r>')), '/r/v[contains(., \"@\")]/text()'), ';'), ' | Cc: ', '', '</p>'))}Sehr geehrter Ticketmelder,<br><br>der&nbsp;ÖBB-Task&nbsp;<span id=\"NWRTEReference1\">@{variables('varTaskNr')}</span><br>&nbsp;\"<span id=\"NWRTEReference1\">@{variables('varTaskName')}</span>\"<br>&nbsp;<br>hat aktuell folgende Stati:<br><br>Status:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\"<span id=\"NWRTEReference3\">@{variables('varTaskStatus')}</span>\"<br>TastStatusOEBB:&nbsp;&nbsp;&nbsp;\"<span id=\"NWRTEReference4\">@{variables('varStatusOEBB')}</span>\"<br>&nbsp;<br>&nbsp;Wenn sie sich im ÖBB-Netzwerk befinden, klicken sie&nbsp;<span id=\"NWRTEReference2\"><A href=\"@{variables('varElement')?['{Link}']}\" nw=\"true\" style=\"color: blue; text-decoration: underline;\">hier</A></span> für&nbsp;weitere Informationen<br>&nbsp;<br>Dies ist eine automatisch erstellte E-Mail, bitte darauf nicht antworten.<span aria-hidden=\"true\"></span><br>&nbsp;-------------------------------------------------------------------------------<br>Angefordert von :&nbsp;<span id=\"NWRTEReference5\">@{variables('varAngefordertVon')}</span>",
+                      "emailMessage/Body": "@{if(empty(parameters('BS-BF Testmodus-Empfänger (bsbf_TestmodusEmpfaenger)')), '', concat('<p style=\"background:#fff3cd;padding:6px;border:1px solid #e0c36c\">TESTMODUS – Empfänger im Echtbetrieb: An: ', join(xpath(xml(concat('<r><v>', join(split(replace(replace(if(empty(variables('varAngefordertVon')), '', concat(variables('varAngefordertVon'), ';')), '&', '&amp;'), '<', '&lt;'), ';'), '</v><v>'), '</v></r>')), '/r/v[contains(., \"@\")]/text()'), ';'), ' | Cc: ', '', '</p>'))}Sehr geehrter Ticketmelder,<br><br>der&nbsp;ÖBB-Task&nbsp;<span id=\"NWRTEReference1\">@{variables('varTaskNr')}</span><br>&nbsp;\"<span id=\"NWRTEReference1\">@{variables('varTaskName')}</span>\"<br>&nbsp;<br>hat aktuell folgende Stati:<br><br>Status:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\"<span id=\"NWRTEReference3\">@{variables('varTaskStatus')}</span>\"<br>TastStatusOEBB:&nbsp;&nbsp;&nbsp;\"<span id=\"NWRTEReference4\">@{variables('varStatusOEBB')}</span>\"<br>&nbsp;<br>&nbsp;Wenn sie sich im ÖBB-Netzwerk befinden, klicken sie&nbsp;<span id=\"NWRTEReference2\"><A href=\"@{variables('varElement')?['{Link}']}\" nw=\"true\" style=\"color: blue; text-decoration: underline;\">hier</A></span> für&nbsp;weitere Informationen<br>&nbsp;<br>Dies ist eine automatisch erstellte E-Mail, bitte darauf nicht antworten.<span aria-hidden=\"true\"></span><br>&nbsp;-------------------------------------------------------------------------------<br>Angefordert von :&nbsp;<span id=\"NWRTEReference5\">@{variables('varAngefordertVon_Anzeigename')}</span>",
                       "emailMessage/Importance": "Normal"
                     },
                     "authentication": "@parameters('$authentication')"
                   },
                   "description": "Original-Empfänger: An=varAngefordertVon; Cc=-",
                   "runAfter": {
-                    "Variable_setzen_-_varAngefordertVon": [
+                    "Variable_setzen_-_varAngefordertVon_Anzeigename": [
                       "Succeeded"
                     ]
                   }
@@ -302,7 +347,11 @@
                 }
               },
               "description": "Original: Feld[MailAnforderer:Choice] Equal \"Ja\"",
-              "runAfter": {}
+              "runAfter": {
+                "Elementdaten_nachführen_-_aktueller_Stand": [
+                  "Succeeded"
+                ]
+              }
             }
           },
           "description": "Fachlicher Ablauf, umgesetzt aus Nintex-Workflow „Mail_an_Anforderer“.",

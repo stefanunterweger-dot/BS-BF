@@ -23,9 +23,38 @@
     "label": "Montag bis Freitag 07:00",
     "frequency": "Week",
     "schedule": {
-      "weekDays": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
-      "hours": ["7"],
-      "minutes": [0]
+      "weekDays": [
+        "Monday",
+        "Tuesday",
+        "Wednesday",
+        "Thursday",
+        "Friday"
+      ],
+      "hours": [
+        "7"
+      ],
+      "minutes": [
+        0
+      ]
+    }
+  },
+  "ausloeserAnpassungen": {
+    "BS-BF | BT/TS | ÖBB-Task | Mail_an_Anforderer": {
+      "begruendung": "In SharePoint 2016 startete dieser Workflow (Start bei Ändern) durch die Aktualisierung von NWF_setOeBBID nach der Neuanlage – die Mail ging mit gesetzter Tasknummer hinaus. Die Flows schreiben als Dienstkonto, das der Schleifenschutz ausschließt. Deshalb hier: Start bei jeder Änderung (auch durch das Dienstkonto), sobald MailAnforderer = Ja und die Tasknummer gesetzt ist. Eine Schleife entsteht nicht, weil der Flow MailAnforderer auf Nein setzt.",
+      "schleifenschutz": false,
+      "nurAenderung": false,
+      "bedingungen": [
+        {
+          "ausdruck": "@equals(triggerBody()?['MailAnforderer']?['Value'], 'Ja')",
+          "text": "MailAnforderer ist Ja"
+        },
+        {
+          "ausdruck": "@greater(float(coalesce(triggerBody()?['OeBBID'], 0)), 0)",
+          "text": "Tasknummer (OeBBID) ist gesetzt"
+        }
+      ],
+      "parallelitaet": 1,
+      "neuAbrufen": true
     }
   }
 }

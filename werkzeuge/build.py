@@ -347,7 +347,18 @@ def build(cfg, prefix, flow_prefix, exp, run_name, info):
 
         if p_view:
             schema_v = [k for k, v in envvars.items() if v['param'] == p_view][0]
-            spalten = sorted(set(gen.used_fields) | {f for f, _ in required} | written_fields(model) |
+            # Beschreibung im Flow kurz halten; die vollständige Spaltenliste steht in der Umgebungsvariable
+            if p_view in definition['parameters']:
+                definition['parameters'][p_view]['metadata']['description'] = (
+                    'GUID einer Ansicht der Liste „%s“ (Web %s) mit den benötigten Spalten – Spaltenliste siehe '
+                    'Beschreibung der Umgebungsvariable %s bzw. dokumentation/Ansichten.md.' % (list_title, web_label, schema_v))
+            system = {'ID', 'Title', 'Created', 'Modified', 'Editor', 'Author', 'Attachments'}
+            fehlend = sorted(f for f in set(gen.used_fields) if f not in fields and f not in system)
+            if fehlend:
+                hinweise.append('Felder aus dem Original, die es in der Liste nicht gibt (bleiben leer, nicht in der Ansicht): '
+                                + ', '.join(fehlend))
+            spalten = sorted({f for f in set(gen.used_fields) if f in fields or f in system} |
+                             {f for f, _ in required} | written_fields(model) |
                              {'ID', 'Title', 'Created', 'Modified', 'Editor'})
             ansichten.setdefault(schema_v, {'liste': list_title, 'web': web_label, 'spalten': set()})['spalten'] |= set(spalten)
             alle = sorted(ansichten[schema_v]['spalten'])

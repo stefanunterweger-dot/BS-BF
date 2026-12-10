@@ -89,6 +89,7 @@ class FlowGenerator:
         self.required_filled = set()
         self.used_fields = set()
         self.need_checkin = False
+        self.display_shadow = {}   # Personenvariable -> Variable mit Anzeigenamen
 
     # ------------------------------------------------------------------ Namen
     def name(self, text):
@@ -178,6 +179,13 @@ class FlowGenerator:
                 return x
             fmt = 'dd.MM.yyyy' if info.get('format') == 'DateOnly' or coercion == 'DateTimeToStringShortDate' \
                 else 'dd.MM.yyyy HH:mm'
+            lst_fields = self.ctx.fields if not list_id or list_id == self.ctx.list_id else \
+                self.ctx.other_lists.get(list_id, {}).get('fields', {})
+            if field in ('EventDate', 'EndDate') and 'fAllDayEvent' in lst_fields:
+                # Ganztägige Termine speichert SharePoint ohne Zeitzone – nicht umrechnen
+                return ("if(empty(%s), '', if(equals(%s, true), formatDateTime(%s, %s), "
+                        "formatDateTime(convertFromUtc(%s, %s), %s)))" % (
+                            x, path_get(base, 'fAllDayEvent'), x, q(fmt), x, q(self.tz), q(fmt)))
             return "if(empty(%s), '', formatDateTime(convertFromUtc(%s, %s), %s))" % (x, x, q(self.tz), q(fmt))
         return x
 
@@ -212,6 +220,8 @@ class FlowGenerator:
         loop = self.loop_for_var(name)
         if loop:
             return path_get("items(%s)" % q(loop[0]), 'ID')
+        if purpose == 'text' and name in self.display_shadow:
+            return "variables(%s)" % q(self.display_shadow[name])
         t = self.var_types.get(name, 'Text')
         v = "variables(%s)" % q(name)
         if t == 'ArrayList' and purpose == 'text':
@@ -880,6 +890,19 @@ class FlowGenerator:
         elif vt == 'User' or var in self.recipient_vars:
             if v.get('v') == 'field' and self.field_type(v['field'], hint=v.get('ftype')) in ('User', 'UserMulti'):
                 val = '@' + self.value_raw(v, 'email')
+                if 'DisplayName' in (v.get('coercion') or ''):
+                    # Nintex: Variable hält den Anzeigenamen (Text) und dient zugleich als Empfänger.
+                    # Im Flow: Variable = Mailadresse (Empfänger), Schattenvariable = Anzeigename (Texte).
+                    shadow = self.display_shadow.get(var)
+                    if not shadow:
+                        shadow = var + '_Anzeigename'
+                        self.display_shadow[var] = shadow
+                        self.extra_vars.append({'name': shadow, 'type': 'string', 'value': ''})
+                    disp = '@{' + self.value_raw(v, 'text') + '}'
+                    n = self.name('Variable setzen - ' + var)
+                    n2 = self.name('Variable setzen - ' + shadow)
+                    return [Unit(n, {'type': 'SetVariable', 'inputs': {'name': var, 'value': val}}),
+                            Unit(n2, {'type': 'SetVariable', 'inputs': {'name': shadow, 'value': disp}})]
             elif v.get('v') == 'cross':
                 val = '@' + self.cross_raw(v, 'email')
             else:
@@ -1052,8 +1075,14 @@ class FlowGenerator:
         if conds:
             trig['conditions'] = [{'expression': e} for e in conds]
         if desc:
-            trig['description'] = desc
+            trig['description'] = desc[:1000]
+        if self.override.get('parallelitaet'):
+            trig['runtimeConfiguration'] = {'concurrency': {'runs': int(self.override['parallelitaet'])}}
         return n, trig
+
+    @property
+    def override(self):
+        return (self.ctx.config.get('ausloeserAnpassungen') or {}).get(self.ctx.flow_name) or {}
 
     def trigger_conditions(self):
         """Auslösebedingungen (laufen nur, wenn wirklich nötig)."""
@@ -1061,14 +1090,20 @@ class FlowGenerator:
         base = "triggerBody()"
         conds, desc = [], []
         is_new = "equals(triggerBody()?['Created'], triggerBody()?['Modified'])"
-        if c.trigger in ('change', 'both'):
+        ov = self.override
+        if ov.get('begruendung'):
+            desc.append('Angepasster Start: ' + ov['begruendung'])
+        for b in ov.get('bedingungen', []):
+            conds.append(b['ausdruck'])
+            desc.append('Bedingung: ' + b.get('text', b['ausdruck']) + '.')
+        if c.trigger in ('change', 'both') and ov.get('schleifenschutz', True):
             svc = self.param(c.p_service)
             conds.append("@not(equals(toLower(coalesce(triggerBody()?['Editor']?['Email'], '')), toLower(coalesce(%s, '-'))))" % svc)
             desc.append('Änderungen durch das Dienstkonto der Flows lösen nicht erneut aus (Schleifenschutz).')
         saved = self.item_mode
         self.item_mode = 'trigger'
         try:
-            if c.trigger == 'change':
+            if c.trigger == 'change' and ov.get('nurAenderung', True):
                 conds.append('@not(%s)' % is_new)
                 desc.append('Nur bei Änderung (nicht bei Neuanlage), wie in SharePoint 2016.')
                 if c.start_change_condition:
@@ -1174,6 +1209,17 @@ class FlowGenerator:
             init_vars.append({'name': 'varAnhaenge', 'type': 'array', 'value': []})
 
         try_units = list(pre_units) if self.item_mode != 'var' else []
+        if self.override.get('neuAbrufen') and self.item_mode == 'var' and c.list_title:
+            g = self.name('Element aktuell abrufen')
+            params = {'table': self.table(), 'id': '@' + self.item_id_raw()}
+            if c.p_view:
+                params['view'] = '@' + self.param(c.p_view)
+            act = self.sp_action('GetFileItem' if c.is_library else 'GetItem', params)
+            act['description'] = ('Aktuellen Stand lesen: Läufe sind nacheinander geschaltet, ein Folgelauf sieht so '
+                                  'die Änderungen des vorherigen (verhindert doppelte Mails).')
+            try_units.append(Unit(g, act))
+            try_units.append(Unit(self.name('Elementdaten nachführen - aktueller Stand'),
+                                  {'type': 'SetVariable', 'inputs': {'name': 'varElement', 'value': "@body(%s)" % q(g)}}))
         # SharePoint-Gruppen einmal je Lauf auflösen
         for group, an in self.group_actions.items():
             act = self.sp_action('HttpRequest', {
@@ -1243,6 +1289,7 @@ class FlowGenerator:
         cond_name = self.name('Bedingung - Element hat Anhänge')
         inner_units = [Unit(get_att, self.sp_action('GetItemAttachments', {
             'table': '@' + self.param(c.p_list), 'itemId': item_id})), Unit(loop, loop_act)]
+        self.used_fields.add('Attachments')
         act = {'type': 'If', 'expression': {'and': [{'equals': ['@' + path_get(self.item_base(), 'Attachments'), True]}]},
                'actions': self.container_actions(inner_units),
                'description': 'Nintex-Option „Anhänge des Elements mitsenden“.'}
