@@ -30,11 +30,11 @@ gelten die Startoptionen aus dem Nintex-Workflow, weil Nintex die SharePoint-Aut
 | Workflowvariablen | eine Aktion *Variablen initialisieren* |
 | Variable setzen | *Variable festlegen* (Typ beachtet: Zahl, Text, Sammlung) |
 | Feld setzen / Element aktualisieren (aktuelles Element) | *Element aktualisieren*; aufeinanderfolgende Änderungen ohne Abhängigkeit werden zusammengefasst; Pflichtfelder der Liste werden mit ihrem aktuellen Wert mitgegeben |
-| Ausführen wenn / Bedingung / Wenn-Sonst | *Bedingung* (bei Bedarf mit Sonst-Zweig) |
+| Ausführen wenn / Bedingung / Wenn-Sonst | *Bedingung* (bei Bedarf mit Sonst-Zweig). Nintex *Bedingung*: rechter Zweig = Ja, linker Zweig = Nein (belegt durch das kompilierte XOML) |
 | Parallele Aktionen | parallele Zweige |
 | Switch | *Auswahl* (Switch) |
 | Zustandsautomat | linear als Folge von Bereichen; sonst Schleife *Bis* mit *Auswahl* |
-| Pause für (Delay) | *Verzögerung* |
+| Pause für (Delay) | *Verzögerung*; danach wird das Element neu abgerufen, damit Änderungen während der Wartezeit nicht überschrieben werden |
 | E-Mail senden | Office 365 Outlook *E-Mail senden (V2)* |
 | Liste abfragen | *Elemente abrufen* mit OData-Filter (aus CAML übersetzt), Seitenumbruch bis 5000 |
 | Sammlungsoperation „Verbinden“ | *Auswählen* + `join()` |
@@ -49,15 +49,20 @@ gelten die Startoptionen aus dem Nintex-Workflow, weil Nintex die SharePoint-Aut
 |---|---|
 | Text, Notiz, Zahl | direkt |
 | Auswahl, Nachschlagen | `?['Value']` |
-| Person | Anzeige: `?['DisplayName']`, Mail-Empfänger: `?['Email']` |
+| Person | Anzeige: `?['DisplayName']`, Mail-Empfänger: `?['Email']`; Nintex-Umwandlung „E-Mail-Adresse“ → `?['Email']`, „Anmeldename“ → `?['Claims']` |
 | Mehrfach-Person / -Nachschlagen / -Auswahl | Werte mit `, ` bzw. `;` verbunden (ohne Zusatzaktion) |
 | Ja/Nein | in Texten „Ja“/„Nein“, in Bedingungen boolesch |
 | Datum/Uhrzeit | Umrechnung von UTC nach W. Europe Standard Time, Format `dd.MM.yyyy` bzw. `dd.MM.yyyy HH:mm` |
 | `_UIVersionString` | `{VersionNumber}` |
+| `_CheckinComment` (Bibliothek) | eigene Abfrage *Eincheckkommentar abrufen* (REST `…/File?$select=CheckInComment`), der Dateiauslöser liefert ihn nicht |
 | Felder mit führendem `_` | `OData__…` (Namenskonvention des SharePoint-Connectors) |
 | Link zum Element (`{Common:ItemUrl}`) | `{Link}` |
 | Ersteller/Bearbeiter des Starts (`InitiatorsDisplayName`) | Anzeigename des Bearbeiters |
 | aktuelles Datum / aktuelle Uhrzeit | `utcNow()` umgerechnet |
+
+**Listen mit mehr als 12 Nachschlage-/Personenspalten** (ÖBB-Task): SharePoint Online bricht Abfragen ab 13
+Verknüpfungen ab. Auslöser, *Element abrufen* und *Element aktualisieren* verwenden deshalb eine Ansicht
+(Umgebungsvariable `bsbf_Ansicht_…`), die nur die benötigten Spalten enthält, siehe [Ansichten](Ansichten.md).
 
 Alte Links auf `https://connect.oebb.at/sites/BS-BF` in Mailtexten werden durch `bsbf_SiteCollectionUrl` ersetzt.
 
@@ -68,7 +73,7 @@ Alte Links auf `https://connect.oebb.at/sites/BS-BF` in Mailtexten werden durch 
 | Benutzer (`buero\…`, `org\…`) | Adresse aus `bsbf_EmpfaengerZuordnung` |
 | SharePoint-Gruppe | einmal je Lauf per *HTTP-Anforderung an SharePoint senden* aufgelöst (`sitegroups/getbyname`). Fehlt die Gruppe, läuft der Flow ohne diese Empfänger weiter. |
 | feste Mailadresse | unverändert; Teile ohne `@` (z. B. `&nbsp;`) werden entfernt |
-| Personenfeld / Variable | Mailadresse aus dem Feld bzw. der Variable |
+| Personenfeld / Variable | Mailadresse aus dem Feld bzw. der Variable. SharePoint-Gruppen in Personenfeldern liefern keine Adresse und entfallen (Hinweis auf der Flowseite) |
 | Absender (From) | Postfach der Outlook-Verbindung |
 | leere Empfängerliste | `bsbf_Ersatzempfaenger` |
 | Testmodus | alle Mails nur an `bsbf_TestmodusEmpfaenger`, Cc/Bcc leer, Betreff `[TEST] …`, echte Empfänger oben im Text |

@@ -53,14 +53,15 @@ von diesem Postfach versendet.
 |---|---|---|
 | `bsbf_SiteCollectionUrl` | Text | URL der Websitesammlung in SharePoint Online. Ersetzt alte Links in Mailtexten. |
 | `bsbf_Web_<Unterweb>` (12×) | Text | URL je Unterweb (`dataset` der SharePoint-Aktionen) |
-| `bsbf_Liste_<Web>_<Liste>` (35×) | Text | Listentitel oder GUID; Standard = Titel aus SharePoint 2016 |
+| `bsbf_Liste_<Web>_<Liste>` (32×) | Text | Listentitel oder GUID; Standard = Titel aus SharePoint 2016 (inkl. der nicht exportierten Liste `SSP-VLC-User`) |
+| `bsbf_Ansicht_BT_TS_OeBB_Task` | Text | **Pflicht.** GUID einer Ansicht der Liste ÖBB-Task (mehr als 12 Nachschlage-/Personenspalten), siehe [Ansichten](dokumentation/Ansichten.md) |
 | `bsbf_EmpfaengerZuordnung` | JSON | Windows-Konto aus SharePoint 2016 → E-Mail-Adresse (79 Konten) |
 | `bsbf_DienstkontoEMail` | Text | Konto der SharePoint-Verbindung; dessen Änderungen lösen keine Flows aus (Schleifenschutz) |
 | `bsbf_FehlerEmpfaenger` | Text | Empfänger der Fehlermails |
 | `bsbf_Ersatzempfaenger` | Text | Erhält Mails, deren Empfängerliste sonst leer wäre |
 | `bsbf_TestmodusEmpfaenger` | Text | Wenn gesetzt: **alle** Mails gehen nur an diese Adresse, Betreff mit `[TEST]` |
 
-Die vollständige Liste steht in [`deployment/umgebungsvariablen.json`](deployment/umgebungsvariablen.json).
+Insgesamt 51 Umgebungsvariablen. Die vollständige Liste steht in [`deployment/umgebungsvariablen.json`](deployment/umgebungsvariablen.json).
 
 ## Umsetzung nach Microsoft-Empfehlungen
 
@@ -89,21 +90,38 @@ Flowseite unter `dokumentation/flows/`.
    ```powershell
    .\skripte\Fill-EmpfaengerZuordnung.ps1 -Quelle Graph
    ```
-2. **Bereitstellungsdatei erzeugen**, zuerst mit Testmodus:
+2. **Ansicht für ÖBB-Task anlegen** (SharePoint Online, Unterweb BT/TS): eine Ansicht mit genau den Spalten aus
+   [Ansichten](dokumentation/Ansichten.md) anlegen und ihre GUID (`View={…}` in der URL) notieren.
+   Sie kommt in `bsbf_Ansicht_BT_TS_OeBB_Task`.
+3. **Bereitstellungsdatei erzeugen**, zuerst mit Testmodus:
    ```powershell
    .\skripte\New-DeploymentSettings.ps1 -BasisUrl "https://<tenant>.sharepoint.com/sites/BS-BF" `
        -DienstkontoEMail "<dienstkonto>@oebb.at" -FehlerEmpfaenger "<admin>@oebb.at" `
        -Ersatzempfaenger "<team>@oebb.at" -TestmodusEmpfaenger "<ich>@oebb.at"
    ```
    Weichen Listen in SharePoint Online ab: `-ListenAbweichungen @{ 'bsbf_Liste_BT_TS_OeBB_Task' = '<Titel oder GUID>' }`.
-3. **Importieren** (Power Platform CLI, Anmeldung mit dem eigenen Konto):
+   Die Ansicht-GUID mitgeben: `-Ansichten @{ 'bsbf_Ansicht_BT_TS_OeBB_Task' = '<GUID>' }`.
+4. **Importieren** (Power Platform CLI, Anmeldung mit dem eigenen Konto):
    ```powershell
    .\skripte\Import-BSBFSolution.ps1 -UmgebungsUrl "https://<umgebung>.crm4.dynamics.com"
    ```
    Alternativ in make.powerapps.com: *Lösungen → Importieren → `solution/BSBFWorkflows_1_0_0_1.zip`*;
    dabei Verbindungen auswählen und Umgebungsvariablen eintragen.
-4. In der Solution die **Verbindungsverweise** prüfen und die Flows **einschalten**.
-5. Mit Testmodus prüfen. Danach `bsbf_TestmodusEmpfaenger` leeren (Umgebungsvariable → *Aktueller Wert*).
+5. In der Solution die **Verbindungsverweise** prüfen und die Flows **einschalten**.
+6. Mit Testmodus prüfen. Danach `bsbf_TestmodusEmpfaenger` leeren (Umgebungsvariable → *Aktueller Wert*).
+
+## Bekannte Einschränkungen
+
+* **SharePoint-Gruppen in Personenfeldern** (z. B. „Zugewiesen an“ im Website-Workflow Team-Aufgaben):
+  Der SharePoint-Connector liefert für Gruppen keine Mailadresse, diese Empfänger entfallen. Abhilfe:
+  E-Mail-aktivierte Gruppe/Verteiler eintragen oder Personen statt Gruppen auswählen.
+* **Website-Workflow „Team-Aufgaben Fälligkeit“:** Der ursprüngliche Zeitplan ist nicht im Export enthalten;
+  der Flow läuft Mo–Fr um 07:00 (`konfiguration/solution.json`).
+* **Verlaufsprotokoll und Absender:** Einträge ins Workflow-Verlaufsprotokoll entfallen (Ausführungsverlauf in
+  Power Automate), Mails gehen vom Postfach der Outlook-Verbindung.
+* **Zusätzlicher manueller Start** neben dem automatischen Start wird nicht abgebildet.
+* **Listen müssen mit denselben internen Spaltennamen** in SharePoint Online vorhanden sein (1:1-Migration).
+* Hinweise, die nur einzelne Flows betreffen, stehen auf der jeweiligen Flowseite unter `dokumentation/flows/`.
 
 ## Neu erzeugen
 

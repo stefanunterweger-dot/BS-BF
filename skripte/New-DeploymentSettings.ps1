@@ -7,6 +7,7 @@
     Setzt alle Umgebungsvariablen der Solution:
       - Web-URLs aller Unterwebs aus EINER Basis-URL (die Unterwebs sind in SharePoint Online 1:1 gleich aufgebaut)
       - Listen (Standard: Titel wie in SharePoint 2016)
+      - Ansichten für Listen mit mehr als 12 Nachschlagespalten (siehe dokumentation/Ansichten.md)
       - Dienstkonto, Fehler-, Ersatz- und Testmodus-Empfänger
       - Empfängerzuordnung (JSON-Datei aus Fill-EmpfaengerZuordnung.ps1)
       - Verbindungs-IDs für die Verbindungsverweise (optional; ohne ID fragt der Import nicht nach,
@@ -15,7 +16,8 @@
 .EXAMPLE
     .\New-DeploymentSettings.ps1 -BasisUrl "https://contoso.sharepoint.com/sites/BS-BF" `
         -DienstkontoEMail "svc-flow@contoso.com" -FehlerEmpfaenger "admin@contoso.com" `
-        -TestmodusEmpfaenger "ich@contoso.com"
+        -TestmodusEmpfaenger "ich@contoso.com" `
+        -Ansichten @{ 'bsbf_Ansicht_BT_TS_OeBB_Task' = '1a2b3c4d-0000-0000-0000-000000000000' }
 #>
 [CmdletBinding()]
 param(
@@ -35,6 +37,9 @@ param(
 
     # Abweichende Listen: Hashtable Schemaname -> Titel oder GUID, z. B. @{ 'bsbf_Liste_BT_TS_OeBB_Task' = 'OEBB-Task' }
     [hashtable] $ListenAbweichungen = @{},
+
+    # Ansicht-GUIDs: Hashtable Schemaname -> GUID, z. B. @{ 'bsbf_Ansicht_BT_TS_OeBB_Task' = '<GUID>' }
+    [hashtable] $Ansichten = @{},
 
     [string] $SharePointConnectionId = '',
     [string] $OutlookConnectionId = '',
@@ -66,6 +71,8 @@ foreach ($v in $vars) {
         $werte[$s] = if ([string]::IsNullOrEmpty($rel)) { $basis } else { "$basis/$rel" }
     } elseif ($s -like '*_Liste_*') {
         $werte[$s] = if ($ListenAbweichungen.ContainsKey($s)) { $ListenAbweichungen[$s] } else { $v.default }
+    } elseif ($s -like '*_Ansicht_*') {
+        $werte[$s] = if ($Ansichten.ContainsKey($s)) { ([string]$Ansichten[$s]).Trim('{}') } else { $v.default }
     } elseif ($s -like '*_SiteCollectionUrl') { $werte[$s] = $basis }
     elseif ($s -like '*_DienstkontoEMail') { $werte[$s] = $DienstkontoEMail }
     elseif ($s -like '*_FehlerEmpfaenger') { $werte[$s] = $FehlerEmpfaenger }
@@ -76,6 +83,11 @@ foreach ($v in $vars) {
 }
 
 foreach ($e in $vorlage.EnvironmentVariables) { $e.Value = [string]$werte[$e.SchemaName] }
+foreach ($v in $vars) {
+    if ($v.required -and [string]::IsNullOrWhiteSpace([string]$werte[$v.schema])) {
+        Write-Warning "Pflicht-Umgebungsvariable ohne Wert: $($v.schema) – $($v.description)"
+    }
+}
 foreach ($c in $vorlage.ConnectionReferences) {
     if ($c.ConnectorId -like '*shared_sharepointonline') { $c.ConnectionId = $SharePointConnectionId }
     if ($c.ConnectorId -like '*shared_office365') { $c.ConnectionId = $OutlookConnectionId }
