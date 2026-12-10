@@ -6,7 +6,7 @@
 | Liste | GSMR_Info |
 | Ursprung | Nintex-Workflow „WF_GSMR-Info_Mail-Ändern“ |
 | Start | beim Ändern |
-| Aktionen | 12 |
+| Aktionen | 14 |
 | Flow-ID | `dd344ea5-39f5-5cfa-8433-4522d5ca5538` |
 
 ## Hinweise zur Umsetzung
@@ -28,6 +28,8 @@ FELD SETZEN Aenderungsmail (Choice) = "Nein"
 
 - `Variablen_initialisieren`
 - `Versuch_-_Hauptablauf`
+- `Element_aktuell_abrufen`
+- `Elementdaten_nachführen_-_aktueller_Stand`
 - `SharePoint-Gruppe_abrufen_-_TE-BN-BF-BT-SZ-Team_Mail`
 - `Bedingung_-_Änderungsmail_ist_Ja`
 - `E-Mail_senden_-_an_SP-Gruppe_TE-BN-BF-BT-SZ-Team_Mail`

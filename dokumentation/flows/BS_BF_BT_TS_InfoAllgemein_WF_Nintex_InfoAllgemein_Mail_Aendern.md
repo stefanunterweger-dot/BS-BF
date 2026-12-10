@@ -6,7 +6,7 @@
 | Liste | InfoAllgemein |
 | Ursprung | Nintex-Workflow „WF-Nintex_InfoAllgemein_Mail_Ändern“ |
 | Start | beim Ändern |
-| Aktionen | 27 |
+| Aktionen | 29 |
 | Flow-ID | `52c33116-3ef5-5917-b13b-3399d77f79d7` |
 
 ## Hinweise zur Umsetzung
@@ -62,6 +62,8 @@ FELD SETZEN Aenderungsmail (Choice) = "Nein"
 
 - `Variablen_initialisieren`
 - `Versuch_-_Hauptablauf`
+- `Element_aktuell_abrufen`
+- `Elementdaten_nachführen_-_aktueller_Stand`
 - `SharePoint-Gruppe_abrufen_-_TE-BN-BF-BT-SZ-Team_Mail`
 - `Element_aktualisieren_-_GeändertNamen`
 - `Elementdaten_nachführen_-_GeändertNamen`

@@ -117,7 +117,12 @@
               "expression": "@or(equals(triggerBody()?['Created'], triggerBody()?['Modified']), equals(triggerBody()?['Flag'], 'erstellt'))"
             }
           ],
-          "description": "Änderungen durch das Dienstkonto der Flows lösen nicht erneut aus (Schleifenschutz). Bedingter Start bei Änderung (Nintex): Feld[Flag:?] Equal \"erstellt\""
+          "description": "Änderungen durch das Dienstkonto der Flows lösen nicht erneut aus (Schleifenschutz). Bedingter Start bei Änderung (Nintex): Feld[Flag:?] Equal \"erstellt\"",
+          "runtimeConfiguration": {
+            "concurrency": {
+              "runs": 1
+            }
+          }
         }
       },
       "actions": {
@@ -188,6 +193,36 @@
         "Versuch_-_Hauptablauf": {
           "type": "Scope",
           "actions": {
+            "Element_aktuell_abrufen": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_sharepointonline",
+                  "operationId": "GetItem",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline"
+                },
+                "parameters": {
+                  "dataset": "@parameters('BS-BF Web BT-TS URL (bsbf_Web_BT_TS)')",
+                  "table": "@parameters('BS-BF Liste BT-TS - SSP-Info (bsbf_Liste_BT_TS_SSP_Info)')",
+                  "id": "@variables('varElement')?['ID']"
+                },
+                "authentication": "@parameters('$authentication')"
+              },
+              "description": "Aktuellen Stand lesen: Läufe sind nacheinander geschaltet, ein Folgelauf sieht so die Änderungen des vorherigen (verhindert doppelte Mails).",
+              "runAfter": {}
+            },
+            "Elementdaten_nachführen_-_aktueller_Stand": {
+              "type": "SetVariable",
+              "inputs": {
+                "name": "varElement",
+                "value": "@body('Element_aktuell_abrufen')"
+              },
+              "runAfter": {
+                "Element_aktuell_abrufen": [
+                  "Succeeded"
+                ]
+              }
+            },
             "Element_aktualisieren_-_GeaendertNamen": {
               "type": "OpenApiConnection",
               "inputs": {
@@ -210,7 +245,11 @@
                 "authentication": "@parameters('$authentication')"
               },
               "description": "Felder: GeaendertNamen",
-              "runAfter": {}
+              "runAfter": {
+                "Elementdaten_nachführen_-_aktueller_Stand": [
+                  "Succeeded"
+                ]
+              }
             },
             "Elementdaten_nachführen_-_GeaendertNamen": {
               "type": "SetVariable",

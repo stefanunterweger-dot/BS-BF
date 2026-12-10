@@ -6,7 +6,7 @@
 | Liste | MX_Info |
 | Ursprung | Nintex-Workflow „WF_MX-Info_Mail-Ändern“ |
 | Start | beim Ändern |
-| Aktionen | 22 |
+| Aktionen | 24 |
 | Flow-ID | `f09f0de6-639a-556e-a210-059b126dba7c` |
 
 ## Hinweise zur Umsetzung
@@ -47,6 +47,8 @@ FELD SETZEN MailVCC (Choice) = "Nein"
 
 - `Variablen_initialisieren`
 - `Versuch_-_Hauptablauf`
+- `Element_aktuell_abrufen`
+- `Elementdaten_nachführen_-_aktueller_Stand`
 - `SharePoint-Gruppe_abrufen_-_TE-BN-BF-BT-SZ-Team_Mail`
 - `SharePoint-Gruppe_abrufen_-_TE-BN-BF-BT-Z-App-Team_Mail`
 - `SharePoint-Gruppe_abrufen_-_TE-BN-BF-BT-Z-CORE-Team_Mail`

@@ -6,7 +6,7 @@
 | Liste | LS-Info |
 | Ursprung | Nintex-Workflow „WF-Nintex_Info-LS_Mail_Ändern“ |
 | Start | beim Ändern |
-| Aktionen | 36 |
+| Aktionen | 38 |
 | Flow-ID | `690e9881-5fb2-5ed7-ab3a-32c548dbc001` |
 
 ## Hinweise zur Umsetzung
@@ -87,6 +87,8 @@ FELD SETZEN Aenderungsmail (Choice) = "Nein"
 
 - `Variablen_initialisieren`
 - `Versuch_-_Hauptablauf`
+- `Element_aktuell_abrufen`
+- `Elementdaten_nachführen_-_aktueller_Stand`
 - `Element_aktualisieren_-_GeändertNamen`
 - `Elementdaten_nachführen_-_GeändertNamen`
 - `Bedingung_-_Änderungs-Mail_ist_Ja_und_Version_ist_nicht_1.0`

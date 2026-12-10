@@ -6,7 +6,7 @@
 | Liste | Anfragen Störungen |
 | Ursprung | Nintex-Workflow „NWF_Extern-VCC_Aufgaben_V2“ |
 | Start | beim Erstellen und Ändern |
-| Aktionen | 16 |
+| Aktionen | 18 |
 | Flow-ID | `8a38fcd5-dd35-549c-a059-f4abcdf3737a` |
 
 ## Hinweise zur Umsetzung
@@ -38,6 +38,8 @@ PROTOKOLL "beendet"
 
 - `Variablen_initialisieren`
 - `Versuch_-_Hauptablauf`
+- `Element_aktuell_abrufen`
+- `Elementdaten_nachführen_-_aktueller_Stand`
 - `Bedingung_-_Element_hat_Anhänge`
 - `Anhänge_abrufen`
 - `Für_jeden_Anhang`

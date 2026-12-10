@@ -6,7 +6,7 @@
 | Liste | Info Intern |
 | Ursprung | Nintex-Workflow „WF-Nintex_InfoIntern_Mail_Ändern“ |
 | Start | beim Ändern |
-| Aktionen | 15 |
+| Aktionen | 17 |
 | Flow-ID | `ecb656b3-701c-5b08-b5e5-84ddca20ec83` |
 
 ## Hinweise zur Umsetzung
@@ -31,6 +31,8 @@ FELD SETZEN Aenderungsmail (Choice) = "Nein"
 
 - `Variablen_initialisieren`
 - `Versuch_-_Hauptablauf`
+- `Element_aktuell_abrufen`
+- `Elementdaten_nachführen_-_aktueller_Stand`
 - `SharePoint-Gruppe_abrufen_-_BS-TBF-GSMR-Team`
 - `Element_aktualisieren_-_Comments`
 - `Elementdaten_nachführen_-_Comments`

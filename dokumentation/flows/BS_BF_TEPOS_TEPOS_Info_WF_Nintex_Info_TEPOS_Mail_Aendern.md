@@ -6,7 +6,7 @@
 | Liste | TEPOS-Info |
 | Ursprung | Nintex-Workflow „WF-Nintex_Info-TEPOS_Mail_Ändern“ |
 | Start | beim Ändern |
-| Aktionen | 26 |
+| Aktionen | 28 |
 | Flow-ID | `850d81b8-7d29-5c72-92f6-b8f6752dbe1f` |
 
 ## Hinweise zur Umsetzung
@@ -62,6 +62,8 @@ FELD SETZEN Aenderungsmail (Choice) = "Nein"
 
 - `Variablen_initialisieren`
 - `Versuch_-_Hauptablauf`
+- `Element_aktuell_abrufen`
+- `Elementdaten_nachführen_-_aktueller_Stand`
 - `Element_aktualisieren_-_GeändertNamen`
 - `Elementdaten_nachführen_-_GeändertNamen`
 - `Bedingung_-_Änderungs-Mail_ist_Ja_und_Version_ist_nicht_1.0`

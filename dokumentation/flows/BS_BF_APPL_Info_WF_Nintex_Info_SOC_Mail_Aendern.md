@@ -6,7 +6,7 @@
 | Liste | Info |
 | Ursprung | Nintex-Workflow „WF-Nintex_Info-SOC_Mail_Ändern“ |
 | Start | beim Ändern |
-| Aktionen | 26 |
+| Aktionen | 28 |
 | Flow-ID | `f6b20c26-c7e3-5d91-8e24-e8eb186a4e29` |
 
 ## Hinweise zur Umsetzung
@@ -62,6 +62,8 @@ FELD SETZEN Aenderungsmail (Choice) = "Nein"
 
 - `Variablen_initialisieren`
 - `Versuch_-_Hauptablauf`
+- `Element_aktuell_abrufen`
+- `Elementdaten_nachführen_-_aktueller_Stand`
 - `Element_aktualisieren_-_GeändertNamen`
 - `Elementdaten_nachführen_-_GeändertNamen`
 - `Bedingung_-_Änderungs-Mail_ist_Ja_und_Version_ist_nicht_1.0`

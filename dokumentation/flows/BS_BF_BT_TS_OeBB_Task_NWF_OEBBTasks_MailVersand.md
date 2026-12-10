@@ -6,7 +6,7 @@
 | Liste | ÖBB-Task |
 | Ursprung | Nintex-Workflow „NWF_OEBBTasks_MailVersand“ |
 | Start | beim Erstellen und Ändern |
-| Aktionen | 275 |
+| Aktionen | 277 |
 | Flow-ID | `ca3fd362-1614-5463-b430-0ae2863f55ce` |
 
 ## Hinweise zur Umsetzung
@@ -630,6 +630,8 @@ PROTOKOLL "beendet"
 
 - `Variablen_initialisieren`
 - `Versuch_-_Hauptablauf`
+- `Element_aktuell_abrufen`
+- `Elementdaten_nachführen_-_aktueller_Stand`
 - `Bedingung_-_Element_hat_Anhänge`
 - `Anhänge_abrufen`
 - `Für_jeden_Anhang`

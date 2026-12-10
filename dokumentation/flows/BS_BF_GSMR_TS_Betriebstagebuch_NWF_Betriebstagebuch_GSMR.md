@@ -6,7 +6,7 @@
 | Liste | Betriebstagebuch |
 | Ursprung | Nintex-Workflow „NWF_Betriebstagebuch_GSMR“ |
 | Start | beim Erstellen und Ändern |
-| Aktionen | 15 |
+| Aktionen | 17 |
 | Flow-ID | `f5a5b1b1-67a3-5570-b49e-5f1437e0ca58` |
 
 ## Hinweise zur Umsetzung
@@ -38,6 +38,8 @@ FELD SETZEN aenderungamail (Choice) = "Ja"
 
 - `Variablen_initialisieren`
 - `Versuch_-_Hauptablauf`
+- `Element_aktuell_abrufen`
+- `Elementdaten_nachführen_-_aktueller_Stand`
 - `SharePoint-Gruppe_abrufen_-_BS-TBF-GSMR-Team`
 - `Bedingung_-_Änderungsmail_ist_Ja`
 - `Bedingung_-_Änderungsmail_ist_Ja_2`

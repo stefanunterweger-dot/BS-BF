@@ -197,7 +197,12 @@
               "expression": "@not(equals(triggerBody()?['Created'], triggerBody()?['Modified']))"
             }
           ],
-          "description": "Änderungen durch das Dienstkonto der Flows lösen nicht erneut aus (Schleifenschutz). Nur bei Änderung (nicht bei Neuanlage), wie in SharePoint 2016."
+          "description": "Änderungen durch das Dienstkonto der Flows lösen nicht erneut aus (Schleifenschutz). Nur bei Änderung (nicht bei Neuanlage), wie in SharePoint 2016.",
+          "runtimeConfiguration": {
+            "concurrency": {
+              "runs": 1
+            }
+          }
         }
       },
       "actions": {
@@ -223,6 +228,36 @@
         "Versuch_-_Hauptablauf": {
           "type": "Scope",
           "actions": {
+            "Element_aktuell_abrufen": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_sharepointonline",
+                  "operationId": "GetItem",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline"
+                },
+                "parameters": {
+                  "dataset": "@parameters('BS-BF Web TEPOS URL (bsbf_Web_TEPOS)')",
+                  "table": "@parameters('BS-BF Liste TEPOS - TEPOS-Info (bsbf_Liste_TEPOS_TEPOS_Info)')",
+                  "id": "@variables('varElement')?['ID']"
+                },
+                "authentication": "@parameters('$authentication')"
+              },
+              "description": "Aktuellen Stand lesen: Läufe sind nacheinander geschaltet, ein Folgelauf sieht so die Änderungen des vorherigen (verhindert doppelte Mails).",
+              "runAfter": {}
+            },
+            "Elementdaten_nachführen_-_aktueller_Stand": {
+              "type": "SetVariable",
+              "inputs": {
+                "name": "varElement",
+                "value": "@body('Element_aktuell_abrufen')"
+              },
+              "runAfter": {
+                "Element_aktuell_abrufen": [
+                  "Succeeded"
+                ]
+              }
+            },
             "Element_aktualisieren_-_GeändertNamen": {
               "type": "OpenApiConnection",
               "inputs": {
@@ -245,7 +280,11 @@
                 "authentication": "@parameters('$authentication')"
               },
               "description": "Felder: BesitzerNamen",
-              "runAfter": {}
+              "runAfter": {
+                "Elementdaten_nachführen_-_aktueller_Stand": [
+                  "Succeeded"
+                ]
+              }
             },
             "Elementdaten_nachführen_-_GeändertNamen": {
               "type": "SetVariable",

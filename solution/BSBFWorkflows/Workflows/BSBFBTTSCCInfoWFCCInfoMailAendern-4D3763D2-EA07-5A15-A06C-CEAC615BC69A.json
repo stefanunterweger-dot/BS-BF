@@ -197,7 +197,12 @@
               "expression": "@not(equals(triggerBody()?['Created'], triggerBody()?['Modified']))"
             }
           ],
-          "description": "Änderungen durch das Dienstkonto der Flows lösen nicht erneut aus (Schleifenschutz). Nur bei Änderung (nicht bei Neuanlage), wie in SharePoint 2016."
+          "description": "Änderungen durch das Dienstkonto der Flows lösen nicht erneut aus (Schleifenschutz). Nur bei Änderung (nicht bei Neuanlage), wie in SharePoint 2016.",
+          "runtimeConfiguration": {
+            "concurrency": {
+              "runs": 1
+            }
+          }
         }
       },
       "actions": {
@@ -223,6 +228,36 @@
         "Versuch_-_Hauptablauf": {
           "type": "Scope",
           "actions": {
+            "Element_aktuell_abrufen": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_sharepointonline",
+                  "operationId": "GetItem",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline"
+                },
+                "parameters": {
+                  "dataset": "@parameters('BS-BF Web BT-TS URL (bsbf_Web_BT_TS)')",
+                  "table": "@parameters('BS-BF Liste BT-TS - CC_Info (bsbf_Liste_BT_TS_CC_Info)')",
+                  "id": "@variables('varElement')?['ID']"
+                },
+                "authentication": "@parameters('$authentication')"
+              },
+              "description": "Aktuellen Stand lesen: Läufe sind nacheinander geschaltet, ein Folgelauf sieht so die Änderungen des vorherigen (verhindert doppelte Mails).",
+              "runAfter": {}
+            },
+            "Elementdaten_nachführen_-_aktueller_Stand": {
+              "type": "SetVariable",
+              "inputs": {
+                "name": "varElement",
+                "value": "@body('Element_aktuell_abrufen')"
+              },
+              "runAfter": {
+                "Element_aktuell_abrufen": [
+                  "Succeeded"
+                ]
+              }
+            },
             "SharePoint-Gruppe_abrufen_-_TE-BN-BF-BT-SZ-Team_Mail": {
               "type": "OpenApiConnection",
               "inputs": {
@@ -242,7 +277,11 @@
                 "authentication": "@parameters('$authentication')"
               },
               "description": "Ersetzt den Empfänger \"SharePoint-Gruppe TE-BN-BF-BT-SZ-Team_Mail\" aus SharePoint 2016. Fehlt die Gruppe, läuft der Flow ohne diese Empfänger weiter.",
-              "runAfter": {}
+              "runAfter": {
+                "Elementdaten_nachführen_-_aktueller_Stand": [
+                  "Succeeded"
+                ]
+              }
             },
             "SharePoint-Gruppe_abrufen_-_TE-BN-BF-BT-Z-CORE-Team_Mail": {
               "type": "OpenApiConnection",

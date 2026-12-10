@@ -20,6 +20,12 @@ lösen nicht aus. So kann ein Flow, der das Element selbst aktualisiert, nicht i
 **Folge:** Ändert ein Flow ein Element, starten dadurch auch keine anderen Änderungs-Flows. In SharePoint 2016
 konnte ein Workflow andere Workflows auf diese Weise anstoßen.
 
+**Doppelversandschutz:** Flows, die bei Änderung starten, Mails senden und das Element selbst aktualisieren
+(typisch: Kennzeichen „Mail gesendet“ setzen), laufen nacheinander (Auslöser-Parallelität 1) und lesen das
+Element zu Beginn neu (*Element aktuell abrufen*). So sieht ein Folgelauf das gesetzte Kennzeichen und sendet
+nicht doppelt – wie in SharePoint 2016, wo keine zweite Instanz startete, solange eine lief. Abschaltbar mit
+`"doppelversandSchutz": false` in `konfiguration/solution.json`.
+
 **Ausnahme (konfigurierbar):** In `konfiguration/solution.json` unter `ausloeserAnpassungen` kann je Flow der
 Schleifenschutz aufgehoben, die Einschränkung „nur bei Änderung“ entfernt, eigene Auslösebedingungen ergänzt,
 die Parallelität begrenzt und ein Neuabruf des Elements zu Beginn eingeschaltet werden. Genutzt für

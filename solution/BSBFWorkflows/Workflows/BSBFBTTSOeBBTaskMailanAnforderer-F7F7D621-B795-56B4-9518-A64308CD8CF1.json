@@ -258,7 +258,7 @@
                   "type": "SetVariable",
                   "inputs": {
                     "name": "varAngefordertVon",
-                    "value": "@variables('varElement')?['angefordertvon']?['Email']"
+                    "value": "@{variables('varElement')?['angefordertvon']?['Email']}"
                   },
                   "runAfter": {
                     "Variable_setzen_-_varStatusOEBB": [

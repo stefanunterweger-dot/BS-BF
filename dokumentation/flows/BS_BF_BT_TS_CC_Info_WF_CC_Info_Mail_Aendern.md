@@ -6,7 +6,7 @@
 | Liste | CC_Info |
 | Ursprung | Nintex-Workflow „WF_CC-Info_Mail-Ändern“ |
 | Start | beim Ändern |
-| Aktionen | 27 |
+| Aktionen | 29 |
 | Flow-ID | `4d3763d2-ea07-5a15-a06c-ceac615bc69a` |
 
 ## Hinweise zur Umsetzung
@@ -54,6 +54,8 @@ FELD SETZEN MailCMN (Choice) = "Nein"
 
 - `Variablen_initialisieren`
 - `Versuch_-_Hauptablauf`
+- `Element_aktuell_abrufen`
+- `Elementdaten_nachführen_-_aktueller_Stand`
 - `SharePoint-Gruppe_abrufen_-_TE-BN-BF-BT-SZ-Team_Mail`
 - `SharePoint-Gruppe_abrufen_-_TE-BN-BF-BT-Z-CORE-Team_Mail`
 - `SharePoint-Gruppe_abrufen_-_TE-BN-BF-BT-Z-App-Team_Mail`

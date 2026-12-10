@@ -6,7 +6,7 @@
 | Liste | Team Aufgaben |
 | Ursprung | Nintex-Workflow „NWF_BS-TBF-BK-Team-Aufgaben_Mail_geändert“ |
 | Start | beim Ändern |
-| Aktionen | 35 |
+| Aktionen | 37 |
 | Flow-ID | `5ba5e3e9-83a9-5388-a48d-da38fc3bf1c7` |
 
 ## Hinweise zur Umsetzung
@@ -58,6 +58,8 @@ WENN Feld[MailAnforderer:Choice] Equal "Ja"
 
 - `Variablen_initialisieren`
 - `Versuch_-_Hauptablauf`
+- `Element_aktuell_abrufen`
+- `Elementdaten_nachführen_-_aktueller_Stand`
 - `Bedingung_-_Element_hat_Anhänge`
 - `Anhänge_abrufen`
 - `Für_jeden_Anhang`

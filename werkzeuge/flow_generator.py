@@ -890,6 +890,7 @@ class FlowGenerator:
         elif vt == 'User' or var in self.recipient_vars:
             if v.get('v') == 'field' and self.field_type(v['field'], hint=v.get('ftype')) in ('User', 'UserMulti'):
                 val = '@' + self.value_raw(v, 'email')
+                val = '@{' + val[1:] + '}'   # null -> '' (SetVariable mit null scheitert)
                 if 'DisplayName' in (v.get('coercion') or ''):
                     # Nintex: Variable hält den Anzeigenamen (Text) und dient zugleich als Empfänger.
                     # Im Flow: Variable = Mailadresse (Empfänger), Schattenvariable = Anzeigename (Texte).
@@ -1082,7 +1083,11 @@ class FlowGenerator:
 
     @property
     def override(self):
-        return (self.ctx.config.get('ausloeserAnpassungen') or {}).get(self.ctx.flow_name) or {}
+        ov = dict((self.ctx.config.get('ausloeserAnpassungen') or {}).get(self.ctx.flow_name) or {})
+        if getattr(self, 'auto_guard', False) and self.ctx.config.get('doppelversandSchutz', True):
+            ov.setdefault('parallelitaet', 1)
+            ov.setdefault('neuAbrufen', True)
+        return ov
 
     def trigger_conditions(self):
         """Auslösebedingungen (laufen nur, wenn wirklich nötig)."""
@@ -1133,6 +1138,11 @@ class FlowGenerator:
     def build(self, model):
         c = self.ctx
         self.extra_vars = []
+        # Doppelversandschutz: Änderungs-Flow, der Mails sendet und das Element selbst aktualisiert
+        # (Sperrkennzeichen-Muster). SharePoint 2016 startete keine zweite Instanz, solange eine lief.
+        kinds = [n['k'] for n in walk(model)]
+        self.auto_guard = (c.trigger in ('change', 'both') and 'mail' in kinds and
+                           any(n['k'] == 'setfield' or (n['k'] == 'update' and n.get('this')) for n in walk(model)))
         # Variablentypen
         for v in c.variables:
             self.var_types[v['name']] = v['type']

@@ -200,7 +200,12 @@
               "expression": "@not(equals(triggerBody()?['{VersionNumber}'], '2.0'))"
             }
           ],
-          "description": "Änderungen durch das Dienstkonto der Flows lösen nicht erneut aus (Schleifenschutz). Nur bei Änderung (nicht bei Neuanlage), wie in SharePoint 2016. Bedingter Start (Nintex): Feld[_UIVersionString:?] NotEqual \"2.0\""
+          "description": "Änderungen durch das Dienstkonto der Flows lösen nicht erneut aus (Schleifenschutz). Nur bei Änderung (nicht bei Neuanlage), wie in SharePoint 2016. Bedingter Start (Nintex): Feld[_UIVersionString:?] NotEqual \"2.0\"",
+          "runtimeConfiguration": {
+            "concurrency": {
+              "runs": 1
+            }
+          }
         }
       },
       "actions": {
@@ -236,6 +241,36 @@
         "Versuch_-_Hauptablauf": {
           "type": "Scope",
           "actions": {
+            "Element_aktuell_abrufen": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_sharepointonline",
+                  "operationId": "GetItem",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline"
+                },
+                "parameters": {
+                  "dataset": "@parameters('BS-BF Web BT-TS URL (bsbf_Web_BT_TS)')",
+                  "table": "@parameters('BS-BF Liste BT-TS - Team Aufgaben (bsbf_Liste_BT_TS_Team_Aufgaben)')",
+                  "id": "@variables('varElement')?['ID']"
+                },
+                "authentication": "@parameters('$authentication')"
+              },
+              "description": "Aktuellen Stand lesen: Läufe sind nacheinander geschaltet, ein Folgelauf sieht so die Änderungen des vorherigen (verhindert doppelte Mails).",
+              "runAfter": {}
+            },
+            "Elementdaten_nachführen_-_aktueller_Stand": {
+              "type": "SetVariable",
+              "inputs": {
+                "name": "varElement",
+                "value": "@body('Element_aktuell_abrufen')"
+              },
+              "runAfter": {
+                "Element_aktuell_abrufen": [
+                  "Succeeded"
+                ]
+              }
+            },
             "Bedingung_-_Element_hat_Anhänge": {
               "type": "If",
               "expression": {
@@ -317,7 +352,11 @@
                 }
               },
               "description": "Nintex-Option „Anhänge des Elements mitsenden“.",
-              "runAfter": {}
+              "runAfter": {
+                "Elementdaten_nachführen_-_aktueller_Stand": [
+                  "Succeeded"
+                ]
+              }
             },
             "Element_aktualisieren_-_zugewiesen_an_Namen_angefordert_von_Namen_TA-ID": {
               "type": "OpenApiConnection",

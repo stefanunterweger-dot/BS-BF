@@ -6,7 +6,7 @@
 | Liste | SSP-Info |
 | Ursprung | Nintex-Workflow „NWF-SprSp-Info_Mail“ |
 | Start | beim Erstellen und Ändern |
-| Aktionen | 40 |
+| Aktionen | 42 |
 | Flow-ID | `6cd4ea8a-6644-59be-8cd5-a7e024ad2403` |
 
 ## Hinweise zur Umsetzung
@@ -62,6 +62,8 @@ WENN Feld[Flag:Text] NotEqual "erstellt"
 
 - `Variablen_initialisieren`
 - `Versuch_-_Hauptablauf`
+- `Element_aktuell_abrufen`
+- `Elementdaten_nachführen_-_aktueller_Stand`
 - `Element_aktualisieren_-_GeaendertNamen`
 - `Elementdaten_nachführen_-_GeaendertNamen`
 - `Bedingung_-_InfoType_ist_Passwort-Info_und_Mail-VLC-User_ist_Ja`
