@@ -1,0 +1,680 @@
+{
+  "properties": {
+    "connectionReferences": {
+      "shared_sharepointonline": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "bsbf_SharePointOnline"
+        },
+        "api": {
+          "name": "shared_sharepointonline"
+        }
+      },
+      "shared_office365": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "bsbf_Office365Outlook"
+        },
+        "api": {
+          "name": "shared_office365"
+        }
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        },
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        },
+        "BS-BF Dienstkonto E-Mail (bsbf_DienstkontoEMail)": {
+          "defaultValue": "",
+          "type": "String",
+          "metadata": {
+            "schemaName": "bsbf_DienstkontoEMail",
+            "description": "E-Mail-Adresse des Kontos, mit dem die SharePoint-Verbindung der Flows läuft. Änderungen dieses Kontos lösen die Änderungs-Flows nicht erneut aus (Schleifenschutz). Unbedingt setzen!"
+          }
+        },
+        "BS-BF Empfängerzuordnung (bsbf_EmpfaengerZuordnung)": {
+          "defaultValue": {
+            "buero\\bfzv-beko": "",
+            "buero\\f001294": "",
+            "buero\\f001423": "",
+            "buero\\f001457": "",
+            "buero\\f001458": "",
+            "buero\\f001459": "",
+            "buero\\f001956": "",
+            "buero\\f001957": "",
+            "buero\\f001958": "",
+            "buero\\f001959": "",
+            "buero\\f001960": "",
+            "buero\\f050220": "",
+            "buero\\g510005": "",
+            "buero\\g510610": "",
+            "buero\\g512129": "",
+            "buero\\g800031": "",
+            "buero\\g800170": "",
+            "buero\\g940570": "",
+            "buero\\g940571": "",
+            "buero\\g940572": "",
+            "buero\\g940575": "",
+            "buero\\g940576": "",
+            "buero\\g940642": "",
+            "buero\\z161738": "",
+            "buero\\z165169": "",
+            "buero\\z177542": "",
+            "buero\\z193948": "",
+            "buero\\z202724": "",
+            "buero\\z202778": "",
+            "buero\\z204678": "",
+            "buero\\z205682": "",
+            "buero\\z206862": "",
+            "buero\\z212578": "",
+            "buero\\z214074": "",
+            "buero\\z214094": "",
+            "buero\\z214199": "",
+            "buero\\z215978": "",
+            "buero\\z216651": "",
+            "buero\\z219900": "",
+            "buero\\z221992": "",
+            "buero\\z222465": "",
+            "buero\\z225752": "",
+            "buero\\z228678": "",
+            "buero\\z237681": "",
+            "buero\\z240274": "",
+            "buero\\z240285": "",
+            "buero\\z240300": "",
+            "buero\\z248201": "",
+            "buero\\z248283": "",
+            "buero\\z248358": "",
+            "buero\\z249808": "",
+            "buero\\z249996": "",
+            "buero\\z250974": "",
+            "buero\\z251479": "",
+            "buero\\z252030": "",
+            "buero\\z253251": "",
+            "buero\\z259993": "",
+            "buero\\z267357": "",
+            "buero\\z268024": "",
+            "buero\\z269343": "",
+            "buero\\z270186": "",
+            "buero\\z275958": "",
+            "buero\\z277984": "",
+            "buero\\z278823": "",
+            "buero\\z279908": "",
+            "buero\\z403809": "",
+            "buero\\z414546": "",
+            "buero\\z422318": "",
+            "buero\\z425133": "",
+            "buero\\z426236": "",
+            "buero\\z442867": "",
+            "buero\\z603817": "",
+            "buero\\z627342": "",
+            "buero\\z631217": "",
+            "buero\\z637519": "",
+            "buero\\z640726": "",
+            "buero\\z643139": "",
+            "org\\z263656": "",
+            "org\\z401495a": ""
+          },
+          "type": "Object",
+          "metadata": {
+            "schemaName": "bsbf_EmpfaengerZuordnung",
+            "description": "JSON-Objekt: Windows-Konto aus SharePoint 2016 (klein geschrieben, z. B. buero\\\\g123456) -> E-Mail-Adresse(n). Wird mit skripte/Fill-EmpfaengerZuordnung.ps1 aus dem Active Directory befüllt."
+          }
+        },
+        "BS-BF Ersatzempfänger (bsbf_Ersatzempfaenger)": {
+          "defaultValue": "",
+          "type": "String",
+          "metadata": {
+            "schemaName": "bsbf_Ersatzempfaenger",
+            "description": "E-Mail-Adresse(n), durch ; getrennt. Erhält Mails, deren Empfängerliste nach der Umsetzung leer wäre (z. B. Konto in der Empfängerzuordnung ohne Adresse)."
+          }
+        },
+        "BS-BF Fehler-Empfänger (bsbf_FehlerEmpfaenger)": {
+          "defaultValue": "",
+          "type": "String",
+          "metadata": {
+            "schemaName": "bsbf_FehlerEmpfaenger",
+            "description": "E-Mail-Adresse(n), durch ; getrennt, für Fehlermeldungen der Flows. Leer = keine Fehlermail."
+          }
+        },
+        "BS-BF Liste BT-TS - Doku BT1 (bsbf_Liste_BT_TS_Doku_BT1)": {
+          "defaultValue": "Doku BT1",
+          "type": "String",
+          "metadata": {
+            "schemaName": "bsbf_Liste_BT_TS_Doku_BT1",
+            "description": "Titel oder GUID der Liste „Doku BT1“ im Web BT/TS (SharePoint Online). Standard: Titel wie in SharePoint 2016."
+          }
+        },
+        "BS-BF SiteCollection-URL (bsbf_SiteCollectionUrl)": {
+          "defaultValue": "",
+          "type": "String",
+          "metadata": {
+            "schemaName": "bsbf_SiteCollectionUrl",
+            "description": "Adresse der Websitesammlung BS-BF in SharePoint Online, z. B. https://<tenant>.sharepoint.com/sites/BS-BF (ohne abschließenden Schrägstrich). Ersetzt in Mailtexten Links auf https://connect.oebb.at/sites/bs-bf."
+          }
+        },
+        "BS-BF Testmodus-Empfänger (bsbf_TestmodusEmpfaenger)": {
+          "defaultValue": "",
+          "type": "String",
+          "metadata": {
+            "schemaName": "bsbf_TestmodusEmpfaenger",
+            "description": "Testmodus: Ist hier eine Adresse eingetragen, gehen ALLE Mails nur an diese Adresse (ohne Cc/Bcc, Betreff mit [TEST], echte Empfänger stehen im Mailtext). Für den Echtbetrieb leer lassen."
+          }
+        },
+        "BS-BF Web BT-TS URL (bsbf_Web_BT_TS)": {
+          "defaultValue": "",
+          "type": "String",
+          "metadata": {
+            "schemaName": "bsbf_Web_BT_TS",
+            "description": "Vollständige URL des Unterwebs BT/TS in SharePoint Online, z. B. https://<tenant>.sharepoint.com/sites/BS-BF/BT/TS"
+          }
+        }
+      },
+      "triggers": {
+        "Wenn_eine_Datei_erstellt_oder_geändert_wird_(nur_Eigenschaften)": {
+          "recurrence": {
+            "interval": 1,
+            "frequency": "Minute"
+          },
+          "splitOn": "@triggerOutputs()?['body/value']",
+          "type": "OpenApiConnection",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_sharepointonline",
+              "operationId": "GetOnUpdatedFileItems",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline"
+            },
+            "parameters": {
+              "dataset": "@parameters('BS-BF Web BT-TS URL (bsbf_Web_BT_TS)')",
+              "table": "@parameters('BS-BF Liste BT-TS - Doku BT1 (bsbf_Liste_BT_TS_Doku_BT1)')"
+            },
+            "authentication": "@parameters('$authentication')"
+          },
+          "conditions": [
+            {
+              "expression": "@not(equals(toLower(coalesce(triggerBody()?['Editor']?['Email'], '')), toLower(coalesce(parameters('BS-BF Dienstkonto E-Mail (bsbf_DienstkontoEMail)'), '-'))))"
+            }
+          ],
+          "description": "Änderungen durch das Dienstkonto der Flows lösen nicht erneut aus (Schleifenschutz)."
+        }
+      },
+      "actions": {
+        "Variablen_initialisieren": {
+          "type": "InitializeVariable",
+          "inputs": {
+            "variables": [
+              {
+                "name": "Var_DokuTyp",
+                "type": "string",
+                "value": ""
+              }
+            ]
+          },
+          "description": "Alle Workflow-Variablen aus Nintex/SharePoint Designer.",
+          "runAfter": {}
+        },
+        "Versuch_-_Hauptablauf": {
+          "type": "Scope",
+          "actions": {
+            "SharePoint-Gruppe_abrufen_-_TE-BN-BF-BT-GSMR": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_sharepointonline",
+                  "operationId": "HttpRequest",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline"
+                },
+                "parameters": {
+                  "dataset": "@parameters('BS-BF Web BT-TS URL (bsbf_Web_BT_TS)')",
+                  "parameters/method": "GET",
+                  "parameters/uri": "_api/web/sitegroups/getbyname('TE-BN-BF-BT-GSMR')/users?$select=Email",
+                  "parameters/headers": {
+                    "Accept": "application/json;odata=nometadata"
+                  }
+                },
+                "authentication": "@parameters('$authentication')"
+              },
+              "description": "Ersetzt den Empfänger \"SharePoint-Gruppe TE-BN-BF-BT-GSMR\" aus SharePoint 2016. Fehlt die Gruppe, läuft der Flow ohne diese Empfänger weiter.",
+              "runAfter": {}
+            },
+            "SharePoint-Gruppe_abrufen_-_TE-BN-BF-BT-SZ-Team_Mail": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_sharepointonline",
+                  "operationId": "HttpRequest",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline"
+                },
+                "parameters": {
+                  "dataset": "@parameters('BS-BF Web BT-TS URL (bsbf_Web_BT_TS)')",
+                  "parameters/method": "GET",
+                  "parameters/uri": "_api/web/sitegroups/getbyname('TE-BN-BF-BT-SZ-Team_Mail')/users?$select=Email",
+                  "parameters/headers": {
+                    "Accept": "application/json;odata=nometadata"
+                  }
+                },
+                "authentication": "@parameters('$authentication')"
+              },
+              "description": "Ersetzt den Empfänger \"SharePoint-Gruppe TE-BN-BF-BT-SZ-Team_Mail\" aus SharePoint 2016. Fehlt die Gruppe, läuft der Flow ohne diese Empfänger weiter.",
+              "runAfter": {
+                "SharePoint-Gruppe_abrufen_-_TE-BN-BF-BT-GSMR": [
+                  "Succeeded",
+                  "Failed"
+                ]
+              }
+            },
+            "Variable_setzen_-_Var_DokuTyp": {
+              "type": "SetVariable",
+              "inputs": {
+                "name": "Var_DokuTyp",
+                "value": "@triggerBody()?['CoCTelDokuTyp']?['Value']"
+              },
+              "runAfter": {
+                "SharePoint-Gruppe_abrufen_-_TE-BN-BF-BT-SZ-Team_Mail": [
+                  "Succeeded",
+                  "Failed"
+                ]
+              }
+            },
+            "E-Mail_senden_-_an_z643139": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_office365",
+                  "operationId": "SendEmailV2",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_office365"
+                },
+                "parameters": {
+                  "emailMessage/To": "@if(empty(parameters('BS-BF Testmodus-Empfänger (bsbf_TestmodusEmpfaenger)')), if(empty(if(empty(parameters('BS-BF Empfängerzuordnung (bsbf_EmpfaengerZuordnung)')?['buero\\z643139']), '', concat(parameters('BS-BF Empfängerzuordnung (bsbf_EmpfaengerZuordnung)')?['buero\\z643139'], ';'))), parameters('BS-BF Ersatzempfänger (bsbf_Ersatzempfaenger)'), if(empty(parameters('BS-BF Empfängerzuordnung (bsbf_EmpfaengerZuordnung)')?['buero\\z643139']), '', concat(parameters('BS-BF Empfängerzuordnung (bsbf_EmpfaengerZuordnung)')?['buero\\z643139'], ';'))), parameters('BS-BF Testmodus-Empfänger (bsbf_TestmodusEmpfaenger)'))",
+                  "emailMessage/Subject": "@{if(empty(parameters('BS-BF Testmodus-Empfänger (bsbf_TestmodusEmpfaenger)')), '', '[TEST] ')}*** Änderung Doku_BT1  ***  (@{triggerBody()?['{FilenameWithExtension}']}) Jede Änderung",
+                  "emailMessage/Body": "@{if(empty(parameters('BS-BF Testmodus-Empfänger (bsbf_TestmodusEmpfaenger)')), '', concat('<p style=\"background:#fff3cd;padding:6px;border:1px solid #e0c36c\">TESTMODUS – Empfänger im Echtbetrieb: An: ', if(empty(parameters('BS-BF Empfängerzuordnung (bsbf_EmpfaengerZuordnung)')?['buero\\z643139']), '', concat(parameters('BS-BF Empfängerzuordnung (bsbf_EmpfaengerZuordnung)')?['buero\\z643139'], ';')), ' | Cc: ', '', '</p>'))}<div><div><span style=\"background-color: yellow;\">&lt;body bgcolor=\"#66FF99\"&gt;</span><br style=\"background-color: yellow;\">Sehr geehrter SPS-Admin!</div></div><div><span id=\"NWRTEReference3\"></span>&nbsp;</div><ul rtenodeid=\"1\"><li rtenodeid=\"2\"><strong>Änderung in</strong><strong>&nbsp;</strong><span id=\"NWRTEReference3\" rtenodeid=\"1\">@{'Doku BT1'}</span></li><li rtenodeid=\"5\"><strong>File</strong><strong>&nbsp;&nbsp;</strong><span id=\"NWRTEReference5\" rtenodeid=\"7\">@{triggerBody()?['{FilenameWithExtension}']}<strong>&nbsp;</strong><strong>&nbsp;</strong><span id=\"NWRTEReference4\" rtenodeid=\"10\"><strong><A href=\"@{triggerBody()?['{Link}']}\" nw=\"true\" style=\"color: blue; text-decoration: underline;\">Link zum File</A></strong><br rtenodeid=\"12\"></span></span></li><li rtenodeid=\"13\"><strong>Dokuklasse</strong><strong>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</strong><strong>&nbsp;</strong><span id=\"NWRTEReference3\" rtenodeid=\"5\">@{triggerBody()?['Dokumentklassifizierung']?['Value']}</span></li><li rtenodeid=\"16\"><span rtenodeid=\"18\"><strong>Sicherheitsklasse</strong><strong>&nbsp;</strong><span id=\"NWRTEReference1\" style=\"color: blue;\" rtenodeid=\"7\">@{triggerBody()?['CoCTelDokuTyp']?['Value']}</span><span style=\"color: blue;\" rtenodeid=\"9\">&nbsp;</span></span></li><li rtenodeid=\"20\"><span rtenodeid=\"22\"><span id=\"NWRTEReference2\" rtenodeid=\"23\"><strong>URL des Files</strong><strong>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</strong><strong>&nbsp;</strong>@{triggerBody()?['{Link}']}</span></span></li><li rtenodeid=\"26\"><span rtenodeid=\"28\"><span rtenodeid=\"29\"><span rtenodeid=\"30\"><span rtenodeid=\"31\"><strong>Pdf-Kopie?</strong><strong>&nbsp;</strong><span id=\"NWRTEReference1\" rtenodeid=\"11\">@{triggerBody()?['PdfKopie']?['Value']}</span></span></span></span></span></li><li rtenodeid=\"34\"><span rtenodeid=\"35\"><span rtenodeid=\"36\"><span rtenodeid=\"37\"><span rtenodeid=\"38\"><span rtenodeid=\"39\"><span rtenodeid=\"40\"><span rtenodeid=\"41\"><span rtenodeid=\"42\"><span rtenodeid=\"43\"><span rtenodeid=\"44\"><span aria-hidden=\"true\" rtenodeid=\"46\"></span><strong>Mail-Unterdrückung</strong><strong>&nbsp;</strong><strong>&nbsp;</strong><span id=\"NWRTEReference1\" rtenodeid=\"13\">@{triggerBody()?['MailUnterdr_x00fc_ckung']?['Value']}</span></span></span></span></span></span></span></span></span></span></span></li></ul><p rtenodeid=\"2\"><span rtenodeid=\"3\"><span rtenodeid=\"4\"><span rtenodeid=\"5\"><strong>Durch&nbsp;</strong><span id=\"NWRTEReference1\" rtenodeid=\"15\">@{triggerBody()?['Editor']?['DisplayName']}</span><strong>&nbsp;</strong><strong>auf die Version&nbsp;</strong>@{triggerBody()?['{VersionNumber}']}<strong> </strong></span></span></span><p><strong>Kommentar:</strong></p><div><div rtenodeid=\"20\">@{triggerBody()?['OData__CheckinComment']?['Value']}</div><div>&nbsp;</div><div><span style=\"font-size: 7px;\"><span><span><span style=\"color: red;\"><span id=\"ms-rterangepaste-start\"></span></span></span></span><div style=\"font-size: 10px;\"><div style=\"margin: 0cm 0cm 0pt; font-size: 10px;\"><span>&nbsp; <div><span><span><em></em></span></span></div><div><span style=\"font-size: 7px;\"><span style='color: rgb(192, 0, 0); font-family: \"arial\", \"sans-serif\"; font-size: 10pt;'><strong>ÖBB-Infrastruktur AG</strong></span><br><font face=\"Arial\"><span style=\"color: black; font-size: 10pt;\">Telematik<br></span><span style='color: black; font-family: \"verdana\", \"sans-serif\"; font-size: 10pt;'></span></font><span style='color: black; font-family: \"arial\", \"sans-serif\"; font-size: 10pt;'>Betrieb Netze</span><br></span><span><span><em>Betriebstelefonie</em></span></span><br></div></span><span id=\"ms-rterangepaste-end\"></span><span id=\"ms-rterangepaste-end\" style=\"font-size: 10px;\"></span></div></div><div style=\"font-size: 8pt;\">Zusendung bei jeder Änderung&nbsp;über Workflow&nbsp;<span id=\"NWRTEReference1\">@{'NWF_Doku_BT1'}</span><span id=\"NWRTEReference1\">&nbsp;!!!! Original</span></div></span><span id=\"ms-rterangepaste-end\" style=\"font-size: 8pt;\"></span><span style=\"background-color: yellow;\">&lt;/body&gt;</span><span id=\"ms-rterangepaste-end\" style=\"background-color: yellow;\"></span></div></div><p></p><p>&nbsp;</p><p>&nbsp;</p><p>&nbsp;</p><p>&nbsp;</p><p>&nbsp;</p><p>&nbsp;</p><p>&nbsp;</p><p>&nbsp;</p><p>&nbsp;</p><p>&nbsp;</p><p>&nbsp;</p><p>&nbsp;</p><p>&nbsp;</p><p>&nbsp;</p><p>&nbsp;</p><p>&nbsp;</p><p>&nbsp;</p><p>&nbsp;</p><p>&nbsp;</p><p>&nbsp;</p><span id=\"ms-rterangepaste-end\" style=\"background-color: yellow;\"></span>",
+                  "emailMessage/Importance": "Normal"
+                },
+                "authentication": "@parameters('$authentication')"
+              },
+              "description": "Original-Empfänger: An=buero\\z643139; Cc=-",
+              "runAfter": {
+                "Variable_setzen_-_Var_DokuTyp": [
+                  "Succeeded"
+                ]
+              }
+            },
+            "Bedingung_-_…_und_Mail-Unterdrückung_ist_Nein": {
+              "type": "If",
+              "expression": {
+                "and": [
+                  {
+                    "and": [
+                      {
+                        "equals": [
+                          "@triggerBody()?['PdfKopie']?['Value']",
+                          "Nein"
+                        ]
+                      },
+                      {
+                        "contains": [
+                          "@coalesce(triggerBody()?['{VersionNumber}'], '')",
+                          ".0"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "equals": [
+                      "@triggerBody()?['MailUnterdr_x00fc_ckung']?['Value']",
+                      "Nein"
+                    ]
+                  }
+                ]
+              },
+              "actions": {
+                "Bedingung_-_…_oder_Var_DokuTyp_ist_CoCTelDokuTyp": {
+                  "type": "If",
+                  "expression": {
+                    "or": [
+                      {
+                        "or": [
+                          {
+                            "or": [
+                              {
+                                "equals": [
+                                  "@variables('Var_DokuTyp')",
+                                  "@'SK-II Intern (TE-edit)'"
+                                ]
+                              },
+                              {
+                                "equals": [
+                                  "@variables('Var_DokuTyp')",
+                                  "@'SK-III Intern (TE)'"
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "equals": [
+                              "@variables('Var_DokuTyp')",
+                              "@'SK-IV Konzern (ÖBB)'"
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "equals": [
+                          "@variables('Var_DokuTyp')",
+                          "@'SK-V Öffentlich (Extern)'"
+                        ]
+                      }
+                    ]
+                  },
+                  "actions": {
+                    "Bedingung_-_Name_enthält_GSM-R": {
+                      "type": "If",
+                      "expression": {
+                        "and": [
+                          {
+                            "contains": [
+                              "@coalesce(triggerBody()?['{FilenameWithExtension}'], '')",
+                              "GSM-R"
+                            ]
+                          }
+                        ]
+                      },
+                      "actions": {
+                        "E-Mail_senden_-_an_SP-Gruppe_TE-BN-BF-BT-GSMR": {
+                          "type": "OpenApiConnection",
+                          "inputs": {
+                            "host": {
+                              "connectionName": "shared_office365",
+                              "operationId": "SendEmailV2",
+                              "apiId": "/providers/Microsoft.PowerApps/apis/shared_office365"
+                            },
+                            "parameters": {
+                              "emailMessage/To": "@if(empty(parameters('BS-BF Testmodus-Empfänger (bsbf_TestmodusEmpfaenger)')), if(empty(if(empty(join(xpath(xml(json(concat('{\"r\":{\"v\":', string(coalesce(body('SharePoint-Gruppe_abrufen_-_TE-BN-BF-BT-GSMR')?['value'], createArray())), '}}'))), '/r/v/Email/text()'), ';')), '', concat(join(xpath(xml(json(concat('{\"r\":{\"v\":', string(coalesce(body('SharePoint-Gruppe_abrufen_-_TE-BN-BF-BT-GSMR')?['value'], createArray())), '}}'))), '/r/v/Email/text()'), ';'), ';'))), parameters('BS-BF Ersatzempfänger (bsbf_Ersatzempfaenger)'), if(empty(join(xpath(xml(json(concat('{\"r\":{\"v\":', string(coalesce(body('SharePoint-Gruppe_abrufen_-_TE-BN-BF-BT-GSMR')?['value'], createArray())), '}}'))), '/r/v/Email/text()'), ';')), '', concat(join(xpath(xml(json(concat('{\"r\":{\"v\":', string(coalesce(body('SharePoint-Gruppe_abrufen_-_TE-BN-BF-BT-GSMR')?['value'], createArray())), '}}'))), '/r/v/Email/text()'), ';'), ';'))), parameters('BS-BF Testmodus-Empfänger (bsbf_TestmodusEmpfaenger)'))",
+                              "emailMessage/Cc": "@if(empty(parameters('BS-BF Testmodus-Empfänger (bsbf_TestmodusEmpfaenger)')), if(empty(parameters('BS-BF Empfängerzuordnung (bsbf_EmpfaengerZuordnung)')?['buero\\z643139']), '', concat(parameters('BS-BF Empfängerzuordnung (bsbf_EmpfaengerZuordnung)')?['buero\\z643139'], ';')), '')",
+                              "emailMessage/Subject": "@{if(empty(parameters('BS-BF Testmodus-Empfänger (bsbf_TestmodusEmpfaenger)')), '', '[TEST] ')}*** Änderung GSM-R-File   Betriebstelefonie *** (NOC)",
+                              "emailMessage/Body": "@{if(empty(parameters('BS-BF Testmodus-Empfänger (bsbf_TestmodusEmpfaenger)')), '', concat('<p style=\"background:#fff3cd;padding:6px;border:1px solid #e0c36c\">TESTMODUS – Empfänger im Echtbetrieb: An: ', if(empty(join(xpath(xml(json(concat('{\"r\":{\"v\":', string(coalesce(body('SharePoint-Gruppe_abrufen_-_TE-BN-BF-BT-GSMR')?['value'], createArray())), '}}'))), '/r/v/Email/text()'), ';')), '', concat(join(xpath(xml(json(concat('{\"r\":{\"v\":', string(coalesce(body('SharePoint-Gruppe_abrufen_-_TE-BN-BF-BT-GSMR')?['value'], createArray())), '}}'))), '/r/v/Email/text()'), ';'), ';')), ' | Cc: ', if(empty(parameters('BS-BF Empfängerzuordnung (bsbf_EmpfaengerZuordnung)')?['buero\\z643139']), '', concat(parameters('BS-BF Empfängerzuordnung (bsbf_EmpfaengerZuordnung)')?['buero\\z643139'], ';')), '</p>'))}<DIV><SPAN style=\"COLOR: #000; BACKGROUND-COLOR: yellow\">&lt;body bgcolor=\"#CC99FF\"&gt;</SPAN><BR style=\"COLOR: #000; BACKGROUND-COLOR: yellow\">Sg. NOC-Mitarbeiter!</DIV><DIV><BR>Im<STRONG>&nbsp;<SPAN id=NWRTEReference1><STRONG class=ms-rteFontSize-2><A href=\"@{parameters('BS-BF SiteCollection-URL (bsbf_SiteCollectionUrl)')}/BT/TS/default.aspx\" nw=\"true\">Share Point (BT)</A></STRONG></SPAN></STRONG>&nbsp;wurde das File&nbsp;<SPAN id=NWRTEReference1 style=\"FONT-SIZE: 10pt\"><STRONG style=\"FONT-SIZE: 12pt\">@{triggerBody()?['{FilenameWithExtension}']}</STRONG></SPAN>&nbsp;&nbsp;<SPAN id=NWRTEReference1><A href=\"@{triggerBody()?['{Link}']}\" nw=\"true\">Link zum File</A></SPAN><BR>von<STRONG>&nbsp;<SPAN id=NWRTEReference1><STRONG>@{triggerBody()?['Editor']?['DisplayName']}</STRONG></SPAN></STRONG>&nbsp;auf die&nbsp;<STRONG>Version&nbsp;</STRONG><SPAN id=NWRTEReference3><STRONG>@{triggerBody()?['{VersionNumber}']}</STRONG>&nbsp;geändert.</SPAN></DIV><DIV><SPAN></SPAN>&nbsp;</DIV><DIV style=\"TEXT-DECORATION: underline\"><SPAN><STRONG>Kommentar:</STRONG></SPAN></DIV><DIV><SPAN><SPAN id=NWRTEReference4>@{triggerBody()?['OData__CheckinComment']?['Value']}</SPAN></SPAN></DIV><DIV><SPAN><SPAN id=ms-rterangepaste-start></SPAN></SPAN><SPAN style=\"FONT-SIZE: 7px\">&nbsp;</SPAN></DIV><DIV style=\"FONT-SIZE: 8pt\"><SPAN><DIV><SPAN><SPAN><EM><SPAN id=ms-rterangepaste-start></SPAN></EM></SPAN></SPAN></DIV><DIV><SPAN style=\"FONT-SIZE: 7px\"><SPAN style='FONT-SIZE: 10pt; FONT-FAMILY: \"arial\", \"sans-serif\"; COLOR: #c00000'><STRONG>ÖBB-Infrastruktur AG</STRONG></SPAN><BR><FONT face=Arial><SPAN style=\"FONT-SIZE: 10pt; COLOR: black\">Telematik<BR></SPAN><SPAN style='FONT-SIZE: 10pt; FONT-FAMILY: \"verdana\", \"sans-serif\"; COLOR: black'></SPAN></FONT><SPAN style='FONT-SIZE: 10pt; FONT-FAMILY: \"arial\", \"sans-serif\"; COLOR: black'>Betrieb Netze</SPAN><BR></SPAN><SPAN id=ms-rterangepaste-end></SPAN><SPAN><SPAN><EM>Betriebstelefonie</EM></SPAN></SPAN><BR></DIV><DIV style=\"COLOR: #000; BACKGROUND-COLOR: yellow\"><SPAN id=ms-rterangepaste-start></SPAN><SPAN id=ms-rterangepaste-start></SPAN><SPAN>&lt;/body&gt;</SPAN></DIV><DIV style=\"COLOR: #000; BACKGROUND-COLOR: #f8f8f8\"><SPAN></SPAN>&nbsp;</DIV></SPAN></DIV>",
+                              "emailMessage/Importance": "Normal"
+                            },
+                            "authentication": "@parameters('$authentication')"
+                          },
+                          "description": "Original-Empfänger: An=SP-Gruppe TE-BN-BF-BT-GSMR; Cc=buero\\z643139",
+                          "runAfter": {}
+                        }
+                      },
+                      "description": "Original: Feld[FileLeafRef:File] Contains \"GSM-R\"",
+                      "runAfter": {}
+                    }
+                  },
+                  "description": "Original: (((Var[Var_DokuTyp] Equal Listec649e4b3-1ace-4f36-9ab1-5facf65846ba[CoCTelDokuTyp wo CoCTelDokuTyp={'v': 'tpl', 'parts': [('text', 'SK-II Intern (TE-edit)')]}] ODER Var[Var_DokuTyp] Equal Listec649e4b3-1ace-4f36-9ab1-5facf65846ba[CoCTelDokuTyp wo CoCTelDokuTyp={'v': 'tpl', 'parts': [('text', 'SK-III Intern (TE)')]}]) ODER Var[Var_DokuTyp] Equal Listec649e4b3-1ace-4f36-9ab1-5facf65846ba[CoCTelDokuTyp wo CoCTelDokuTyp={'v': 'tpl', 'parts': [('text', 'SK-IV Konzern (ÖBB)')]}]) ODER Var[Va",
+                  "runAfter": {}
+                },
+                "Bedingung_-_…_oder_Var_DokuTyp_ist_CoCTelDokuTyp_2": {
+                  "type": "If",
+                  "expression": {
+                    "or": [
+                      {
+                        "or": [
+                          {
+                            "or": [
+                              {
+                                "or": [
+                                  {
+                                    "or": [
+                                      {
+                                        "equals": [
+                                          "@variables('Var_DokuTyp')",
+                                          "@'SK-II Intern (SZ-BT)'"
+                                        ]
+                                      },
+                                      {
+                                        "equals": [
+                                          "@variables('Var_DokuTyp')",
+                                          "@'SK-II Intern (TE-edit)'"
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "equals": [
+                                      "@variables('Var_DokuTyp')",
+                                      "@'SK-III Intern (TE)'"
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "equals": [
+                                  "@variables('Var_DokuTyp')",
+                                  "@'SK-III Intern (KD)'"
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "equals": [
+                              "@variables('Var_DokuTyp')",
+                              "@'SK-IV Konzern (ÖBB)'"
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "equals": [
+                          "@variables('Var_DokuTyp')",
+                          "@'SK-V Öffentlich (Extern)'"
+                        ]
+                      }
+                    ]
+                  },
+                  "actions": {
+                    "E-Mail_senden_-_an_SP-Gruppe_TE-BN-BF-BT-SZ-Team_Mail": {
+                      "type": "OpenApiConnection",
+                      "inputs": {
+                        "host": {
+                          "connectionName": "shared_office365",
+                          "operationId": "SendEmailV2",
+                          "apiId": "/providers/Microsoft.PowerApps/apis/shared_office365"
+                        },
+                        "parameters": {
+                          "emailMessage/To": "@if(empty(parameters('BS-BF Testmodus-Empfänger (bsbf_TestmodusEmpfaenger)')), if(empty(if(empty(join(xpath(xml(json(concat('{\"r\":{\"v\":', string(coalesce(body('SharePoint-Gruppe_abrufen_-_TE-BN-BF-BT-SZ-Team_Mail')?['value'], createArray())), '}}'))), '/r/v/Email/text()'), ';')), '', concat(join(xpath(xml(json(concat('{\"r\":{\"v\":', string(coalesce(body('SharePoint-Gruppe_abrufen_-_TE-BN-BF-BT-SZ-Team_Mail')?['value'], createArray())), '}}'))), '/r/v/Email/text()'), ';'), ';'))), parameters('BS-BF Ersatzempfänger (bsbf_Ersatzempfaenger)'), if(empty(join(xpath(xml(json(concat('{\"r\":{\"v\":', string(coalesce(body('SharePoint-Gruppe_abrufen_-_TE-BN-BF-BT-SZ-Team_Mail')?['value'], createArray())), '}}'))), '/r/v/Email/text()'), ';')), '', concat(join(xpath(xml(json(concat('{\"r\":{\"v\":', string(coalesce(body('SharePoint-Gruppe_abrufen_-_TE-BN-BF-BT-SZ-Team_Mail')?['value'], createArray())), '}}'))), '/r/v/Email/text()'), ';'), ';'))), parameters('BS-BF Testmodus-Empfänger (bsbf_TestmodusEmpfaenger)'))",
+                          "emailMessage/Subject": "@{if(empty(parameters('BS-BF Testmodus-Empfänger (bsbf_TestmodusEmpfaenger)')), '', '[TEST] ')}*** Änderung in der Doku_BT1 (BS-TBF-BK)  ***",
+                          "emailMessage/Body": "@{if(empty(parameters('BS-BF Testmodus-Empfänger (bsbf_TestmodusEmpfaenger)')), '', concat('<p style=\"background:#fff3cd;padding:6px;border:1px solid #e0c36c\">TESTMODUS – Empfänger im Echtbetrieb: An: ', if(empty(join(xpath(xml(json(concat('{\"r\":{\"v\":', string(coalesce(body('SharePoint-Gruppe_abrufen_-_TE-BN-BF-BT-SZ-Team_Mail')?['value'], createArray())), '}}'))), '/r/v/Email/text()'), ';')), '', concat(join(xpath(xml(json(concat('{\"r\":{\"v\":', string(coalesce(body('SharePoint-Gruppe_abrufen_-_TE-BN-BF-BT-SZ-Team_Mail')?['value'], createArray())), '}}'))), '/r/v/Email/text()'), ';'), ';')), ' | Cc: ', '', '</p>'))}<span><div><div><span style=\"background-color: yellow;\">&lt;body bgcolor=\"#66FF99\"&gt;</span><br style=\"background-color: yellow;\">Sehr geehrter BK-Mitarbeiter!</div><div><br>Im<strong>&nbsp;<span id=\"NWRTEReference1\"><strong class=\"ms-rteFontSize-2\"><A href=\"@{parameters('BS-BF SiteCollection-URL (bsbf_SiteCollectionUrl)')}/BT/TS/default.aspx\" nw=\"true\">Share Point (BT)</A></strong></span></strong><span id=\"NWRTEReference1\">&nbsp;unter&nbsp;<strong>Doku BT1</strong> und DokuArt<strong> </strong><span id=\"NWRTEReference2\"><strong>@{triggerBody()?['CoCTelDokuArt']?['Value']}</strong></span> </span><span>wurde das File&nbsp;&nbsp;<span id=\"NWRTEReference5\"><strong style=\"font-size: 12pt;\">@{triggerBody()?['{FilenameWithExtension}']}</strong>&nbsp; <span id=\"NWRTEReference1\"><A href=\"@{triggerBody()?['{Link}']}\" nw=\"true\">Link zum File</A></span>&nbsp;<br><br>von&nbsp;<span id=\"NWRTEReference1\"><strong>@{triggerBody()?['Editor']?['DisplayName']}</strong></span>&nbsp;auf die&nbsp;<strong>Version </strong><span id=\"NWRTEReference7\"><strong>@{triggerBody()?['{VersionNumber}']}</strong></span>&nbsp;geändert. </span></span></div><div><div>&nbsp;</div><div style=\"text-decoration: underline;\"><strong>Kommentar:</strong></div><div><span id=\"NWRTEReference8\">@{triggerBody()?['OData__CheckinComment']?['Value']}</span></div><div>&nbsp;</div><div><span id=\"ms-rterangepaste-start\"></span><span id=\"ms-rterangepaste-start\"></span><span style=\"font-size: 7px;\">&nbsp; </span></div><div><span style=\"font-size: 7px;\"><span style='color: rgb(192, 0, 0); font-family: \"arial\", \"sans-serif\"; font-size: 10pt;'><strong><span id=\"ms-rterangepaste-start\"></span></strong></span></span><span>&nbsp; <div><span><span><em></em></span></span></div><div><span style=\"font-size: 7px;\"><span style='color: rgb(192, 0, 0); font-family: \"arial\", \"sans-serif\"; font-size: 10pt;'><strong>ÖBB-Infrastruktur AG</strong></span><br><font face=\"Arial\"><span style=\"color: black; font-size: 10pt;\">Telematik<br></span><span style='color: black; font-family: \"verdana\", \"sans-serif\"; font-size: 10pt;'></span></font><span style='color: black; font-family: \"arial\", \"sans-serif\"; font-size: 10pt;'>Betrieb Netze</span><br></span><span><span><em>Betriebstelefonie</em></span></span><br></div></span><span id=\"ms-rterangepaste-end\"></span><span id=\"ms-rterangepaste-end\"></span><span id=\"ms-rterangepaste-end\" style=\"font-size: 8pt;\"></span><span style=\"background-color: yellow;\">&lt;/body&gt;</span><span id=\"ms-rterangepaste-end\" style=\"background-color: yellow;\"></span></div></div></div><span id=\"ms-rterangepaste-end\" style=\"background-color: yellow;\"></span></span>",
+                          "emailMessage/Importance": "Normal"
+                        },
+                        "authentication": "@parameters('$authentication')"
+                      },
+                      "description": "Original-Empfänger: An=SP-Gruppe TE-BN-BF-BT-SZ-Team_Mail; Cc=-",
+                      "runAfter": {}
+                    }
+                  },
+                  "description": "Original: (((((Var[Var_DokuTyp] Equal Listec649e4b3-1ace-4f36-9ab1-5facf65846ba[CoCTelDokuTyp wo CoCTelDokuTyp={'v': 'tpl', 'parts': [('text', 'SK-II Intern (SZ-BT)')]}] ODER Var[Var_DokuTyp] Equal Listec649e4b3-1ace-4f36-9ab1-5facf65846ba[CoCTelDokuTyp wo CoCTelDokuTyp={'v': 'tpl', 'parts': [('text', 'SK-II Intern (TE-edit)')]}]) ODER Var[Var_DokuTyp] Equal Listec649e4b3-1ace-4f36-9ab1-5facf65846ba[CoCTelDokuTyp wo CoCTelDokuTyp={'v': 'tpl', 'parts': [('text', 'SK-III Intern (TE)')]}]) ODER Var",
+                  "runAfter": {}
+                },
+                "Bedingung_-_…_oder_Var_DokuTyp_ist_CoCTelDokuTyp_3": {
+                  "type": "If",
+                  "expression": {
+                    "or": [
+                      {
+                        "or": [
+                          {
+                            "or": [
+                              {
+                                "or": [
+                                  {
+                                    "equals": [
+                                      "@variables('Var_DokuTyp')",
+                                      "@'SK-II Intern (TE-edit)'"
+                                    ]
+                                  },
+                                  {
+                                    "equals": [
+                                      "@variables('Var_DokuTyp')",
+                                      "@'SK-III Intern (TE)'"
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "equals": [
+                                  "@variables('Var_DokuTyp')",
+                                  "@'SK-III Intern (KD)'"
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "equals": [
+                              "@variables('Var_DokuTyp')",
+                              "@'SK-IV Konzern (ÖBB)'"
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "equals": [
+                          "@variables('Var_DokuTyp')",
+                          "@'SK-V Öffentlich (Extern)'"
+                        ]
+                      }
+                    ]
+                  },
+                  "actions": {
+                    "Bedingung_-_Name_beginnt_nicht_mit_A_RB": {
+                      "type": "If",
+                      "expression": {
+                        "and": [
+                          {
+                            "not": {
+                              "startsWith": [
+                                "@coalesce(triggerBody()?['{FilenameWithExtension}'], '')",
+                                "A_RB"
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      "actions": {
+                        "E-Mail_senden_-_an_g940572_5": {
+                          "type": "OpenApiConnection",
+                          "inputs": {
+                            "host": {
+                              "connectionName": "shared_office365",
+                              "operationId": "SendEmailV2",
+                              "apiId": "/providers/Microsoft.PowerApps/apis/shared_office365"
+                            },
+                            "parameters": {
+                              "emailMessage/To": "@if(empty(parameters('BS-BF Testmodus-Empfänger (bsbf_TestmodusEmpfaenger)')), if(empty(concat(if(empty(parameters('BS-BF Empfängerzuordnung (bsbf_EmpfaengerZuordnung)')?['buero\\g940572']), '', concat(parameters('BS-BF Empfängerzuordnung (bsbf_EmpfaengerZuordnung)')?['buero\\g940572'], ';')), if(empty(parameters('BS-BF Empfängerzuordnung (bsbf_EmpfaengerZuordnung)')?['buero\\g940571']), '', concat(parameters('BS-BF Empfängerzuordnung (bsbf_EmpfaengerZuordnung)')?['buero\\g940571'], ';')), if(empty(parameters('BS-BF Empfängerzuordnung (bsbf_EmpfaengerZuordnung)')?['buero\\g940570']), '', concat(parameters('BS-BF Empfängerzuordnung (bsbf_EmpfaengerZuordnung)')?['buero\\g940570'], ';')), if(empty(parameters('BS-BF Empfängerzuordnung (bsbf_EmpfaengerZuordnung)')?['buero\\g940575']), '', concat(parameters('BS-BF Empfängerzuordnung (bsbf_EmpfaengerZuordnung)')?['buero\\g940575'], ';')), if(empty(parameters('BS-BF Empfängerzuordnung (bsbf_EmpfaengerZuordnung)')?['buero\\g940576']), '', concat(parameters('BS-BF Empfängerzuordnung (bsbf_EmpfaengerZuordnung)')?['buero\\g940576'], ';')), if(empty(parameters('BS-BF Empfängerzuordnung (bsbf_EmpfaengerZuordnung)')?['buero\\f001459']), '', concat(parameters('BS-BF Empfängerzuordnung (bsbf_EmpfaengerZuordnung)')?['buero\\f001459'], ';')))), parameters('BS-BF Ersatzempfänger (bsbf_Ersatzempfaenger)'), concat(if(empty(parameters('BS-BF Empfängerzuordnung (bsbf_EmpfaengerZuordnung)')?['buero\\g940572']), '', concat(parameters('BS-BF Empfängerzuordnung (bsbf_EmpfaengerZuordnung)')?['buero\\g940572'], ';')), if(empty(parameters('BS-BF Empfängerzuordnung (bsbf_EmpfaengerZuordnung)')?['buero\\g940571']), '', concat(parameters('BS-BF Empfängerzuordnung (bsbf_EmpfaengerZuordnung)')?['buero\\g940571'], ';')), if(empty(parameters('BS-BF Empfängerzuordnung (bsbf_EmpfaengerZuordnung)')?['buero\\g940570']), '', concat(parameters('BS-BF Empfängerzuordnung (bsbf_EmpfaengerZuordnung)')?['buero\\g940570'], ';')), if(empty(parameters('BS-BF Empfängerzuordnung (bsbf_EmpfaengerZuordnung)')?['buero\\g940575']), '', concat(parameters('BS-BF Empfängerzuordnung (bsbf_EmpfaengerZuordnung)')?['buero\\g940575'], ';')), if(empty(parameters('BS-BF Empfängerzuordnung (bsbf_EmpfaengerZuordnung)')?['buero\\g940576']), '', concat(parameters('BS-BF Empfängerzuordnung (bsbf_EmpfaengerZuordnung)')?['buero\\g940576'], ';')), if(empty(parameters('BS-BF Empfängerzuordnung (bsbf_EmpfaengerZuordnung)')?['buero\\f001459']), '', concat(parameters('BS-BF Empfängerzuordnung (bsbf_EmpfaengerZuordnung)')?['buero\\f001459'], ';')))), parameters('BS-BF Testmodus-Empfänger (bsbf_TestmodusEmpfaenger)'))",
+                              "emailMessage/Cc": "@if(empty(parameters('BS-BF Testmodus-Empfänger (bsbf_TestmodusEmpfaenger)')), if(empty(parameters('BS-BF Empfängerzuordnung (bsbf_EmpfaengerZuordnung)')?['buero\\z643139']), '', concat(parameters('BS-BF Empfängerzuordnung (bsbf_EmpfaengerZuordnung)')?['buero\\z643139'], ';')), '')",
+                              "emailMessage/Subject": "@{if(empty(parameters('BS-BF Testmodus-Empfänger (bsbf_TestmodusEmpfaenger)')), '', '[TEST] ')}*** Änderung in der Doku BT-Info   Betriebstelefonie *** (KD+HD)",
+                              "emailMessage/Body": "@{if(empty(parameters('BS-BF Testmodus-Empfänger (bsbf_TestmodusEmpfaenger)')), '', concat('<p style=\"background:#fff3cd;padding:6px;border:1px solid #e0c36c\">TESTMODUS – Empfänger im Echtbetrieb: An: ', concat(if(empty(parameters('BS-BF Empfängerzuordnung (bsbf_EmpfaengerZuordnung)')?['buero\\g940572']), '', concat(parameters('BS-BF Empfängerzuordnung (bsbf_EmpfaengerZuordnung)')?['buero\\g940572'], ';')), if(empty(parameters('BS-BF Empfängerzuordnung (bsbf_EmpfaengerZuordnung)')?['buero\\g940571']), '', concat(parameters('BS-BF Empfängerzuordnung (bsbf_EmpfaengerZuordnung)')?['buero\\g940571'], ';')), if(empty(parameters('BS-BF Empfängerzuordnung (bsbf_EmpfaengerZuordnung)')?['buero\\g940570']), '', concat(parameters('BS-BF Empfängerzuordnung (bsbf_EmpfaengerZuordnung)')?['buero\\g940570'], ';')), if(empty(parameters('BS-BF Empfängerzuordnung (bsbf_EmpfaengerZuordnung)')?['buero\\g940575']), '', concat(parameters('BS-BF Empfängerzuordnung (bsbf_EmpfaengerZuordnung)')?['buero\\g940575'], ';')), if(empty(parameters('BS-BF Empfängerzuordnung (bsbf_EmpfaengerZuordnung)')?['buero\\g940576']), '', concat(parameters('BS-BF Empfängerzuordnung (bsbf_EmpfaengerZuordnung)')?['buero\\g940576'], ';')), if(empty(parameters('BS-BF Empfängerzuordnung (bsbf_EmpfaengerZuordnung)')?['buero\\f001459']), '', concat(parameters('BS-BF Empfängerzuordnung (bsbf_EmpfaengerZuordnung)')?['buero\\f001459'], ';'))), ' | Cc: ', if(empty(parameters('BS-BF Empfängerzuordnung (bsbf_EmpfaengerZuordnung)')?['buero\\z643139']), '', concat(parameters('BS-BF Empfängerzuordnung (bsbf_EmpfaengerZuordnung)')?['buero\\z643139'], ';')), '</p>'))}<DIV><SPAN><DIV><SPAN style=\"BACKGROUND-COLOR: yellow\">&lt;body bgcolor=\"#66FF99\"&gt;</SPAN><BR>Sehr geehrter&nbsp;Turnus-Mitarbeiter!</DIV><DIV><BR>Im<STRONG>&nbsp;<SPAN id=NWRTEReference1><STRONG class=ms-rteFontSize-2><A href=\"@{parameters('BS-BF SiteCollection-URL (bsbf_SiteCollectionUrl)')}/ZEM/default.aspx\" nw=\"true\">Share Point (ZEM)</A></STRONG></SPAN></STRONG><SPAN id=NWRTEReference1><STRONG>&nbsp;</STRONG></SPAN>unter <STRONG>BT Info</STRONG>&nbsp;und&nbsp;DokuArt<STRONG> </STRONG><SPAN id=NWRTEReference1><STRONG>@{triggerBody()?['CoCTelDokuArt']?['Value']}</STRONG>&nbsp; </SPAN><SPAN>wurde das File&nbsp;<SPAN id=NWRTEReference2 style=\"FONT-SIZE: 10pt\"><STRONG style=\"FONT-SIZE: 12pt\">@{triggerBody()?['{FilenameWithExtension}']}</STRONG></SPAN><SPAN style=\"FONT-SIZE: 10pt\"> <SPAN id=NWRTEReference1 style=\"FONT-SIZE: 8pt\"><A href=\"@{triggerBody()?['{Link}']}\" nw=\"true\">Link zum File</A></SPAN></SPAN><BR style=\"FONT-SIZE: 8pt\"><BR>von<STRONG>&nbsp;<SPAN id=NWRTEReference2>@{triggerBody()?['Editor']?['DisplayName']}</SPAN></STRONG>&nbsp;auf die&nbsp;<STRONG>Hauptversion </STRONG><SPAN id=NWRTEReference4><STRONG>@{triggerBody()?['{VersionNumber}']}</STRONG></SPAN>&nbsp;geändert. <DIV><DIV>&nbsp;</DIV><DIV style=\"TEXT-DECORATION: underline\"><STRONG>Kommentar:</STRONG></DIV><DIV><SPAN id=NWRTEReference5>@{triggerBody()?['OData__CheckinComment']?['Value']}</SPAN></DIV><DIV><SPAN><SPAN id=ms-rterangepaste-start></SPAN><BR><SPAN id=ms-rterangepaste-start></SPAN><SPAN style=\"FONT-SIZE: 7px\">&nbsp;&nbsp;</SPAN></SPAN><SPAN>&nbsp; <DIV><SPAN><SPAN><EM></EM></SPAN></SPAN></DIV><DIV><SPAN style=\"FONT-SIZE: 7px\"><SPAN style='FONT-SIZE: 10pt; FONT-FAMILY: \"arial\", \"sans-serif\"; COLOR: #c00000'><STRONG>ÖBB-Infrastruktur AG</STRONG></SPAN><BR><FONT face=Arial><SPAN style=\"FONT-SIZE: 10pt; COLOR: black\">Telematik<BR></SPAN><SPAN style='FONT-SIZE: 10pt; FONT-FAMILY: \"verdana\", \"sans-serif\"; COLOR: black'></SPAN></FONT><SPAN style='FONT-SIZE: 10pt; FONT-FAMILY: \"arial\", \"sans-serif\"; COLOR: black'>Betrieb Netze</SPAN><BR></SPAN><SPAN><SPAN><EM>Betriebstelefonie</EM></SPAN></SPAN><BR></DIV></SPAN><SPAN><SPAN style=\"FONT-SIZE: 7px\"><SPAN id=ms-rterangepaste-end></SPAN></SPAN><SPAN id=ms-rterangepaste-end style=\"FONT-SIZE: 8pt; BACKGROUND-COLOR: yellow\"></SPAN><SPAN style=\"BACKGROUND-COLOR: yellow\">&lt;/body&gt;</SPAN><SPAN id=ms-rterangepaste-end style=\"BACKGROUND-COLOR: yellow\"></SPAN></SPAN></DIV></DIV></SPAN></DIV><SPAN id=ms-rterangepaste-end style=\"BACKGROUND-COLOR: yellow\"></SPAN></SPAN></DIV>",
+                              "emailMessage/Importance": "Normal"
+                            },
+                            "authentication": "@parameters('$authentication')"
+                          },
+                          "description": "Original-Empfänger: An=buero\\g940572, buero\\g940571, buero\\g940570, buero\\g940575, buero\\g940576, buero\\f001459; Cc=buero\\z643139",
+                          "runAfter": {}
+                        }
+                      },
+                      "description": "Original: Feld[FileLeafRef:File] NotStartsWith \"A_RB\"",
+                      "runAfter": {}
+                    }
+                  },
+                  "description": "Original: ((((Var[Var_DokuTyp] Equal Listec649e4b3-1ace-4f36-9ab1-5facf65846ba[CoCTelDokuTyp wo CoCTelDokuTyp={'v': 'tpl', 'parts': [('text', 'SK-II Intern (TE-edit)')]}] ODER Var[Var_DokuTyp] Equal Listec649e4b3-1ace-4f36-9ab1-5facf65846ba[CoCTelDokuTyp wo CoCTelDokuTyp={'v': 'tpl', 'parts': [('text', 'SK-III Intern (TE)')]}]) ODER Var[Var_DokuTyp] Equal Listec649e4b3-1ace-4f36-9ab1-5facf65846ba[CoCTelDokuTyp wo CoCTelDokuTyp={'v': 'tpl', 'parts': [('text', 'SK-III Intern (KD)')]}]) ODER Var[Va",
+                  "runAfter": {}
+                }
+              },
+              "description": "Original: ((Feld[PdfKopie:Choice] Equal \"Nein\" UND Feld[_UIVersionString:Text] Contains \".0\") UND Feld[MailUnterdr_x00fc_ckung:Choice] Equal \"Nein\")",
+              "runAfter": {
+                "Variable_setzen_-_Var_DokuTyp": [
+                  "Succeeded"
+                ]
+              }
+            }
+          },
+          "description": "Fachlicher Ablauf, umgesetzt aus Nintex-Workflow „NWF_Doku_BT1“.",
+          "runAfter": {
+            "Variablen_initialisieren": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Fehler_-_Behandlung": {
+          "type": "Scope",
+          "runAfter": {
+            "Versuch_-_Hauptablauf": [
+              "Failed",
+              "TimedOut"
+            ]
+          },
+          "actions": {
+            "Bedingung_-_Fehler-Empfänger_hinterlegt": {
+              "type": "If",
+              "runAfter": {},
+              "expression": {
+                "and": [
+                  {
+                    "not": {
+                      "equals": [
+                        "@empty(parameters('BS-BF Fehler-Empfänger (bsbf_FehlerEmpfaenger)'))",
+                        true
+                      ]
+                    }
+                  }
+                ]
+              },
+              "actions": {
+                "Fehlermail_an_Administratoren_senden": {
+                  "type": "OpenApiConnection",
+                  "runAfter": {},
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_office365",
+                      "operationId": "SendEmailV2",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_office365"
+                    },
+                    "parameters": {
+                      "emailMessage/To": "@parameters('BS-BF Fehler-Empfänger (bsbf_FehlerEmpfaenger)')",
+                      "emailMessage/Subject": "Power Automate – Fehler im Flow @{workflow()?['tags']?['flowDisplayName']}",
+                      "emailMessage/Body": "<p>Der Flow <b>@{workflow()?['tags']?['flowDisplayName']}</b> ist fehlgeschlagen.</p><p>Zeitpunkt: @{formatDateTime(convertFromUtc(utcNow(), 'W. Europe Standard Time'), 'dd.MM.yyyy HH:mm:ss')}</p><p><a href=\"@{concat('https://make.powerautomate.com/environments/', workflow()?['tags']?['environmentName'], '/flows/', workflow()?['name'], '/runs/', workflow()?['run']?['name'])}\">Flow-Ausführung öffnen</a></p><p>Element: @{triggerBody()?['{Link}']}</p>",
+                      "emailMessage/Importance": "High"
+                    },
+                    "authentication": "@parameters('$authentication')"
+                  }
+                }
+              }
+            },
+            "Beenden_-_Fehlgeschlagen": {
+              "type": "Terminate",
+              "runAfter": {
+                "Bedingung_-_Fehler-Empfänger_hinterlegt": [
+                  "Succeeded",
+                  "Failed",
+                  "Skipped",
+                  "TimedOut"
+                ]
+              },
+              "inputs": {
+                "runStatus": "Failed",
+                "runError": {
+                  "code": "Fehler",
+                  "message": "Der Hauptablauf ist fehlgeschlagen."
+                }
+              }
+            }
+          },
+          "description": "Fehlerbehandlung (Try/Catch nach Microsoft-Empfehlung): Benachrichtigung und Lauf als fehlgeschlagen markieren."
+        }
+      },
+      "outputs": {}
+    },
+    "templateName": ""
+  },
+  "schemaVersion": "1.0.0.0"
+}

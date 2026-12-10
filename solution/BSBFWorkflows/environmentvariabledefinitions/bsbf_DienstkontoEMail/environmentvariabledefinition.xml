@@ -1,0 +1,13 @@
+<environmentvariabledefinition schemaname="bsbf_DienstkontoEMail">
+  <description default="E-Mail-Adresse des Kontos, mit dem die SharePoint-Verbindung der Flows läuft. Änderungen dieses Kontos lösen die Änderungs-Flows nicht erneut aus (Schleifenschutz). Unbedingt setzen!">
+    <label description="E-Mail-Adresse des Kontos, mit dem die SharePoint-Verbindung der Flows läuft. Änderungen dieses Kontos lösen die Änderungs-Flows nicht erneut aus (Schleifenschutz). Unbedingt setzen!" languagecode="1033" />
+  </description>
+  <displayname default="BS-BF Dienstkonto E-Mail">
+    <label description="BS-BF Dienstkonto E-Mail" languagecode="1033" />
+  </displayname>
+  <introducedversion>1.0.0.1</introducedversion>
+  <iscustomizable>1</iscustomizable>
+  <isrequired>1</isrequired>
+  <secretstore>0</secretstore>
+  <type>100000000</type>
+</environmentvariabledefinition>

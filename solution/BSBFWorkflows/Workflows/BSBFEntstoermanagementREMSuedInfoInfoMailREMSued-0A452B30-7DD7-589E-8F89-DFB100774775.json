@@ -1,0 +1,330 @@
+{
+  "properties": {
+    "connectionReferences": {
+      "shared_sharepointonline": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "bsbf_SharePointOnline"
+        },
+        "api": {
+          "name": "shared_sharepointonline"
+        }
+      },
+      "shared_office365": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "bsbf_Office365Outlook"
+        },
+        "api": {
+          "name": "shared_office365"
+        }
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        },
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        },
+        "BS-BF Dienstkonto E-Mail (bsbf_DienstkontoEMail)": {
+          "defaultValue": "",
+          "type": "String",
+          "metadata": {
+            "schemaName": "bsbf_DienstkontoEMail",
+            "description": "E-Mail-Adresse des Kontos, mit dem die SharePoint-Verbindung der Flows läuft. Änderungen dieses Kontos lösen die Änderungs-Flows nicht erneut aus (Schleifenschutz). Unbedingt setzen!"
+          }
+        },
+        "BS-BF Empfängerzuordnung (bsbf_EmpfaengerZuordnung)": {
+          "defaultValue": {
+            "buero\\bfzv-beko": "",
+            "buero\\f001294": "",
+            "buero\\f001423": "",
+            "buero\\f001457": "",
+            "buero\\f001458": "",
+            "buero\\f001459": "",
+            "buero\\f001956": "",
+            "buero\\f001957": "",
+            "buero\\f001958": "",
+            "buero\\f001959": "",
+            "buero\\f001960": "",
+            "buero\\f050220": "",
+            "buero\\g510005": "",
+            "buero\\g510610": "",
+            "buero\\g512129": "",
+            "buero\\g800031": "",
+            "buero\\g800170": "",
+            "buero\\g940570": "",
+            "buero\\g940571": "",
+            "buero\\g940572": "",
+            "buero\\g940575": "",
+            "buero\\g940576": "",
+            "buero\\g940642": "",
+            "buero\\z161738": "",
+            "buero\\z165169": "",
+            "buero\\z177542": "",
+            "buero\\z193948": "",
+            "buero\\z202724": "",
+            "buero\\z202778": "",
+            "buero\\z204678": "",
+            "buero\\z205682": "",
+            "buero\\z206862": "",
+            "buero\\z212578": "",
+            "buero\\z214074": "",
+            "buero\\z214094": "",
+            "buero\\z214199": "",
+            "buero\\z215978": "",
+            "buero\\z216651": "",
+            "buero\\z219900": "",
+            "buero\\z221992": "",
+            "buero\\z222465": "",
+            "buero\\z225752": "",
+            "buero\\z228678": "",
+            "buero\\z237681": "",
+            "buero\\z240274": "",
+            "buero\\z240285": "",
+            "buero\\z240300": "",
+            "buero\\z248201": "",
+            "buero\\z248283": "",
+            "buero\\z248358": "",
+            "buero\\z249808": "",
+            "buero\\z249996": "",
+            "buero\\z250974": "",
+            "buero\\z251479": "",
+            "buero\\z252030": "",
+            "buero\\z253251": "",
+            "buero\\z259993": "",
+            "buero\\z267357": "",
+            "buero\\z268024": "",
+            "buero\\z269343": "",
+            "buero\\z270186": "",
+            "buero\\z275958": "",
+            "buero\\z277984": "",
+            "buero\\z278823": "",
+            "buero\\z279908": "",
+            "buero\\z403809": "",
+            "buero\\z414546": "",
+            "buero\\z422318": "",
+            "buero\\z425133": "",
+            "buero\\z426236": "",
+            "buero\\z442867": "",
+            "buero\\z603817": "",
+            "buero\\z627342": "",
+            "buero\\z631217": "",
+            "buero\\z637519": "",
+            "buero\\z640726": "",
+            "buero\\z643139": "",
+            "org\\z263656": "",
+            "org\\z401495a": ""
+          },
+          "type": "Object",
+          "metadata": {
+            "schemaName": "bsbf_EmpfaengerZuordnung",
+            "description": "JSON-Objekt: Windows-Konto aus SharePoint 2016 (klein geschrieben, z. B. buero\\\\g123456) -> E-Mail-Adresse(n). Wird mit skripte/Fill-EmpfaengerZuordnung.ps1 aus dem Active Directory befüllt."
+          }
+        },
+        "BS-BF Ersatzempfänger (bsbf_Ersatzempfaenger)": {
+          "defaultValue": "",
+          "type": "String",
+          "metadata": {
+            "schemaName": "bsbf_Ersatzempfaenger",
+            "description": "E-Mail-Adresse(n), durch ; getrennt. Erhält Mails, deren Empfängerliste nach der Umsetzung leer wäre (z. B. Konto in der Empfängerzuordnung ohne Adresse)."
+          }
+        },
+        "BS-BF Fehler-Empfänger (bsbf_FehlerEmpfaenger)": {
+          "defaultValue": "",
+          "type": "String",
+          "metadata": {
+            "schemaName": "bsbf_FehlerEmpfaenger",
+            "description": "E-Mail-Adresse(n), durch ; getrennt, für Fehlermeldungen der Flows. Leer = keine Fehlermail."
+          }
+        },
+        "BS-BF Liste Entstoermanagement - REM_Sued_Info (bsbf_Liste_Entstoermanagement_REM_Sued_Info)": {
+          "defaultValue": "REM_Sued_Info",
+          "type": "String",
+          "metadata": {
+            "schemaName": "bsbf_Liste_Entstoermanagement_REM_Sued_Info",
+            "description": "Titel oder GUID der Liste „REM_Sued_Info“ im Web Entstoermanagement (SharePoint Online). Standard: Titel wie in SharePoint 2016."
+          }
+        },
+        "BS-BF Testmodus-Empfänger (bsbf_TestmodusEmpfaenger)": {
+          "defaultValue": "",
+          "type": "String",
+          "metadata": {
+            "schemaName": "bsbf_TestmodusEmpfaenger",
+            "description": "Testmodus: Ist hier eine Adresse eingetragen, gehen ALLE Mails nur an diese Adresse (ohne Cc/Bcc, Betreff mit [TEST], echte Empfänger stehen im Mailtext). Für den Echtbetrieb leer lassen."
+          }
+        },
+        "BS-BF Web Entstoermanagement URL (bsbf_Web_Entstoermanagement)": {
+          "defaultValue": "",
+          "type": "String",
+          "metadata": {
+            "schemaName": "bsbf_Web_Entstoermanagement",
+            "description": "Vollständige URL des Unterwebs Entstoermanagement in SharePoint Online, z. B. https://<tenant>.sharepoint.com/sites/BS-BF/Entstoermanagement"
+          }
+        }
+      },
+      "triggers": {
+        "Wenn_ein_Element_erstellt_oder_geändert_wird": {
+          "recurrence": {
+            "interval": 1,
+            "frequency": "Minute"
+          },
+          "splitOn": "@triggerOutputs()?['body/value']",
+          "type": "OpenApiConnection",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_sharepointonline",
+              "operationId": "GetOnUpdatedItems",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline"
+            },
+            "parameters": {
+              "dataset": "@parameters('BS-BF Web Entstoermanagement URL (bsbf_Web_Entstoermanagement)')",
+              "table": "@parameters('BS-BF Liste Entstoermanagement - REM_Sued_Info (bsbf_Liste_Entstoermanagement_REM_Sued_Info)')"
+            },
+            "authentication": "@parameters('$authentication')"
+          },
+          "conditions": [
+            {
+              "expression": "@not(equals(toLower(coalesce(triggerBody()?['Editor']?['Email'], '')), toLower(coalesce(parameters('BS-BF Dienstkonto E-Mail (bsbf_DienstkontoEMail)'), '-'))))"
+            }
+          ],
+          "description": "Änderungen durch das Dienstkonto der Flows lösen nicht erneut aus (Schleifenschutz)."
+        }
+      },
+      "actions": {
+        "Versuch_-_Hauptablauf": {
+          "type": "Scope",
+          "actions": {
+            "Bedingung_-_Info_ist_nicht_leer": {
+              "type": "If",
+              "expression": {
+                "and": [
+                  {
+                    "not": {
+                      "equals": [
+                        "@empty(triggerBody()?['Title'])",
+                        true
+                      ]
+                    }
+                  }
+                ]
+              },
+              "actions": {
+                "E-Mail_senden_-_an_hans.waldner_oebb.at_6": {
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_office365",
+                      "operationId": "SendEmailV2",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_office365"
+                    },
+                    "parameters": {
+                      "emailMessage/To": "@if(empty(parameters('BS-BF Testmodus-Empfänger (bsbf_TestmodusEmpfaenger)')), if(empty(concat('hans.waldner@oebb.at;', 'thomas.angermann@oebb.at;', 'bernhard.kronig@oebb.at;', 'peter.potocnik@oebb.at;', if(empty(parameters('BS-BF Empfängerzuordnung (bsbf_EmpfaengerZuordnung)')?['buero\\z253251']), '', concat(parameters('BS-BF Empfängerzuordnung (bsbf_EmpfaengerZuordnung)')?['buero\\z253251'], ';')), if(empty(parameters('BS-BF Empfängerzuordnung (bsbf_EmpfaengerZuordnung)')?['buero\\z275958']), '', concat(parameters('BS-BF Empfängerzuordnung (bsbf_EmpfaengerZuordnung)')?['buero\\z275958'], ';')), if(empty(parameters('BS-BF Empfängerzuordnung (bsbf_EmpfaengerZuordnung)')?['buero\\z225752']), '', concat(parameters('BS-BF Empfängerzuordnung (bsbf_EmpfaengerZuordnung)')?['buero\\z225752'], ';')))), parameters('BS-BF Ersatzempfänger (bsbf_Ersatzempfaenger)'), concat('hans.waldner@oebb.at;', 'thomas.angermann@oebb.at;', 'bernhard.kronig@oebb.at;', 'peter.potocnik@oebb.at;', if(empty(parameters('BS-BF Empfängerzuordnung (bsbf_EmpfaengerZuordnung)')?['buero\\z253251']), '', concat(parameters('BS-BF Empfängerzuordnung (bsbf_EmpfaengerZuordnung)')?['buero\\z253251'], ';')), if(empty(parameters('BS-BF Empfängerzuordnung (bsbf_EmpfaengerZuordnung)')?['buero\\z275958']), '', concat(parameters('BS-BF Empfängerzuordnung (bsbf_EmpfaengerZuordnung)')?['buero\\z275958'], ';')), if(empty(parameters('BS-BF Empfängerzuordnung (bsbf_EmpfaengerZuordnung)')?['buero\\z225752']), '', concat(parameters('BS-BF Empfängerzuordnung (bsbf_EmpfaengerZuordnung)')?['buero\\z225752'], ';')))), parameters('BS-BF Testmodus-Empfänger (bsbf_TestmodusEmpfaenger)'))",
+                      "emailMessage/Subject": "@{if(empty(parameters('BS-BF Testmodus-Empfänger (bsbf_TestmodusEmpfaenger)')), '', '[TEST] ')}REM_Sued_Info @{triggerBody()?['Title']}",
+                      "emailMessage/Body": "@{if(empty(parameters('BS-BF Testmodus-Empfänger (bsbf_TestmodusEmpfaenger)')), '', concat('<p style=\"background:#fff3cd;padding:6px;border:1px solid #e0c36c\">TESTMODUS – Empfänger im Echtbetrieb: An: ', concat('hans.waldner@oebb.at;', 'thomas.angermann@oebb.at;', 'bernhard.kronig@oebb.at;', 'peter.potocnik@oebb.at;', if(empty(parameters('BS-BF Empfängerzuordnung (bsbf_EmpfaengerZuordnung)')?['buero\\z253251']), '', concat(parameters('BS-BF Empfängerzuordnung (bsbf_EmpfaengerZuordnung)')?['buero\\z253251'], ';')), if(empty(parameters('BS-BF Empfängerzuordnung (bsbf_EmpfaengerZuordnung)')?['buero\\z275958']), '', concat(parameters('BS-BF Empfängerzuordnung (bsbf_EmpfaengerZuordnung)')?['buero\\z275958'], ';')), if(empty(parameters('BS-BF Empfängerzuordnung (bsbf_EmpfaengerZuordnung)')?['buero\\z225752']), '', concat(parameters('BS-BF Empfängerzuordnung (bsbf_EmpfaengerZuordnung)')?['buero\\z225752'], ';'))), ' | Cc: ', '', '</p>'))}<HTML><HEAD><TITLE></TITLE> <META name=GENERATOR content=\"MSHTML 11.00.10570.1001\"></HEAD> <BODY><!-- Converted from text/rtf format --> <P><A href=\"http://ebuero.oebb.at/sites/telematik/SZ/BFN/Entstoermanagement/Lists/REM_Sued_Info/\"><U><FONT color=#0000ff size=2 face=Tahoma>REM</FONT></U></A></P><BR> <P><FONT face=Tahoma>@{triggerBody()?['Title']} wurde geändert.</FONT></P> <P><B><FONT size=2 face=Tahoma>INFO:</FONT></B><FONT size=2 face=Tahoma>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; @{triggerBody()?['Title']}</FONT></P> <P><B><FONT size=2 face=Tahoma>DETAIL Info:</FONT></B><FONT size=2 face=Tahoma>&nbsp;&nbsp; @{triggerBody()?['Detail_x002d_Info']}</FONT></P><BR><BR> <P><B><FONT color=#808080 size=1 face=Tahoma>Zuletzt geändert @{if(empty(triggerBody()?['Modified']), '', formatDateTime(convertFromUtc(triggerBody()?['Modified'], 'W. Europe Standard Time'), 'dd.MM.yyyy HH:mm'))} von @{triggerBody()?['Editor']?['DisplayName']}.</FONT></B></P></BODY></HTML>",
+                      "emailMessage/Importance": "Normal"
+                    },
+                    "authentication": "@parameters('$authentication')"
+                  },
+                  "description": "Original-Empfänger: An=hans.waldner@oebb.at, thomas.angermann@oebb.at, bernhard.kronig@oebb.at, peter.potocnik@oebb.at, buero\\z253251, buero\\z275958, buero\\z225752; Cc=-",
+                  "runAfter": {}
+                }
+              },
+              "description": "Original: Feld[Title:?] NotIsEmpty \"\"",
+              "runAfter": {}
+            },
+            "Beenden_-_Workflow_abgeschlossen": {
+              "type": "Terminate",
+              "inputs": {
+                "runStatus": "Succeeded"
+              },
+              "description": "Ursprüngliche Meldung: WF beendet",
+              "runAfter": {
+                "Bedingung_-_Info_ist_nicht_leer": [
+                  "Succeeded"
+                ]
+              }
+            }
+          },
+          "description": "Fachlicher Ablauf, umgesetzt aus SPD2010-Workflow „InfoMailREMSued“.",
+          "runAfter": {}
+        },
+        "Fehler_-_Behandlung": {
+          "type": "Scope",
+          "runAfter": {
+            "Versuch_-_Hauptablauf": [
+              "Failed",
+              "TimedOut"
+            ]
+          },
+          "actions": {
+            "Bedingung_-_Fehler-Empfänger_hinterlegt": {
+              "type": "If",
+              "runAfter": {},
+              "expression": {
+                "and": [
+                  {
+                    "not": {
+                      "equals": [
+                        "@empty(parameters('BS-BF Fehler-Empfänger (bsbf_FehlerEmpfaenger)'))",
+                        true
+                      ]
+                    }
+                  }
+                ]
+              },
+              "actions": {
+                "Fehlermail_an_Administratoren_senden": {
+                  "type": "OpenApiConnection",
+                  "runAfter": {},
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_office365",
+                      "operationId": "SendEmailV2",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_office365"
+                    },
+                    "parameters": {
+                      "emailMessage/To": "@parameters('BS-BF Fehler-Empfänger (bsbf_FehlerEmpfaenger)')",
+                      "emailMessage/Subject": "Power Automate – Fehler im Flow @{workflow()?['tags']?['flowDisplayName']}",
+                      "emailMessage/Body": "<p>Der Flow <b>@{workflow()?['tags']?['flowDisplayName']}</b> ist fehlgeschlagen.</p><p>Zeitpunkt: @{formatDateTime(convertFromUtc(utcNow(), 'W. Europe Standard Time'), 'dd.MM.yyyy HH:mm:ss')}</p><p><a href=\"@{concat('https://make.powerautomate.com/environments/', workflow()?['tags']?['environmentName'], '/flows/', workflow()?['name'], '/runs/', workflow()?['run']?['name'])}\">Flow-Ausführung öffnen</a></p><p>Element: @{triggerBody()?['{Link}']}</p>",
+                      "emailMessage/Importance": "High"
+                    },
+                    "authentication": "@parameters('$authentication')"
+                  }
+                }
+              }
+            },
+            "Beenden_-_Fehlgeschlagen": {
+              "type": "Terminate",
+              "runAfter": {
+                "Bedingung_-_Fehler-Empfänger_hinterlegt": [
+                  "Succeeded",
+                  "Failed",
+                  "Skipped",
+                  "TimedOut"
+                ]
+              },
+              "inputs": {
+                "runStatus": "Failed",
+                "runError": {
+                  "code": "Fehler",
+                  "message": "Der Hauptablauf ist fehlgeschlagen."
+                }
+              }
+            }
+          },
+          "description": "Fehlerbehandlung (Try/Catch nach Microsoft-Empfehlung): Benachrichtigung und Lauf als fehlgeschlagen markieren."
+        }
+      },
+      "outputs": {}
+    },
+    "templateName": ""
+  },
+  "schemaVersion": "1.0.0.0"
+}

@@ -1,0 +1,31 @@
+{
+  "uniqueName": "BSBFWorkflows",
+  "displayName": "BS-BF Workflows (Migration SharePoint 2016)",
+  "description": "Power-Automate-Flows für die Websitesammlung BS-BF, umgesetzt aus den Nintex- und SharePoint-Designer-Workflows von SharePoint 2016.",
+  "version": "1.0.0.1",
+  "publisher": {
+    "uniqueName": "BSBF",
+    "displayName": "BS-BF",
+    "description": "Herausgeber der BS-BF-Lösungen",
+    "prefix": "bsbf",
+    "optionValuePrefix": 62318
+  },
+  "flowNamePraefix": "BS-BF",
+  "flowsAktiv": false,
+  "zeitzone": "W. Europe Standard Time",
+  "triggerIntervallMinuten": 1,
+  "protokollAlsCompose": false,
+  "alteSiteUrls": [
+    "https://connect.oebb.at/sites/BS-BF",
+    "http://connect.oebb.at/sites/BS-BF"
+  ],
+  "zeitplanWebsiteWorkflow": {
+    "label": "Montag bis Freitag 07:00",
+    "frequency": "Week",
+    "schedule": {
+      "weekDays": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+      "hours": ["7"],
+      "minutes": [0]
+    }
+  }
+}

@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+# Umgebungsspezifisch, wird lokal mit den Skripten erzeugt
+deployment/deploymentSettings.json
+deployment/empfaengerzuordnung.json

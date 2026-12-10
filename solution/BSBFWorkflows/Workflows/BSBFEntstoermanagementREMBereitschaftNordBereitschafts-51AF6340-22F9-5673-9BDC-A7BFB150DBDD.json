@@ -1,0 +1,229 @@
+{
+  "properties": {
+    "connectionReferences": {
+      "shared_sharepointonline": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "bsbf_SharePointOnline"
+        },
+        "api": {
+          "name": "shared_sharepointonline"
+        }
+      },
+      "shared_office365": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "bsbf_Office365Outlook"
+        },
+        "api": {
+          "name": "shared_office365"
+        }
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        },
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        },
+        "BS-BF Dienstkonto E-Mail (bsbf_DienstkontoEMail)": {
+          "defaultValue": "",
+          "type": "String",
+          "metadata": {
+            "schemaName": "bsbf_DienstkontoEMail",
+            "description": "E-Mail-Adresse des Kontos, mit dem die SharePoint-Verbindung der Flows läuft. Änderungen dieses Kontos lösen die Änderungs-Flows nicht erneut aus (Schleifenschutz). Unbedingt setzen!"
+          }
+        },
+        "BS-BF Fehler-Empfänger (bsbf_FehlerEmpfaenger)": {
+          "defaultValue": "",
+          "type": "String",
+          "metadata": {
+            "schemaName": "bsbf_FehlerEmpfaenger",
+            "description": "E-Mail-Adresse(n), durch ; getrennt, für Fehlermeldungen der Flows. Leer = keine Fehlermail."
+          }
+        },
+        "BS-BF Liste Entstoermanagement-REM - Bereitschaft Nord (bsbf_Liste_Entstoermanagement_REM_Bereitschaft_Nord)": {
+          "defaultValue": "Bereitschaft Nord",
+          "type": "String",
+          "metadata": {
+            "schemaName": "bsbf_Liste_Entstoermanagement_REM_Bereitschaft_Nord",
+            "description": "Titel oder GUID der Liste „Bereitschaft Nord“ im Web Entstoermanagement/REM (SharePoint Online). Standard: Titel wie in SharePoint 2016."
+          }
+        },
+        "BS-BF Web Entstoermanagement-REM URL (bsbf_Web_Entstoermanagement_REM)": {
+          "defaultValue": "",
+          "type": "String",
+          "metadata": {
+            "schemaName": "bsbf_Web_Entstoermanagement_REM",
+            "description": "Vollständige URL des Unterwebs Entstoermanagement/REM in SharePoint Online, z. B. https://<tenant>.sharepoint.com/sites/BS-BF/Entstoermanagement/REM"
+          }
+        }
+      },
+      "triggers": {
+        "Wenn_ein_Element_erstellt_oder_geändert_wird": {
+          "recurrence": {
+            "interval": 1,
+            "frequency": "Minute"
+          },
+          "splitOn": "@triggerOutputs()?['body/value']",
+          "type": "OpenApiConnection",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_sharepointonline",
+              "operationId": "GetOnUpdatedItems",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline"
+            },
+            "parameters": {
+              "dataset": "@parameters('BS-BF Web Entstoermanagement-REM URL (bsbf_Web_Entstoermanagement_REM)')",
+              "table": "@parameters('BS-BF Liste Entstoermanagement-REM - Bereitschaft Nord (bsbf_Liste_Entstoermanagement_REM_Bereitschaft_Nord)')"
+            },
+            "authentication": "@parameters('$authentication')"
+          },
+          "conditions": [
+            {
+              "expression": "@not(equals(toLower(coalesce(triggerBody()?['Editor']?['Email'], '')), toLower(coalesce(parameters('BS-BF Dienstkonto E-Mail (bsbf_DienstkontoEMail)'), '-'))))"
+            }
+          ],
+          "description": "Änderungen durch das Dienstkonto der Flows lösen nicht erneut aus (Schleifenschutz)."
+        }
+      },
+      "actions": {
+        "Variablen_initialisieren": {
+          "type": "InitializeVariable",
+          "inputs": {
+            "variables": [
+              {
+                "name": "varElement",
+                "type": "object",
+                "value": "@triggerBody()"
+              }
+            ]
+          },
+          "description": "Alle Workflow-Variablen aus Nintex/SharePoint Designer.",
+          "runAfter": {}
+        },
+        "Versuch_-_Hauptablauf": {
+          "type": "Scope",
+          "actions": {
+            "Element_aktualisieren_-_Location_Titel": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_sharepointonline",
+                  "operationId": "PatchItem",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline"
+                },
+                "parameters": {
+                  "dataset": "@parameters('BS-BF Web Entstoermanagement-REM URL (bsbf_Web_Entstoermanagement_REM)')",
+                  "item/Location": "@{variables('varElement')?['Bereitschaftart']?['Value']}",
+                  "item/Title": "@{variables('varElement')?['BereitschaftPerson']?['Value']} @{variables('varElement')?['BereitschaftPerson_x003a_Mobilte']?['Value']}",
+                  "item/EventDate": "@variables('varElement')?['EventDate']",
+                  "item/EndDate": "@variables('varElement')?['EndDate']",
+                  "item/Bereitschaftart/Value": "@variables('varElement')?['Bereitschaftart']?['Value']",
+                  "table": "@parameters('BS-BF Liste Entstoermanagement-REM - Bereitschaft Nord (bsbf_Liste_Entstoermanagement_REM_Bereitschaft_Nord)')",
+                  "id": "@variables('varElement')?['ID']"
+                },
+                "authentication": "@parameters('$authentication')"
+              },
+              "description": "Felder: Location, Title",
+              "runAfter": {}
+            },
+            "Elementdaten_nachführen_-_Location_Titel": {
+              "type": "SetVariable",
+              "inputs": {
+                "name": "varElement",
+                "value": "@body('Element_aktualisieren_-_Location_Titel')"
+              },
+              "runAfter": {
+                "Element_aktualisieren_-_Location_Titel": [
+                  "Succeeded"
+                ]
+              }
+            }
+          },
+          "description": "Fachlicher Ablauf, umgesetzt aus SPD2010-Workflow „Bereitschaftsdatenpflege Nord“.",
+          "runAfter": {
+            "Variablen_initialisieren": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Fehler_-_Behandlung": {
+          "type": "Scope",
+          "runAfter": {
+            "Versuch_-_Hauptablauf": [
+              "Failed",
+              "TimedOut"
+            ]
+          },
+          "actions": {
+            "Bedingung_-_Fehler-Empfänger_hinterlegt": {
+              "type": "If",
+              "runAfter": {},
+              "expression": {
+                "and": [
+                  {
+                    "not": {
+                      "equals": [
+                        "@empty(parameters('BS-BF Fehler-Empfänger (bsbf_FehlerEmpfaenger)'))",
+                        true
+                      ]
+                    }
+                  }
+                ]
+              },
+              "actions": {
+                "Fehlermail_an_Administratoren_senden": {
+                  "type": "OpenApiConnection",
+                  "runAfter": {},
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_office365",
+                      "operationId": "SendEmailV2",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_office365"
+                    },
+                    "parameters": {
+                      "emailMessage/To": "@parameters('BS-BF Fehler-Empfänger (bsbf_FehlerEmpfaenger)')",
+                      "emailMessage/Subject": "Power Automate – Fehler im Flow @{workflow()?['tags']?['flowDisplayName']}",
+                      "emailMessage/Body": "<p>Der Flow <b>@{workflow()?['tags']?['flowDisplayName']}</b> ist fehlgeschlagen.</p><p>Zeitpunkt: @{formatDateTime(convertFromUtc(utcNow(), 'W. Europe Standard Time'), 'dd.MM.yyyy HH:mm:ss')}</p><p><a href=\"@{concat('https://make.powerautomate.com/environments/', workflow()?['tags']?['environmentName'], '/flows/', workflow()?['name'], '/runs/', workflow()?['run']?['name'])}\">Flow-Ausführung öffnen</a></p><p>Element: @{triggerBody()?['{Link}']}</p>",
+                      "emailMessage/Importance": "High"
+                    },
+                    "authentication": "@parameters('$authentication')"
+                  }
+                }
+              }
+            },
+            "Beenden_-_Fehlgeschlagen": {
+              "type": "Terminate",
+              "runAfter": {
+                "Bedingung_-_Fehler-Empfänger_hinterlegt": [
+                  "Succeeded",
+                  "Failed",
+                  "Skipped",
+                  "TimedOut"
+                ]
+              },
+              "inputs": {
+                "runStatus": "Failed",
+                "runError": {
+                  "code": "Fehler",
+                  "message": "Der Hauptablauf ist fehlgeschlagen."
+                }
+              }
+            }
+          },
+          "description": "Fehlerbehandlung (Try/Catch nach Microsoft-Empfehlung): Benachrichtigung und Lauf als fehlgeschlagen markieren."
+        }
+      },
+      "outputs": {}
+    },
+    "templateName": ""
+  },
+  "schemaVersion": "1.0.0.0"
+}

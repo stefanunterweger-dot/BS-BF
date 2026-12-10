@@ -1,0 +1,13 @@
+<environmentvariabledefinition schemaname="bsbf_TestmodusEmpfaenger">
+  <description default="Testmodus: Ist hier eine Adresse eingetragen, gehen ALLE Mails nur an diese Adresse (ohne Cc/Bcc, Betreff mit [TEST], echte Empfänger stehen im Mailtext). Für den Echtbetrieb leer lassen.">
+    <label description="Testmodus: Ist hier eine Adresse eingetragen, gehen ALLE Mails nur an diese Adresse (ohne Cc/Bcc, Betreff mit [TEST], echte Empfänger stehen im Mailtext). Für den Echtbetrieb leer lassen." languagecode="1033" />
+  </description>
+  <displayname default="BS-BF Testmodus-Empfänger">
+    <label description="BS-BF Testmodus-Empfänger" languagecode="1033" />
+  </displayname>
+  <introducedversion>1.0.0.1</introducedversion>
+  <iscustomizable>1</iscustomizable>
+  <isrequired>0</isrequired>
+  <secretstore>0</secretstore>
+  <type>100000000</type>
+</environmentvariabledefinition>

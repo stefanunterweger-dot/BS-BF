@@ -1,0 +1,13 @@
+<environmentvariabledefinition schemaname="bsbf_Web_LS_Technik">
+  <description default="Vollständige URL des Unterwebs LS/Technik in SharePoint Online, z. B. https://&lt;tenant&gt;.sharepoint.com/sites/BS-BF/LS/Technik">
+    <label description="Vollständige URL des Unterwebs LS/Technik in SharePoint Online, z. B. https://&lt;tenant&gt;.sharepoint.com/sites/BS-BF/LS/Technik" languagecode="1033" />
+  </description>
+  <displayname default="BS-BF Web LS/Technik URL">
+    <label description="BS-BF Web LS/Technik URL" languagecode="1033" />
+  </displayname>
+  <introducedversion>1.0.0.1</introducedversion>
+  <iscustomizable>1</iscustomizable>
+  <isrequired>1</isrequired>
+  <secretstore>0</secretstore>
+  <type>100000000</type>
+</environmentvariabledefinition>

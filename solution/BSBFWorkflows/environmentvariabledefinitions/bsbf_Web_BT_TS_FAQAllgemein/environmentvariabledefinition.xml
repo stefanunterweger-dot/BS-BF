@@ -1,0 +1,13 @@
+<environmentvariabledefinition schemaname="bsbf_Web_BT_TS_FAQAllgemein">
+  <description default="Vollständige URL des Unterwebs BT/TS/FAQAllgemein in SharePoint Online, z. B. https://&lt;tenant&gt;.sharepoint.com/sites/BS-BF/BT/TS/FAQAllgemein">
+    <label description="Vollständige URL des Unterwebs BT/TS/FAQAllgemein in SharePoint Online, z. B. https://&lt;tenant&gt;.sharepoint.com/sites/BS-BF/BT/TS/FAQAllgemein" languagecode="1033" />
+  </description>
+  <displayname default="BS-BF Web BT/TS/FAQAllgemein URL">
+    <label description="BS-BF Web BT/TS/FAQAllgemein URL" languagecode="1033" />
+  </displayname>
+  <introducedversion>1.0.0.1</introducedversion>
+  <iscustomizable>1</iscustomizable>
+  <isrequired>1</isrequired>
+  <secretstore>0</secretstore>
+  <type>100000000</type>
+</environmentvariabledefinition>

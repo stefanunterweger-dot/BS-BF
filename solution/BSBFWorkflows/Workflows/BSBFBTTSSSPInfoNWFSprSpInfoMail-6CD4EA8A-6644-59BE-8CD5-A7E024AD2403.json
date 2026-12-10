@@ -1,0 +1,910 @@
+{
+  "properties": {
+    "connectionReferences": {
+      "shared_sharepointonline": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "bsbf_SharePointOnline"
+        },
+        "api": {
+          "name": "shared_sharepointonline"
+        }
+      },
+      "shared_office365": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "bsbf_Office365Outlook"
+        },
+        "api": {
+          "name": "shared_office365"
+        }
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        },
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        },
+        "BS-BF Dienstkonto E-Mail (bsbf_DienstkontoEMail)": {
+          "defaultValue": "",
+          "type": "String",
+          "metadata": {
+            "schemaName": "bsbf_DienstkontoEMail",
+            "description": "E-Mail-Adresse des Kontos, mit dem die SharePoint-Verbindung der Flows läuft. Änderungen dieses Kontos lösen die Änderungs-Flows nicht erneut aus (Schleifenschutz). Unbedingt setzen!"
+          }
+        },
+        "BS-BF Ersatzempfänger (bsbf_Ersatzempfaenger)": {
+          "defaultValue": "",
+          "type": "String",
+          "metadata": {
+            "schemaName": "bsbf_Ersatzempfaenger",
+            "description": "E-Mail-Adresse(n), durch ; getrennt. Erhält Mails, deren Empfängerliste nach der Umsetzung leer wäre (z. B. Konto in der Empfängerzuordnung ohne Adresse)."
+          }
+        },
+        "BS-BF Fehler-Empfänger (bsbf_FehlerEmpfaenger)": {
+          "defaultValue": "",
+          "type": "String",
+          "metadata": {
+            "schemaName": "bsbf_FehlerEmpfaenger",
+            "description": "E-Mail-Adresse(n), durch ; getrennt, für Fehlermeldungen der Flows. Leer = keine Fehlermail."
+          }
+        },
+        "BS-BF Liste BT-TS - SSP-Info (bsbf_Liste_BT_TS_SSP_Info)": {
+          "defaultValue": "SSP-Info",
+          "type": "String",
+          "metadata": {
+            "schemaName": "bsbf_Liste_BT_TS_SSP_Info",
+            "description": "Titel oder GUID der Liste „SSP-Info“ im Web BT/TS (SharePoint Online). Standard: Titel wie in SharePoint 2016."
+          }
+        },
+        "BS-BF Liste BT-TS - SSP-VLC-User (bsbf_Liste_BT_TS_SSP_VLC_User)": {
+          "defaultValue": "SSP-VLC-User",
+          "type": "String",
+          "metadata": {
+            "schemaName": "bsbf_Liste_BT_TS_SSP_VLC_User",
+            "description": "Titel oder GUID der Liste „SSP-VLC-User“ im Web BT/TS (SharePoint Online). Standard: Titel wie in SharePoint 2016."
+          }
+        },
+        "BS-BF Testmodus-Empfänger (bsbf_TestmodusEmpfaenger)": {
+          "defaultValue": "",
+          "type": "String",
+          "metadata": {
+            "schemaName": "bsbf_TestmodusEmpfaenger",
+            "description": "Testmodus: Ist hier eine Adresse eingetragen, gehen ALLE Mails nur an diese Adresse (ohne Cc/Bcc, Betreff mit [TEST], echte Empfänger stehen im Mailtext). Für den Echtbetrieb leer lassen."
+          }
+        },
+        "BS-BF Web BT-TS URL (bsbf_Web_BT_TS)": {
+          "defaultValue": "",
+          "type": "String",
+          "metadata": {
+            "schemaName": "bsbf_Web_BT_TS",
+            "description": "Vollständige URL des Unterwebs BT/TS in SharePoint Online, z. B. https://<tenant>.sharepoint.com/sites/BS-BF/BT/TS"
+          }
+        }
+      },
+      "triggers": {
+        "Wenn_ein_Element_erstellt_oder_geändert_wird": {
+          "recurrence": {
+            "interval": 1,
+            "frequency": "Minute"
+          },
+          "splitOn": "@triggerOutputs()?['body/value']",
+          "type": "OpenApiConnection",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_sharepointonline",
+              "operationId": "GetOnUpdatedItems",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline"
+            },
+            "parameters": {
+              "dataset": "@parameters('BS-BF Web BT-TS URL (bsbf_Web_BT_TS)')",
+              "table": "@parameters('BS-BF Liste BT-TS - SSP-Info (bsbf_Liste_BT_TS_SSP_Info)')"
+            },
+            "authentication": "@parameters('$authentication')"
+          },
+          "conditions": [
+            {
+              "expression": "@not(equals(toLower(coalesce(triggerBody()?['Editor']?['Email'], '')), toLower(coalesce(parameters('BS-BF Dienstkonto E-Mail (bsbf_DienstkontoEMail)'), '-'))))"
+            },
+            {
+              "expression": "@or(equals(triggerBody()?['Created'], triggerBody()?['Modified']), equals(triggerBody()?['Flag'], 'erstellt'))"
+            }
+          ],
+          "description": "Änderungen durch das Dienstkonto der Flows lösen nicht erneut aus (Schleifenschutz). Bedingter Start bei Änderung (Nintex): Feld[Flag:?] Equal \"erstellt\""
+        }
+      },
+      "actions": {
+        "Variablen_initialisieren": {
+          "type": "InitializeVariable",
+          "inputs": {
+            "variables": [
+              {
+                "name": "varElement",
+                "type": "object",
+                "value": "@triggerBody()"
+              },
+              {
+                "name": "var_Mail_an-1",
+                "type": "string",
+                "value": ""
+              },
+              {
+                "name": "var_Mail_an-2",
+                "type": "string",
+                "value": ""
+              },
+              {
+                "name": "var_Mail_an-3",
+                "type": "string",
+                "value": ""
+              },
+              {
+                "name": "var_Mail_an-4",
+                "type": "string",
+                "value": ""
+              },
+              {
+                "name": "var_Mail_an-5",
+                "type": "string",
+                "value": ""
+              },
+              {
+                "name": "var_Mail_an-6",
+                "type": "string",
+                "value": ""
+              },
+              {
+                "name": "var_Mail_an-7",
+                "type": "string",
+                "value": ""
+              },
+              {
+                "name": "var_mailadressen_sammeln",
+                "type": "array",
+                "value": []
+              },
+              {
+                "name": "var_mailadressen_senden",
+                "type": "string",
+                "value": ""
+              },
+              {
+                "name": "varMailAdressenTXT",
+                "type": "string",
+                "value": ""
+              }
+            ]
+          },
+          "description": "Alle Workflow-Variablen aus Nintex/SharePoint Designer.",
+          "runAfter": {}
+        },
+        "Versuch_-_Hauptablauf": {
+          "type": "Scope",
+          "actions": {
+            "Element_aktualisieren_-_GeaendertNamen": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_sharepointonline",
+                  "operationId": "PatchItem",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline"
+                },
+                "parameters": {
+                  "dataset": "@parameters('BS-BF Web BT-TS URL (bsbf_Web_BT_TS)')",
+                  "item/GeaendertNamen": "@variables('varElement')?['Editor']?['DisplayName']",
+                  "item/Ansprechpartner/Id": "@variables('varElement')?['Ansprechpartner']?['Id']",
+                  "item/Title": "@variables('varElement')?['Title']",
+                  "item/Detailinfo": "@variables('varElement')?['Detailinfo']",
+                  "item/Bereich/Value": "@variables('varElement')?['Bereich']?['Value']",
+                  "item/Datum": "@variables('varElement')?['Datum']",
+                  "table": "@parameters('BS-BF Liste BT-TS - SSP-Info (bsbf_Liste_BT_TS_SSP_Info)')",
+                  "id": "@variables('varElement')?['ID']"
+                },
+                "authentication": "@parameters('$authentication')"
+              },
+              "description": "Felder: GeaendertNamen",
+              "runAfter": {}
+            },
+            "Elementdaten_nachführen_-_GeaendertNamen": {
+              "type": "SetVariable",
+              "inputs": {
+                "name": "varElement",
+                "value": "@body('Element_aktualisieren_-_GeaendertNamen')"
+              },
+              "runAfter": {
+                "Element_aktualisieren_-_GeaendertNamen": [
+                  "Succeeded"
+                ]
+              }
+            },
+            "Bedingung_-_InfoType_ist_Passwort-Info_und_Mail-VLC-User_ist_Ja": {
+              "type": "If",
+              "expression": {
+                "and": [
+                  {
+                    "equals": [
+                      "@variables('varElement')?['InfoType']?['Value']",
+                      "Passwort-Info"
+                    ]
+                  },
+                  {
+                    "equals": [
+                      "@variables('varElement')?['OData__x00c4_nderungsmail']?['Value']",
+                      "Ja"
+                    ]
+                  }
+                ]
+              },
+              "actions": {
+                "Elemente_abrufen_-_SSP-VLC-User": {
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_sharepointonline",
+                      "operationId": "GetItems",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline"
+                    },
+                    "parameters": {
+                      "dataset": "@parameters('BS-BF Web BT-TS URL (bsbf_Web_BT_TS)')",
+                      "table": "@parameters('BS-BF Liste BT-TS - SSP-VLC-User (bsbf_Liste_BT_TS_SSP_VLC_User)')",
+                      "$filter": "Mail ne null"
+                    },
+                    "authentication": "@parameters('$authentication')"
+                  },
+                  "runtimeConfiguration": {
+                    "paginationPolicy": {
+                      "minimumItemCount": 5000
+                    }
+                  },
+                  "description": "Nintex-Listenabfrage (CAML): <Query><Lists><List Title='SSP-VLC-User' ID='{b514dc3e-647c-4dd3-8d55-86dd3bb1f52d}' /></Lists><ViewFields><FieldRef Name='Mail' /></ViewFields><Where><IsNotNull><FieldRef Name='Mail' /></IsNotNull></Where></Query>",
+                  "runAfter": {}
+                },
+                "Auswählen_-_Mail_aus_var_mailadressen_sammeln": {
+                  "type": "Select",
+                  "inputs": {
+                    "from": "@body('Elemente_abrufen_-_SSP-VLC-User')?['value']",
+                    "select": "@item()?['Mail']"
+                  },
+                  "runAfter": {
+                    "Elemente_abrufen_-_SSP-VLC-User": [
+                      "Succeeded"
+                    ]
+                  }
+                },
+                "Variable_setzen_-_var_mailadressen_senden": {
+                  "type": "SetVariable",
+                  "inputs": {
+                    "name": "var_mailadressen_senden",
+                    "value": "@join(body('Auswählen_-_Mail_aus_var_mailadressen_sammeln'), ';')"
+                  },
+                  "runAfter": {
+                    "Auswählen_-_Mail_aus_var_mailadressen_sammeln": [
+                      "Succeeded"
+                    ]
+                  }
+                },
+                "E-Mail_senden_-_an_var_mailadressen_senden": {
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_office365",
+                      "operationId": "SendEmailV2",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_office365"
+                    },
+                    "parameters": {
+                      "emailMessage/To": "@if(empty(parameters('BS-BF Testmodus-Empfänger (bsbf_TestmodusEmpfaenger)')), if(empty(if(empty(variables('var_mailadressen_senden')), '', concat(variables('var_mailadressen_senden'), ';'))), parameters('BS-BF Ersatzempfänger (bsbf_Ersatzempfaenger)'), if(empty(variables('var_mailadressen_senden')), '', concat(variables('var_mailadressen_senden'), ';'))), parameters('BS-BF Testmodus-Empfänger (bsbf_TestmodusEmpfaenger)'))",
+                      "emailMessage/Subject": "@{if(empty(parameters('BS-BF Testmodus-Empfänger (bsbf_TestmodusEmpfaenger)')), '', '[TEST] ')} VLC-Passwort-Info von INFRA.BS-TBF-BK  ** {@{variables('varElement')?['Title']}} **",
+                      "emailMessage/Body": "@{if(empty(parameters('BS-BF Testmodus-Empfänger (bsbf_TestmodusEmpfaenger)')), '', concat('<p style=\"background:#fff3cd;padding:6px;border:1px solid #e0c36c\">TESTMODUS – Empfänger im Echtbetrieb: An: ', if(empty(variables('var_mailadressen_senden')), '', concat(variables('var_mailadressen_senden'), ';')), ' | Cc: ', '', '</p>'))}<span style='font-family: \"Segoe UI\",\"Segoe UI\",\"Segoe\",Tahoma,Helvetica,Arial,sans-serif; font-size: 9pt;' rtenodeid=\"41\"></span><div rtenodeid=\"43\"><span style='font-family: \"Segoe UI\",\"Segoe UI\",\"Segoe\",Tahoma,Helvetica,Arial,sans-serif; font-size: 9pt;' rtenodeid=\"82\"><strong rtenodeid=\"46\">Sg. VLC-Administrator</strong><br rtenodeid=\"47\">&nbsp;<br rtenodeid=\"48\">Das&nbsp;<strong rtenodeid=\"50\">Passwort für die VLC </strong>wurde&nbsp;mit&nbsp;<span id=\"NWRTEReference2\" rtenodeid=\"1\"><strong style='font-family: \"Segoe UI\",\"Segoe UI\",\"Segoe\",Tahoma,Helvetica,Arial,sans-serif; font-size: 9pt;' rtenodeid=\"52\">@{if(empty(variables('varElement')?['Datum']), '', formatDateTime(convertFromUtc(variables('varElement')?['Datum'], 'W. Europe Standard Time'), 'dd.MM.yyyy HH:mm'))}</strong></span> auf<span style=\"font-size: 11pt;\">&nbsp;</span><span id=\"NWRTEReference1\" style=\"color: red; font-size: 11pt;\" rtenodeid=\"18\"><strong style='font-family: \"Segoe UI\",\"Segoe UI\",\"Segoe\",Tahoma,Helvetica,Arial,sans-serif; font-size: 11pt; text-decoration: underline;' rtenodeid=\"5\">@{variables('varElement')?['Detailinfo']}</strong></span><span style=\"color: red; font-size: 11pt;\" rtenodeid=\"20\">&nbsp;</span>geändert.<br rtenodeid=\"57\"><br style=\"color: red;\" rtenodeid=\"60\"><strong rtenodeid=\"62\">Betrifft: </strong>alle Voice Line Cards<br rtenodeid=\"63\"><span id=\"NWRTEReference1\" rtenodeid=\"66\"><br rtenodeid=\"70\">Geändert am&nbsp;<span style='font-family: \"Segoe UI\",\"Segoe UI\",\"Segoe\",Tahoma,Helvetica,Arial,sans-serif; font-size: 9pt;' rtenodeid=\"90\">@{if(empty(variables('varElement')?['Modified']), '', formatDateTime(convertFromUtc(variables('varElement')?['Modified'], 'W. Europe Standard Time'), 'dd.MM.yyyy HH:mm'))}</span>&nbsp;von&nbsp;<span style='font-family: \"Segoe UI\",\"Segoe UI\",\"Segoe\",Tahoma,Helvetica,Arial,sans-serif; font-size: 9pt;' rtenodeid=\"93\">@{triggerBody()?['Editor']?['DisplayName']}</span></span>&nbsp;<strong rtenodeid=\"80\"></strong></span></div>",
+                      "emailMessage/Importance": "High"
+                    },
+                    "authentication": "@parameters('$authentication')"
+                  },
+                  "description": "Original-Empfänger: An=var_mailadressen_senden; Cc=-",
+                  "runAfter": {
+                    "Variable_setzen_-_var_mailadressen_senden": [
+                      "Succeeded"
+                    ]
+                  }
+                },
+                "Element_aktualisieren_-_gesendetAN_gesendetAM": {
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_sharepointonline",
+                      "operationId": "PatchItem",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline"
+                    },
+                    "parameters": {
+                      "dataset": "@parameters('BS-BF Web BT-TS URL (bsbf_Web_BT_TS)')",
+                      "item/gesendetAN": "@{variables('var_mailadressen_senden')}",
+                      "item/gesendetAM": "@{formatDateTime(convertFromUtc(utcNow(), 'W. Europe Standard Time'), 'dd.MM.yyyy')}",
+                      "item/Ansprechpartner/Id": "@variables('varElement')?['Ansprechpartner']?['Id']",
+                      "item/Title": "@variables('varElement')?['Title']",
+                      "item/Detailinfo": "@variables('varElement')?['Detailinfo']",
+                      "item/Bereich/Value": "@variables('varElement')?['Bereich']?['Value']",
+                      "item/Datum": "@variables('varElement')?['Datum']",
+                      "table": "@parameters('BS-BF Liste BT-TS - SSP-Info (bsbf_Liste_BT_TS_SSP_Info)')",
+                      "id": "@variables('varElement')?['ID']"
+                    },
+                    "authentication": "@parameters('$authentication')"
+                  },
+                  "description": "Felder: gesendetAN, gesendetAM",
+                  "runAfter": {
+                    "E-Mail_senden_-_an_var_mailadressen_senden": [
+                      "Succeeded"
+                    ]
+                  }
+                },
+                "Elementdaten_nachführen_-_gesendetAN_gesendetAM": {
+                  "type": "SetVariable",
+                  "inputs": {
+                    "name": "varElement",
+                    "value": "@body('Element_aktualisieren_-_gesendetAN_gesendetAM')"
+                  },
+                  "runAfter": {
+                    "Element_aktualisieren_-_gesendetAN_gesendetAM": [
+                      "Succeeded"
+                    ]
+                  }
+                }
+              },
+              "description": "Original: (Feld[InfoType:Choice] Equal \"Passwort-Info\" UND Feld[_x00c4_nderungsmail:Choice] Equal \"Ja\")",
+              "runAfter": {
+                "Elementdaten_nachführen_-_GeaendertNamen": [
+                  "Succeeded"
+                ]
+              }
+            },
+            "Bedingung_-_InfoType_ist_nicht_Passwort-Info": {
+              "type": "If",
+              "expression": {
+                "and": [
+                  {
+                    "not": {
+                      "equals": [
+                        "@variables('varElement')?['InfoType']?['Value']",
+                        "Passwort-Info"
+                      ]
+                    }
+                  }
+                ]
+              },
+              "actions": {
+                "Bedingung_-_…_oder_Mail-Nord_ist_Ja": {
+                  "type": "If",
+                  "expression": {
+                    "or": [
+                      {
+                        "or": [
+                          {
+                            "or": [
+                              {
+                                "or": [
+                                  {
+                                    "or": [
+                                      {
+                                        "or": [
+                                          {
+                                            "equals": [
+                                              "@variables('varElement')?['Mail_x002d_BT']?['Value']",
+                                              "Ja"
+                                            ]
+                                          },
+                                          {
+                                            "equals": [
+                                              "@variables('varElement')?['Mail_x002d_ZEM']?['Value']",
+                                              "Ja"
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "equals": [
+                                          "@variables('varElement')?['Mail_x002d_Ost']?['Value']",
+                                          "Ja"
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "equals": [
+                                      "@variables('varElement')?['Mail_x002d_Sued']?['Value']",
+                                      "Ja"
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "equals": [
+                                  "@variables('varElement')?['Mail_x002d_West']?['Value']",
+                                  "Ja"
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "equals": [
+                              "@variables('varElement')?['Mail_x002d_Mitte']?['Value']",
+                              "Ja"
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "equals": [
+                          "@variables('varElement')?['Mail_x002d_Nord']?['Value']",
+                          "Ja"
+                        ]
+                      }
+                    ]
+                  },
+                  "actions": {
+                    "Bedingung_-_Mail-BK-APP_ist_Ja": {
+                      "type": "If",
+                      "expression": {
+                        "and": [
+                          {
+                            "equals": [
+                              "@variables('varElement')?['Mail_x002d_BT']?['Value']",
+                              "Ja"
+                            ]
+                          }
+                        ]
+                      },
+                      "actions": {
+                        "Variable_setzen_-_var_Mail_an-1": {
+                          "type": "SetVariable",
+                          "inputs": {
+                            "name": "var_Mail_an-1",
+                            "value": "VINFRA.BSTBF-BK-App@buero.oebb.at;herbert.klambauer@oebb.at"
+                          },
+                          "runAfter": {}
+                        },
+                        "Bedingung_-_Mail-NM_ist_Ja": {
+                          "type": "If",
+                          "expression": {
+                            "and": [
+                              {
+                                "equals": [
+                                  "@variables('varElement')?['Mail_x002d_ZEM']?['Value']",
+                                  "Ja"
+                                ]
+                              }
+                            ]
+                          },
+                          "actions": {
+                            "Variable_setzen_-_var_Mail_an-2": {
+                              "type": "SetVariable",
+                              "inputs": {
+                                "name": "var_Mail_an-2",
+                                "value": "bn-nm-basa-turnus.infra-te@oebb.at;bn-nm-bada-turnus.infra-te@oebb.at"
+                              },
+                              "runAfter": {}
+                            }
+                          },
+                          "description": "Original: Feld[Mail_x002d_ZEM:Choice] Equal \"Ja\"",
+                          "runAfter": {
+                            "Variable_setzen_-_var_Mail_an-1": [
+                              "Succeeded"
+                            ]
+                          }
+                        },
+                        "Bedingung_-_Mail-Ost_ist_Ja": {
+                          "type": "If",
+                          "expression": {
+                            "and": [
+                              {
+                                "equals": [
+                                  "@variables('varElement')?['Mail_x002d_Ost']?['Value']",
+                                  "Ja"
+                                ]
+                              }
+                            ]
+                          },
+                          "actions": {
+                            "Variable_setzen_-_var_Mail_an-3": {
+                              "type": "SetVariable",
+                              "inputs": {
+                                "name": "var_Mail_an-3",
+                                "value": "BN-EM-Ost.Infra-TE@oebb.at;erich.wolf@oebb.at;Karl.Miko@oebb.at;Martin.Muzatko@oebb.at;Martin.Auer3@oebb.at"
+                              },
+                              "runAfter": {}
+                            }
+                          },
+                          "description": "Original: Feld[Mail_x002d_Ost:Choice] Equal \"Ja\"",
+                          "runAfter": {
+                            "Bedingung_-_Mail-NM_ist_Ja": [
+                              "Succeeded"
+                            ]
+                          }
+                        },
+                        "Bedingung_-_Mail-Sued_ist_Ja": {
+                          "type": "If",
+                          "expression": {
+                            "and": [
+                              {
+                                "equals": [
+                                  "@variables('varElement')?['Mail_x002d_Sued']?['Value']",
+                                  "Ja"
+                                ]
+                              }
+                            ]
+                          },
+                          "actions": {
+                            "Variable_setzen_-_var_Mail_an-4": {
+                              "type": "SetVariable",
+                              "inputs": {
+                                "name": "var_Mail_an-4",
+                                "value": "BN-EM-Sued.Infra-TE@oebb.at;Franz.Lammer@oebb.at;Walter.Herrnhofer@oebb.at"
+                              },
+                              "runAfter": {}
+                            }
+                          },
+                          "description": "Original: Feld[Mail_x002d_Sued:Choice] Equal \"Ja\"",
+                          "runAfter": {
+                            "Bedingung_-_Mail-Ost_ist_Ja": [
+                              "Succeeded"
+                            ]
+                          }
+                        },
+                        "Bedingung_-_Mail-West_ist_Ja": {
+                          "type": "If",
+                          "expression": {
+                            "and": [
+                              {
+                                "equals": [
+                                  "@variables('varElement')?['Mail_x002d_West']?['Value']",
+                                  "Ja"
+                                ]
+                              }
+                            ]
+                          },
+                          "actions": {
+                            "Variable_setzen_-_var_Mail_an-5": {
+                              "type": "SetVariable",
+                              "inputs": {
+                                "name": "var_Mail_an-5",
+                                "value": "BN-EM-West.Infra-TE@oebb.at;Bernhard.Pechtl@oebb.at;Matthias.Schreiner@oebb.at"
+                              },
+                              "runAfter": {}
+                            }
+                          },
+                          "description": "Original: Feld[Mail_x002d_West:Choice] Equal \"Ja\"",
+                          "runAfter": {
+                            "Bedingung_-_Mail-Sued_ist_Ja": [
+                              "Succeeded"
+                            ]
+                          }
+                        },
+                        "Bedingung_-_Mail-Mitte_ist_Ja": {
+                          "type": "If",
+                          "expression": {
+                            "and": [
+                              {
+                                "equals": [
+                                  "@variables('varElement')?['Mail_x002d_Mitte']?['Value']",
+                                  "Ja"
+                                ]
+                              }
+                            ]
+                          },
+                          "actions": {
+                            "Variable_setzen_-_var_Mail_an-6": {
+                              "type": "SetVariable",
+                              "inputs": {
+                                "name": "var_Mail_an-6",
+                                "value": "BN-EM-Mitte.Infra-TE@oebb.at;Gernot.Hejlik@oebb.at;Rainer.Feichtinger@oebb.at"
+                              },
+                              "runAfter": {}
+                            }
+                          },
+                          "description": "Original: Feld[Mail_x002d_Mitte:Choice] Equal \"Ja\"",
+                          "runAfter": {
+                            "Bedingung_-_Mail-West_ist_Ja": [
+                              "Succeeded"
+                            ]
+                          }
+                        },
+                        "Bedingung_-_Mail-Nord_ist_Ja": {
+                          "type": "If",
+                          "expression": {
+                            "and": [
+                              {
+                                "equals": [
+                                  "@variables('varElement')?['Mail_x002d_Nord']?['Value']",
+                                  "Ja"
+                                ]
+                              }
+                            ]
+                          },
+                          "actions": {
+                            "Variable_setzen_-_var_Mail_an-7": {
+                              "type": "SetVariable",
+                              "inputs": {
+                                "name": "var_Mail_an-7",
+                                "value": "BN-EM-Nord.Infra-TE@oebb.at;Gernot.Hejlik@oebb.at;Rainer.Feichtinger@oebb.at"
+                              },
+                              "runAfter": {}
+                            }
+                          },
+                          "description": "Original: Feld[Mail_x002d_Nord:Choice] Equal \"Ja\"",
+                          "runAfter": {
+                            "Bedingung_-_Mail-Mitte_ist_Ja": [
+                              "Succeeded"
+                            ]
+                          }
+                        },
+                        "E-Mail_senden_-_an_var_Mail_an-1_6": {
+                          "type": "OpenApiConnection",
+                          "inputs": {
+                            "host": {
+                              "connectionName": "shared_office365",
+                              "operationId": "SendEmailV2",
+                              "apiId": "/providers/Microsoft.PowerApps/apis/shared_office365"
+                            },
+                            "parameters": {
+                              "emailMessage/To": "@if(empty(parameters('BS-BF Testmodus-Empfänger (bsbf_TestmodusEmpfaenger)')), if(empty(concat(if(empty(variables('var_Mail_an-1')), '', concat(variables('var_Mail_an-1'), ';')), if(empty(variables('var_Mail_an-2')), '', concat(variables('var_Mail_an-2'), ';')), if(empty(variables('var_Mail_an-3')), '', concat(variables('var_Mail_an-3'), ';')), if(empty(variables('var_Mail_an-4')), '', concat(variables('var_Mail_an-4'), ';')), if(empty(variables('var_Mail_an-5')), '', concat(variables('var_Mail_an-5'), ';')), if(empty(variables('var_Mail_an-6')), '', concat(variables('var_Mail_an-6'), ';')), if(empty(variables('var_Mail_an-7')), '', concat(variables('var_Mail_an-7'), ';')))), parameters('BS-BF Ersatzempfänger (bsbf_Ersatzempfaenger)'), concat(if(empty(variables('var_Mail_an-1')), '', concat(variables('var_Mail_an-1'), ';')), if(empty(variables('var_Mail_an-2')), '', concat(variables('var_Mail_an-2'), ';')), if(empty(variables('var_Mail_an-3')), '', concat(variables('var_Mail_an-3'), ';')), if(empty(variables('var_Mail_an-4')), '', concat(variables('var_Mail_an-4'), ';')), if(empty(variables('var_Mail_an-5')), '', concat(variables('var_Mail_an-5'), ';')), if(empty(variables('var_Mail_an-6')), '', concat(variables('var_Mail_an-6'), ';')), if(empty(variables('var_Mail_an-7')), '', concat(variables('var_Mail_an-7'), ';')))), parameters('BS-BF Testmodus-Empfänger (bsbf_TestmodusEmpfaenger)'))",
+                              "emailMessage/Subject": "@{if(empty(parameters('BS-BF Testmodus-Empfänger (bsbf_TestmodusEmpfaenger)')), '', '[TEST] ')}Sprachspeicher-Info von INFRA.BS-TBF-BK  ** Bereich @{variables('varElement')?['Bereich']?['Value']} ** {@{variables('varElement')?['Title']}} **",
+                              "emailMessage/Body": "@{if(empty(parameters('BS-BF Testmodus-Empfänger (bsbf_TestmodusEmpfaenger)')), '', concat('<p style=\"background:#fff3cd;padding:6px;border:1px solid #e0c36c\">TESTMODUS – Empfänger im Echtbetrieb: An: ', concat(if(empty(variables('var_Mail_an-1')), '', concat(variables('var_Mail_an-1'), ';')), if(empty(variables('var_Mail_an-2')), '', concat(variables('var_Mail_an-2'), ';')), if(empty(variables('var_Mail_an-3')), '', concat(variables('var_Mail_an-3'), ';')), if(empty(variables('var_Mail_an-4')), '', concat(variables('var_Mail_an-4'), ';')), if(empty(variables('var_Mail_an-5')), '', concat(variables('var_Mail_an-5'), ';')), if(empty(variables('var_Mail_an-6')), '', concat(variables('var_Mail_an-6'), ';')), if(empty(variables('var_Mail_an-7')), '', concat(variables('var_Mail_an-7'), ';'))), ' | Cc: ', '', '</p>'))}<span style='font-family: \"Segoe UI\",\"Segoe UI\",\"Segoe\",Tahoma,Helvetica,Arial,sans-serif; font-size: 9pt;' rtenodeid=\"58\"></span><div rtenodeid=\"60\"><span style='font-family: \"Segoe UI\",\"Segoe UI\",\"Segoe\",Tahoma,Helvetica,Arial,sans-serif; font-size: 9pt;' rtenodeid=\"119\">In der <strong rtenodeid=\"63\">\"Sprachspeicher-Info\"</strong><strong rtenodeid=\"65\"> </strong>der <strong rtenodeid=\"66\">Betrieblichen Kommunikation </strong>wurde folgende&nbsp;<span id=\"NWRTEReference7\" rtenodeid=\"67\"><strong style='font-family: \"Segoe UI\",\"Segoe UI\",\"Segoe\",Tahoma,Helvetica,Arial,sans-serif; font-size: 9pt;' rtenodeid=\"69\"><A href=\"@{variables('varElement')?['{Link}']}\" nw=\"true\">Info</A></strong></span> <br rtenodeid=\"71\">für den <strong rtenodeid=\"72\">Bereich&nbsp;<span id=\"NWRTEReference1\" rtenodeid=\"73\">@{variables('varElement')?['Bereich']?['Value']}</span> </strong>erstellt bzw. geändert.</span></div><span style='font-family: \"Segoe UI\",\"Segoe UI\",\"Segoe\",Tahoma,Helvetica,Arial,sans-serif; font-size: 9pt;' rtenodeid=\"75\"><div rtenodeid=\"76\">&nbsp;</div><div rtenodeid=\"78\"><span style='font-family: \"Segoe UI\",\"Segoe UI\",\"Segoe\",Tahoma,Helvetica,Arial,sans-serif; font-size: 9pt;' rtenodeid=\"120\"><span style=\"color: red; font-size: 11pt;\" rtenodeid=\"79\"><strong>*****&nbsp;</strong><span id=\"NWRTEReference1\" rtenodeid=\"80\"><strong><A href=\"@{variables('varElement')?['{Link}']}\" nw=\"true\">@{variables('varElement')?['Title']}</A></strong></span></span><span id=\"NWRTEReference4\" style=\"color: red; font-size: 11pt;\" rtenodeid=\"82\"><strong>&nbsp;*****</strong></span><br style=\"color: red;\" rtenodeid=\"83\"><span style=\"color: red;\" rtenodeid=\"84\"><span id=\"NWRTEReference1\" rtenodeid=\"85\"><em>@{variables('varElement')?['Detailinfo']}</em></span></span></span></div><p rtenodeid=\"87\"><span style='font-family: \"Segoe UI\",\"Segoe UI\",\"Segoe\",Tahoma,Helvetica,Arial,sans-serif; font-size: 9pt;' rtenodeid=\"121\"><span style=\"color: red;\" rtenodeid=\"88\"></span><strong><font color=\"#ff0000\" size=\"3\">*****</font></strong><strong><font color=\"#ff0000\" size=\"3\">*****</font></strong><strong><font color=\"#ff0000\" size=\"3\">*****</font></strong><strong><font color=\"#ff0000\" size=\"3\">*****</font></strong><strong><font color=\"#ff0000\" size=\"3\">*****</font></strong><span id=\"ms-rterangepaste-start\"></span><strong><font color=\"#ff0000\" size=\"3\">*****</font></strong><span id=\"ms-rterangepaste-end\"></span><br style=\"color: red;\" rtenodeid=\"89\"><strong rtenodeid=\"90\">Betrifft: </strong><span id=\"NWRTEReference1\" rtenodeid=\"91\"><strong style='font-family: \"Segoe UI\",\"Segoe UI\",\"Segoe\",Tahoma,Helvetica,Arial,sans-serif; font-size: 9pt;' rtenodeid=\"93\">@{variables('varElement')?['betrifft']?['Value']}</strong></span></span></p><p rtenodeid=\"94\"><span style='font-family: \"Segoe UI\",\"Segoe UI\",\"Segoe\",Tahoma,Helvetica,Arial,sans-serif; font-size: 9pt;' rtenodeid=\"122\">Datum: <span id=\"NWRTEReference1\" rtenodeid=\"96\"><strong>@{if(empty(variables('varElement')?['Datum']), '', formatDateTime(convertFromUtc(variables('varElement')?['Datum'], 'W. Europe Standard Time'), 'dd.MM.yyyy HH:mm'))}</strong></span></span></p></span><span style='font-family: \"Segoe UI\",\"Segoe UI\",\"Segoe\",Tahoma,Helvetica,Arial,sans-serif; font-size: 9pt;' rtenodeid=\"98\"><span id=\"NWRTEReference1\" rtenodeid=\"100\">Geändert am&nbsp;<span style='font-family: \"Segoe UI\",\"Segoe UI\",\"Segoe\",Tahoma,Helvetica,Arial,sans-serif; font-size: 9pt;'>@{if(empty(variables('varElement')?['Modified']), '', formatDateTime(convertFromUtc(variables('varElement')?['Modified'], 'W. Europe Standard Time'), 'dd.MM.yyyy HH:mm'))}</span>&nbsp;von&nbsp;@{triggerBody()?['Editor']?['DisplayName']}</span></span><span style='font-family: \"Segoe UI\",\"Segoe UI\",\"Segoe\",Tahoma,Helvetica,Arial,sans-serif; font-size: 8pt;' rtenodeid=\"112\">&nbsp;<strong style=\"font-size: 10pt;\" rtenodeid=\"113\"></strong></span>",
+                              "emailMessage/Importance": "Normal"
+                            },
+                            "authentication": "@parameters('$authentication')"
+                          },
+                          "description": "Original-Empfänger: An=var_Mail_an-1, var_Mail_an-2, var_Mail_an-3, var_Mail_an-4, var_Mail_an-5, var_Mail_an-6, var_Mail_an-7; Cc=-",
+                          "runAfter": {
+                            "Bedingung_-_Mail-Nord_ist_Ja": [
+                              "Succeeded"
+                            ]
+                          }
+                        },
+                        "Element_aktualisieren_-_gesendetAN_gesendetAM_2": {
+                          "type": "OpenApiConnection",
+                          "inputs": {
+                            "host": {
+                              "connectionName": "shared_sharepointonline",
+                              "operationId": "PatchItem",
+                              "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline"
+                            },
+                            "parameters": {
+                              "dataset": "@parameters('BS-BF Web BT-TS URL (bsbf_Web_BT_TS)')",
+                              "item/gesendetAN": "@{variables('var_Mail_an-1')};@{variables('var_Mail_an-2')};@{variables('var_Mail_an-3')};@{variables('var_Mail_an-4')};@{variables('var_Mail_an-5')};@{variables('var_Mail_an-6')};@{variables('var_Mail_an-7')}",
+                              "item/gesendetAM": "@{formatDateTime(convertFromUtc(utcNow(), 'W. Europe Standard Time'), 'dd.MM.yyyy')}",
+                              "item/Ansprechpartner/Id": "@variables('varElement')?['Ansprechpartner']?['Id']",
+                              "item/Title": "@variables('varElement')?['Title']",
+                              "item/Detailinfo": "@variables('varElement')?['Detailinfo']",
+                              "item/Bereich/Value": "@variables('varElement')?['Bereich']?['Value']",
+                              "item/Datum": "@variables('varElement')?['Datum']",
+                              "table": "@parameters('BS-BF Liste BT-TS - SSP-Info (bsbf_Liste_BT_TS_SSP_Info)')",
+                              "id": "@variables('varElement')?['ID']"
+                            },
+                            "authentication": "@parameters('$authentication')"
+                          },
+                          "description": "Felder: gesendetAN, gesendetAM",
+                          "runAfter": {
+                            "E-Mail_senden_-_an_var_Mail_an-1_6": [
+                              "Succeeded"
+                            ]
+                          }
+                        },
+                        "Elementdaten_nachführen_-_gesendetAN_gesendetAM_2": {
+                          "type": "SetVariable",
+                          "inputs": {
+                            "name": "varElement",
+                            "value": "@body('Element_aktualisieren_-_gesendetAN_gesendetAM_2')"
+                          },
+                          "runAfter": {
+                            "Element_aktualisieren_-_gesendetAN_gesendetAM_2": [
+                              "Succeeded"
+                            ]
+                          }
+                        }
+                      },
+                      "description": "Original: Feld[Mail_x002d_BT:Choice] Equal \"Ja\"",
+                      "runAfter": {}
+                    }
+                  },
+                  "description": "Original: ((((((Feld[Mail_x002d_BT:Choice] Equal \"Ja\" ODER Feld[Mail_x002d_ZEM:Choice] Equal \"Ja\") ODER Feld[Mail_x002d_Ost:Choice] Equal \"Ja\") ODER Feld[Mail_x002d_Sued:Choice] Equal \"Ja\") ODER Feld[Mail_x002d_West:Choice] Equal \"Ja\") ODER Feld[Mail_x002d_Mitte:Choice] Equal \"Ja\") ODER Feld[Mail_x002d_Nord:Choice] Equal \"Ja\")",
+                  "runAfter": {}
+                }
+              },
+              "description": "Original: Feld[InfoType:Choice] NotEqual \"Passwort-Info\"",
+              "runAfter": {
+                "Bedingung_-_InfoType_ist_Passwort-Info_und_Mail-VLC-User_ist_Ja": [
+                  "Succeeded"
+                ]
+              }
+            },
+            "Element_aktualisieren_-_Mail-BK-APP_Mail-Mitte_Mail-Nord_Mail-Ost_Mail-Sued_Mail": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_sharepointonline",
+                  "operationId": "PatchItem",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline"
+                },
+                "parameters": {
+                  "dataset": "@parameters('BS-BF Web BT-TS URL (bsbf_Web_BT_TS)')",
+                  "item/Mail-BK-APP/Value": "Nein",
+                  "item/Mail-Mitte/Value": "Nein",
+                  "item/Mail-Nord/Value": "Nein",
+                  "item/Mail-Ost/Value": "Nein",
+                  "item/Mail-Sued/Value": "Nein",
+                  "item/Mail-West/Value": "Nein",
+                  "item/Mail-NM/Value": "Nein",
+                  "item/Mail-VLC-User/Value": "Nein",
+                  "item/Ansprechpartner/Id": "@variables('varElement')?['Ansprechpartner']?['Id']",
+                  "item/Title": "@variables('varElement')?['Title']",
+                  "item/Detailinfo": "@variables('varElement')?['Detailinfo']",
+                  "item/Bereich/Value": "@variables('varElement')?['Bereich']?['Value']",
+                  "item/Datum": "@variables('varElement')?['Datum']",
+                  "table": "@parameters('BS-BF Liste BT-TS - SSP-Info (bsbf_Liste_BT_TS_SSP_Info)')",
+                  "id": "@variables('varElement')?['ID']"
+                },
+                "authentication": "@parameters('$authentication')"
+              },
+              "description": "Felder: Mail-BK-APP, Mail-Mitte, Mail-Nord, Mail-Ost, Mail-Sued, Mail-West, Mail-NM, Mail-VLC-User",
+              "runAfter": {
+                "Bedingung_-_InfoType_ist_nicht_Passwort-Info": [
+                  "Succeeded"
+                ]
+              }
+            },
+            "Elementdaten_nachführen_-_Mail-BK-APP_Mail-Mitte_Mail-Nord_Mail-Ost_Mail-Sued_Ma": {
+              "type": "SetVariable",
+              "inputs": {
+                "name": "varElement",
+                "value": "@body('Element_aktualisieren_-_Mail-BK-APP_Mail-Mitte_Mail-Nord_Mail-Ost_Mail-Sued_Mail')"
+              },
+              "runAfter": {
+                "Element_aktualisieren_-_Mail-BK-APP_Mail-Mitte_Mail-Nord_Mail-Ost_Mail-Sued_Mail": [
+                  "Succeeded"
+                ]
+              }
+            },
+            "Bedingung_-_Flag_ist_nicht_erstellt": {
+              "type": "If",
+              "expression": {
+                "and": [
+                  {
+                    "not": {
+                      "equals": [
+                        "@variables('varElement')?['Flag']",
+                        "erstellt"
+                      ]
+                    }
+                  }
+                ]
+              },
+              "actions": {
+                "Element_aktualisieren_-_Flag": {
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_sharepointonline",
+                      "operationId": "PatchItem",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline"
+                    },
+                    "parameters": {
+                      "dataset": "@parameters('BS-BF Web BT-TS URL (bsbf_Web_BT_TS)')",
+                      "item/Flag": "erstellt",
+                      "item/Ansprechpartner/Id": "@variables('varElement')?['Ansprechpartner']?['Id']",
+                      "item/Title": "@variables('varElement')?['Title']",
+                      "item/Detailinfo": "@variables('varElement')?['Detailinfo']",
+                      "item/Bereich/Value": "@variables('varElement')?['Bereich']?['Value']",
+                      "item/Datum": "@variables('varElement')?['Datum']",
+                      "table": "@parameters('BS-BF Liste BT-TS - SSP-Info (bsbf_Liste_BT_TS_SSP_Info)')",
+                      "id": "@variables('varElement')?['ID']"
+                    },
+                    "authentication": "@parameters('$authentication')"
+                  },
+                  "description": "Felder: Flag",
+                  "runAfter": {}
+                },
+                "Elementdaten_nachführen_-_Flag": {
+                  "type": "SetVariable",
+                  "inputs": {
+                    "name": "varElement",
+                    "value": "@body('Element_aktualisieren_-_Flag')"
+                  },
+                  "runAfter": {
+                    "Element_aktualisieren_-_Flag": [
+                      "Succeeded"
+                    ]
+                  }
+                }
+              },
+              "description": "Original: Feld[Flag:Text] NotEqual \"erstellt\"",
+              "runAfter": {
+                "Elementdaten_nachführen_-_Mail-BK-APP_Mail-Mitte_Mail-Nord_Mail-Ost_Mail-Sued_Ma": [
+                  "Succeeded"
+                ]
+              }
+            }
+          },
+          "description": "Fachlicher Ablauf, umgesetzt aus Nintex-Workflow „NWF-SprSp-Info_Mail“.",
+          "runAfter": {
+            "Variablen_initialisieren": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Fehler_-_Behandlung": {
+          "type": "Scope",
+          "runAfter": {
+            "Versuch_-_Hauptablauf": [
+              "Failed",
+              "TimedOut"
+            ]
+          },
+          "actions": {
+            "Bedingung_-_Fehler-Empfänger_hinterlegt": {
+              "type": "If",
+              "runAfter": {},
+              "expression": {
+                "and": [
+                  {
+                    "not": {
+                      "equals": [
+                        "@empty(parameters('BS-BF Fehler-Empfänger (bsbf_FehlerEmpfaenger)'))",
+                        true
+                      ]
+                    }
+                  }
+                ]
+              },
+              "actions": {
+                "Fehlermail_an_Administratoren_senden": {
+                  "type": "OpenApiConnection",
+                  "runAfter": {},
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_office365",
+                      "operationId": "SendEmailV2",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_office365"
+                    },
+                    "parameters": {
+                      "emailMessage/To": "@parameters('BS-BF Fehler-Empfänger (bsbf_FehlerEmpfaenger)')",
+                      "emailMessage/Subject": "Power Automate – Fehler im Flow @{workflow()?['tags']?['flowDisplayName']}",
+                      "emailMessage/Body": "<p>Der Flow <b>@{workflow()?['tags']?['flowDisplayName']}</b> ist fehlgeschlagen.</p><p>Zeitpunkt: @{formatDateTime(convertFromUtc(utcNow(), 'W. Europe Standard Time'), 'dd.MM.yyyy HH:mm:ss')}</p><p><a href=\"@{concat('https://make.powerautomate.com/environments/', workflow()?['tags']?['environmentName'], '/flows/', workflow()?['name'], '/runs/', workflow()?['run']?['name'])}\">Flow-Ausführung öffnen</a></p><p>Element: @{triggerBody()?['{Link}']}</p>",
+                      "emailMessage/Importance": "High"
+                    },
+                    "authentication": "@parameters('$authentication')"
+                  }
+                }
+              }
+            },
+            "Beenden_-_Fehlgeschlagen": {
+              "type": "Terminate",
+              "runAfter": {
+                "Bedingung_-_Fehler-Empfänger_hinterlegt": [
+                  "Succeeded",
+                  "Failed",
+                  "Skipped",
+                  "TimedOut"
+                ]
+              },
+              "inputs": {
+                "runStatus": "Failed",
+                "runError": {
+                  "code": "Fehler",
+                  "message": "Der Hauptablauf ist fehlgeschlagen."
+                }
+              }
+            }
+          },
+          "description": "Fehlerbehandlung (Try/Catch nach Microsoft-Empfehlung): Benachrichtigung und Lauf als fehlgeschlagen markieren."
+        }
+      },
+      "outputs": {}
+    },
+    "templateName": ""
+  },
+  "schemaVersion": "1.0.0.0"
+}

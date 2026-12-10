@@ -1,0 +1,781 @@
+{
+  "properties": {
+    "connectionReferences": {
+      "shared_sharepointonline": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "bsbf_SharePointOnline"
+        },
+        "api": {
+          "name": "shared_sharepointonline"
+        }
+      },
+      "shared_office365": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "bsbf_Office365Outlook"
+        },
+        "api": {
+          "name": "shared_office365"
+        }
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        },
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        },
+        "BS-BF Dienstkonto E-Mail (bsbf_DienstkontoEMail)": {
+          "defaultValue": "",
+          "type": "String",
+          "metadata": {
+            "schemaName": "bsbf_DienstkontoEMail",
+            "description": "E-Mail-Adresse des Kontos, mit dem die SharePoint-Verbindung der Flows läuft. Änderungen dieses Kontos lösen die Änderungs-Flows nicht erneut aus (Schleifenschutz). Unbedingt setzen!"
+          }
+        },
+        "BS-BF Empfängerzuordnung (bsbf_EmpfaengerZuordnung)": {
+          "defaultValue": {
+            "buero\\bfzv-beko": "",
+            "buero\\f001294": "",
+            "buero\\f001423": "",
+            "buero\\f001457": "",
+            "buero\\f001458": "",
+            "buero\\f001459": "",
+            "buero\\f001956": "",
+            "buero\\f001957": "",
+            "buero\\f001958": "",
+            "buero\\f001959": "",
+            "buero\\f001960": "",
+            "buero\\f050220": "",
+            "buero\\g510005": "",
+            "buero\\g510610": "",
+            "buero\\g512129": "",
+            "buero\\g800031": "",
+            "buero\\g800170": "",
+            "buero\\g940570": "",
+            "buero\\g940571": "",
+            "buero\\g940572": "",
+            "buero\\g940575": "",
+            "buero\\g940576": "",
+            "buero\\g940642": "",
+            "buero\\z161738": "",
+            "buero\\z165169": "",
+            "buero\\z177542": "",
+            "buero\\z193948": "",
+            "buero\\z202724": "",
+            "buero\\z202778": "",
+            "buero\\z204678": "",
+            "buero\\z205682": "",
+            "buero\\z206862": "",
+            "buero\\z212578": "",
+            "buero\\z214074": "",
+            "buero\\z214094": "",
+            "buero\\z214199": "",
+            "buero\\z215978": "",
+            "buero\\z216651": "",
+            "buero\\z219900": "",
+            "buero\\z221992": "",
+            "buero\\z222465": "",
+            "buero\\z225752": "",
+            "buero\\z228678": "",
+            "buero\\z237681": "",
+            "buero\\z240274": "",
+            "buero\\z240285": "",
+            "buero\\z240300": "",
+            "buero\\z248201": "",
+            "buero\\z248283": "",
+            "buero\\z248358": "",
+            "buero\\z249808": "",
+            "buero\\z249996": "",
+            "buero\\z250974": "",
+            "buero\\z251479": "",
+            "buero\\z252030": "",
+            "buero\\z253251": "",
+            "buero\\z259993": "",
+            "buero\\z267357": "",
+            "buero\\z268024": "",
+            "buero\\z269343": "",
+            "buero\\z270186": "",
+            "buero\\z275958": "",
+            "buero\\z277984": "",
+            "buero\\z278823": "",
+            "buero\\z279908": "",
+            "buero\\z403809": "",
+            "buero\\z414546": "",
+            "buero\\z422318": "",
+            "buero\\z425133": "",
+            "buero\\z426236": "",
+            "buero\\z442867": "",
+            "buero\\z603817": "",
+            "buero\\z627342": "",
+            "buero\\z631217": "",
+            "buero\\z637519": "",
+            "buero\\z640726": "",
+            "buero\\z643139": "",
+            "org\\z263656": "",
+            "org\\z401495a": ""
+          },
+          "type": "Object",
+          "metadata": {
+            "schemaName": "bsbf_EmpfaengerZuordnung",
+            "description": "JSON-Objekt: Windows-Konto aus SharePoint 2016 (klein geschrieben, z. B. buero\\\\g123456) -> E-Mail-Adresse(n). Wird mit skripte/Fill-EmpfaengerZuordnung.ps1 aus dem Active Directory befüllt."
+          }
+        },
+        "BS-BF Ersatzempfänger (bsbf_Ersatzempfaenger)": {
+          "defaultValue": "",
+          "type": "String",
+          "metadata": {
+            "schemaName": "bsbf_Ersatzempfaenger",
+            "description": "E-Mail-Adresse(n), durch ; getrennt. Erhält Mails, deren Empfängerliste nach der Umsetzung leer wäre (z. B. Konto in der Empfängerzuordnung ohne Adresse)."
+          }
+        },
+        "BS-BF Fehler-Empfänger (bsbf_FehlerEmpfaenger)": {
+          "defaultValue": "",
+          "type": "String",
+          "metadata": {
+            "schemaName": "bsbf_FehlerEmpfaenger",
+            "description": "E-Mail-Adresse(n), durch ; getrennt, für Fehlermeldungen der Flows. Leer = keine Fehlermail."
+          }
+        },
+        "BS-BF Liste BT-TS - CC_Info (bsbf_Liste_BT_TS_CC_Info)": {
+          "defaultValue": "CC_Info",
+          "type": "String",
+          "metadata": {
+            "schemaName": "bsbf_Liste_BT_TS_CC_Info",
+            "description": "Titel oder GUID der Liste „CC_Info“ im Web BT/TS (SharePoint Online). Standard: Titel wie in SharePoint 2016."
+          }
+        },
+        "BS-BF Testmodus-Empfänger (bsbf_TestmodusEmpfaenger)": {
+          "defaultValue": "",
+          "type": "String",
+          "metadata": {
+            "schemaName": "bsbf_TestmodusEmpfaenger",
+            "description": "Testmodus: Ist hier eine Adresse eingetragen, gehen ALLE Mails nur an diese Adresse (ohne Cc/Bcc, Betreff mit [TEST], echte Empfänger stehen im Mailtext). Für den Echtbetrieb leer lassen."
+          }
+        },
+        "BS-BF Web BT-TS URL (bsbf_Web_BT_TS)": {
+          "defaultValue": "",
+          "type": "String",
+          "metadata": {
+            "schemaName": "bsbf_Web_BT_TS",
+            "description": "Vollständige URL des Unterwebs BT/TS in SharePoint Online, z. B. https://<tenant>.sharepoint.com/sites/BS-BF/BT/TS"
+          }
+        }
+      },
+      "triggers": {
+        "Wenn_ein_Element_erstellt_oder_geändert_wird": {
+          "recurrence": {
+            "interval": 1,
+            "frequency": "Minute"
+          },
+          "splitOn": "@triggerOutputs()?['body/value']",
+          "type": "OpenApiConnection",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_sharepointonline",
+              "operationId": "GetOnUpdatedItems",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline"
+            },
+            "parameters": {
+              "dataset": "@parameters('BS-BF Web BT-TS URL (bsbf_Web_BT_TS)')",
+              "table": "@parameters('BS-BF Liste BT-TS - CC_Info (bsbf_Liste_BT_TS_CC_Info)')"
+            },
+            "authentication": "@parameters('$authentication')"
+          },
+          "conditions": [
+            {
+              "expression": "@not(equals(toLower(coalesce(triggerBody()?['Editor']?['Email'], '')), toLower(coalesce(parameters('BS-BF Dienstkonto E-Mail (bsbf_DienstkontoEMail)'), '-'))))"
+            },
+            {
+              "expression": "@not(equals(triggerBody()?['Created'], triggerBody()?['Modified']))"
+            }
+          ],
+          "description": "Änderungen durch das Dienstkonto der Flows lösen nicht erneut aus (Schleifenschutz). Nur bei Änderung (nicht bei Neuanlage), wie in SharePoint 2016."
+        }
+      },
+      "actions": {
+        "Variablen_initialisieren": {
+          "type": "InitializeVariable",
+          "inputs": {
+            "variables": [
+              {
+                "name": "varElement",
+                "type": "object",
+                "value": "@triggerBody()"
+              },
+              {
+                "name": "Var_REM-Mail",
+                "type": "string",
+                "value": ""
+              }
+            ]
+          },
+          "description": "Alle Workflow-Variablen aus Nintex/SharePoint Designer.",
+          "runAfter": {}
+        },
+        "Versuch_-_Hauptablauf": {
+          "type": "Scope",
+          "actions": {
+            "SharePoint-Gruppe_abrufen_-_TE-BN-BF-BT-SZ-Team_Mail": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_sharepointonline",
+                  "operationId": "HttpRequest",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline"
+                },
+                "parameters": {
+                  "dataset": "@parameters('BS-BF Web BT-TS URL (bsbf_Web_BT_TS)')",
+                  "parameters/method": "GET",
+                  "parameters/uri": "_api/web/sitegroups/getbyname('TE-BN-BF-BT-SZ-Team_Mail')/users?$select=Email",
+                  "parameters/headers": {
+                    "Accept": "application/json;odata=nometadata"
+                  }
+                },
+                "authentication": "@parameters('$authentication')"
+              },
+              "description": "Ersetzt den Empfänger \"SharePoint-Gruppe TE-BN-BF-BT-SZ-Team_Mail\" aus SharePoint 2016. Fehlt die Gruppe, läuft der Flow ohne diese Empfänger weiter.",
+              "runAfter": {}
+            },
+            "SharePoint-Gruppe_abrufen_-_TE-BN-BF-BT-Z-CORE-Team_Mail": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_sharepointonline",
+                  "operationId": "HttpRequest",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline"
+                },
+                "parameters": {
+                  "dataset": "@parameters('BS-BF Web BT-TS URL (bsbf_Web_BT_TS)')",
+                  "parameters/method": "GET",
+                  "parameters/uri": "_api/web/sitegroups/getbyname('TE-BN-BF-BT-Z-CORE-Team_Mail')/users?$select=Email",
+                  "parameters/headers": {
+                    "Accept": "application/json;odata=nometadata"
+                  }
+                },
+                "authentication": "@parameters('$authentication')"
+              },
+              "description": "Ersetzt den Empfänger \"SharePoint-Gruppe TE-BN-BF-BT-Z-CORE-Team_Mail\" aus SharePoint 2016. Fehlt die Gruppe, läuft der Flow ohne diese Empfänger weiter.",
+              "runAfter": {
+                "SharePoint-Gruppe_abrufen_-_TE-BN-BF-BT-SZ-Team_Mail": [
+                  "Succeeded",
+                  "Failed"
+                ]
+              }
+            },
+            "SharePoint-Gruppe_abrufen_-_TE-BN-BF-BT-Z-App-Team_Mail": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_sharepointonline",
+                  "operationId": "HttpRequest",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline"
+                },
+                "parameters": {
+                  "dataset": "@parameters('BS-BF Web BT-TS URL (bsbf_Web_BT_TS)')",
+                  "parameters/method": "GET",
+                  "parameters/uri": "_api/web/sitegroups/getbyname('TE-BN-BF-BT-Z-App-Team_Mail')/users?$select=Email",
+                  "parameters/headers": {
+                    "Accept": "application/json;odata=nometadata"
+                  }
+                },
+                "authentication": "@parameters('$authentication')"
+              },
+              "description": "Ersetzt den Empfänger \"SharePoint-Gruppe TE-BN-BF-BT-Z-App-Team_Mail\" aus SharePoint 2016. Fehlt die Gruppe, läuft der Flow ohne diese Empfänger weiter.",
+              "runAfter": {
+                "SharePoint-Gruppe_abrufen_-_TE-BN-BF-BT-Z-CORE-Team_Mail": [
+                  "Succeeded",
+                  "Failed"
+                ]
+              }
+            },
+            "SharePoint-Gruppe_abrufen_-_TE-BN-BF-BT-Z-VCC-Team_Mail": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_sharepointonline",
+                  "operationId": "HttpRequest",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline"
+                },
+                "parameters": {
+                  "dataset": "@parameters('BS-BF Web BT-TS URL (bsbf_Web_BT_TS)')",
+                  "parameters/method": "GET",
+                  "parameters/uri": "_api/web/sitegroups/getbyname('TE-BN-BF-BT-Z-VCC-Team_Mail')/users?$select=Email",
+                  "parameters/headers": {
+                    "Accept": "application/json;odata=nometadata"
+                  }
+                },
+                "authentication": "@parameters('$authentication')"
+              },
+              "description": "Ersetzt den Empfänger \"SharePoint-Gruppe TE-BN-BF-BT-Z-VCC-Team_Mail\" aus SharePoint 2016. Fehlt die Gruppe, läuft der Flow ohne diese Empfänger weiter.",
+              "runAfter": {
+                "SharePoint-Gruppe_abrufen_-_TE-BN-BF-BT-Z-App-Team_Mail": [
+                  "Succeeded",
+                  "Failed"
+                ]
+              }
+            },
+            "SharePoint-Gruppe_abrufen_-_TE-BN-BF-BT-CMN_Mail": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_sharepointonline",
+                  "operationId": "HttpRequest",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline"
+                },
+                "parameters": {
+                  "dataset": "@parameters('BS-BF Web BT-TS URL (bsbf_Web_BT_TS)')",
+                  "parameters/method": "GET",
+                  "parameters/uri": "_api/web/sitegroups/getbyname('TE-BN-BF-BT-CMN_Mail')/users?$select=Email",
+                  "parameters/headers": {
+                    "Accept": "application/json;odata=nometadata"
+                  }
+                },
+                "authentication": "@parameters('$authentication')"
+              },
+              "description": "Ersetzt den Empfänger \"SharePoint-Gruppe TE-BN-BF-BT-CMN_Mail\" aus SharePoint 2016. Fehlt die Gruppe, läuft der Flow ohne diese Empfänger weiter.",
+              "runAfter": {
+                "SharePoint-Gruppe_abrufen_-_TE-BN-BF-BT-Z-VCC-Team_Mail": [
+                  "Succeeded",
+                  "Failed"
+                ]
+              }
+            },
+            "SharePoint-Gruppe_abrufen_-_TE-BN-BF-BT-CMN_Mail_cc": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_sharepointonline",
+                  "operationId": "HttpRequest",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline"
+                },
+                "parameters": {
+                  "dataset": "@parameters('BS-BF Web BT-TS URL (bsbf_Web_BT_TS)')",
+                  "parameters/method": "GET",
+                  "parameters/uri": "_api/web/sitegroups/getbyname('TE-BN-BF-BT-CMN_Mail_cc')/users?$select=Email",
+                  "parameters/headers": {
+                    "Accept": "application/json;odata=nometadata"
+                  }
+                },
+                "authentication": "@parameters('$authentication')"
+              },
+              "description": "Ersetzt den Empfänger \"SharePoint-Gruppe TE-BN-BF-BT-CMN_Mail_cc\" aus SharePoint 2016. Fehlt die Gruppe, läuft der Flow ohne diese Empfänger weiter.",
+              "runAfter": {
+                "SharePoint-Gruppe_abrufen_-_TE-BN-BF-BT-CMN_Mail": [
+                  "Succeeded",
+                  "Failed"
+                ]
+              }
+            },
+            "Bedingung_-_Änderungsmail_ist_Ja_und_Mail-BT_ist_Ja": {
+              "type": "If",
+              "expression": {
+                "and": [
+                  {
+                    "equals": [
+                      "@variables('varElement')?['Aenderungsmail']?['Value']",
+                      "Ja"
+                    ]
+                  },
+                  {
+                    "equals": [
+                      "@variables('varElement')?['MailBT']?['Value']",
+                      "Ja"
+                    ]
+                  }
+                ]
+              },
+              "actions": {
+                "E-Mail_senden_-_an_SP-Gruppe_TE-BN-BF-BT-SZ-Team_Mail": {
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_office365",
+                      "operationId": "SendEmailV2",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_office365"
+                    },
+                    "parameters": {
+                      "emailMessage/To": "@if(empty(parameters('BS-BF Testmodus-Empfänger (bsbf_TestmodusEmpfaenger)')), if(empty(if(empty(join(xpath(xml(json(concat('{\"r\":{\"v\":', string(coalesce(body('SharePoint-Gruppe_abrufen_-_TE-BN-BF-BT-SZ-Team_Mail')?['value'], createArray())), '}}'))), '/r/v/Email/text()'), ';')), '', concat(join(xpath(xml(json(concat('{\"r\":{\"v\":', string(coalesce(body('SharePoint-Gruppe_abrufen_-_TE-BN-BF-BT-SZ-Team_Mail')?['value'], createArray())), '}}'))), '/r/v/Email/text()'), ';'), ';'))), parameters('BS-BF Ersatzempfänger (bsbf_Ersatzempfaenger)'), if(empty(join(xpath(xml(json(concat('{\"r\":{\"v\":', string(coalesce(body('SharePoint-Gruppe_abrufen_-_TE-BN-BF-BT-SZ-Team_Mail')?['value'], createArray())), '}}'))), '/r/v/Email/text()'), ';')), '', concat(join(xpath(xml(json(concat('{\"r\":{\"v\":', string(coalesce(body('SharePoint-Gruppe_abrufen_-_TE-BN-BF-BT-SZ-Team_Mail')?['value'], createArray())), '}}'))), '/r/v/Email/text()'), ';'), ';'))), parameters('BS-BF Testmodus-Empfänger (bsbf_TestmodusEmpfaenger)'))",
+                      "emailMessage/Subject": "@{if(empty(parameters('BS-BF Testmodus-Empfänger (bsbf_TestmodusEmpfaenger)')), '', '[TEST] ')}*** CC-Info ***  {@{variables('varElement')?['Title']}}",
+                      "emailMessage/Body": "@{if(empty(parameters('BS-BF Testmodus-Empfänger (bsbf_TestmodusEmpfaenger)')), '', concat('<p style=\"background:#fff3cd;padding:6px;border:1px solid #e0c36c\">TESTMODUS – Empfänger im Echtbetrieb: An: ', if(empty(join(xpath(xml(json(concat('{\"r\":{\"v\":', string(coalesce(body('SharePoint-Gruppe_abrufen_-_TE-BN-BF-BT-SZ-Team_Mail')?['value'], createArray())), '}}'))), '/r/v/Email/text()'), ';')), '', concat(join(xpath(xml(json(concat('{\"r\":{\"v\":', string(coalesce(body('SharePoint-Gruppe_abrufen_-_TE-BN-BF-BT-SZ-Team_Mail')?['value'], createArray())), '}}'))), '/r/v/Email/text()'), ';'), ';')), ' | Cc: ', '', '</p>'))}<P style=\"FONT-SIZE: 12pt\"><SPAN id=NWRTEReference1 style=\"FONT-SIZE: 18pt\"><SPAN id=NWRTEReference2><SPAN id=NWRTEReference1><SPAN style=\"FONT-SIZE: 12px\"><A href=\"@{variables('varElement')?['{Link}']}\" nw=\"true\">Link zur Info</A></SPAN></SPAN><BR style=\"FONT-SIZE: 12px\"></SPAN></SPAN><SPAN style=\"TEXT-DECORATION: underline; COLOR: #e36c09\"><SPAN><STRONG><SPAN style=\"FONT-SIZE: 18pt\"><SPAN style=\"FONT-SIZE: 18px\"><SPAN style=\"FONT-SIZE: 18px\"><SPAN><SPAN>@{variables('varElement')?['Title']}</SPAN></SPAN></SPAN></SPAN></SPAN></STRONG></SPAN></SPAN></P><P style=\"FONT-SIZE: 10pt\"><SPAN><SPAN id=NWRTEReference3><SPAN style=\"FONT-SIZE: 14px; COLOR: #e36c09\"><SPAN style=\"FONT-SIZE: 14px\"><STRONG><SPAN id=NWRTEReference1>@{variables('varElement')?['Detail_x002d_Info']}</SPAN></STRONG></SPAN></SPAN></SPAN></SPAN></P><P style=\"FONT-SIZE: 10pt\"><SPAN><SPAN id=NWRTEReference6><SPAN id=NWRTEReference2>Betrifft: @{join(xpath(xml(json(concat('{\"r\":{\"v\":', string(coalesce(variables('varElement')?['Server'], createArray())), '}}'))), '/r/v/Value/text()'), ', ')}</SPAN></SPAN></SPAN></P><P style=\"FONT-SIZE: 10pt\"><SPAN><SPAN><SPAN>Datum:&nbsp;<SPAN id=NWRTEReference1>@{if(empty(variables('varElement')?['Datum']), '', formatDateTime(convertFromUtc(variables('varElement')?['Datum'], 'W. Europe Standard Time'), 'dd.MM.yyyy HH:mm'))}</SPAN>&nbsp;</SPAN></SPAN></SPAN></P><P><SPAN><SPAN><SPAN>Geändert&nbsp;am <SPAN id=NWRTEReference3>@{if(empty(variables('varElement')?['Modified']), '', formatDateTime(convertFromUtc(variables('varElement')?['Modified'], 'W. Europe Standard Time'), 'dd.MM.yyyy HH:mm'))}</SPAN>&nbsp;von&nbsp;<SPAN id=NWRTEReference1><STRONG>@{triggerBody()?['Editor']?['DisplayName']}</STRONG></SPAN></SPAN></SPAN></SPAN><SPAN><SPAN><SPAN><SPAN>&nbsp;</SPAN></SPAN></SPAN></SPAN></P>",
+                      "emailMessage/Importance": "Normal"
+                    },
+                    "authentication": "@parameters('$authentication')"
+                  },
+                  "description": "Original-Empfänger: An=SP-Gruppe TE-BN-BF-BT-SZ-Team_Mail; Cc=-",
+                  "runAfter": {}
+                }
+              },
+              "description": "Original: (Feld[Aenderungsmail:Choice] Equal \"Ja\" UND Feld[MailBT:Choice] Equal \"Ja\")",
+              "runAfter": {
+                "SharePoint-Gruppe_abrufen_-_TE-BN-BF-BT-CMN_Mail_cc": [
+                  "Succeeded",
+                  "Failed"
+                ]
+              }
+            },
+            "Bedingung_-_Änderungsmail_ist_Ja_und_Mail-TWA_ist_Ja": {
+              "type": "If",
+              "expression": {
+                "and": [
+                  {
+                    "equals": [
+                      "@variables('varElement')?['Aenderungsmail']?['Value']",
+                      "Ja"
+                    ]
+                  },
+                  {
+                    "equals": [
+                      "@variables('varElement')?['Mail_TWA']?['Value']",
+                      "Ja"
+                    ]
+                  }
+                ]
+              },
+              "actions": {
+                "E-Mail_senden_-_an_z269343_1": {
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_office365",
+                      "operationId": "SendEmailV2",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_office365"
+                    },
+                    "parameters": {
+                      "emailMessage/To": "@if(empty(parameters('BS-BF Testmodus-Empfänger (bsbf_TestmodusEmpfaenger)')), if(empty(concat(if(empty(parameters('BS-BF Empfängerzuordnung (bsbf_EmpfaengerZuordnung)')?['buero\\z269343']), '', concat(parameters('BS-BF Empfängerzuordnung (bsbf_EmpfaengerZuordnung)')?['buero\\z269343'], ';')), if(empty(parameters('BS-BF Empfängerzuordnung (bsbf_EmpfaengerZuordnung)')?['buero\\z193948']), '', concat(parameters('BS-BF Empfängerzuordnung (bsbf_EmpfaengerZuordnung)')?['buero\\z193948'], ';')))), parameters('BS-BF Ersatzempfänger (bsbf_Ersatzempfaenger)'), concat(if(empty(parameters('BS-BF Empfängerzuordnung (bsbf_EmpfaengerZuordnung)')?['buero\\z269343']), '', concat(parameters('BS-BF Empfängerzuordnung (bsbf_EmpfaengerZuordnung)')?['buero\\z269343'], ';')), if(empty(parameters('BS-BF Empfängerzuordnung (bsbf_EmpfaengerZuordnung)')?['buero\\z193948']), '', concat(parameters('BS-BF Empfängerzuordnung (bsbf_EmpfaengerZuordnung)')?['buero\\z193948'], ';')))), parameters('BS-BF Testmodus-Empfänger (bsbf_TestmodusEmpfaenger)'))",
+                      "emailMessage/Subject": "@{if(empty(parameters('BS-BF Testmodus-Empfänger (bsbf_TestmodusEmpfaenger)')), '', '[TEST] ')}*** CC-Info ***  {@{variables('varElement')?['Title']}} SM",
+                      "emailMessage/Body": "@{if(empty(parameters('BS-BF Testmodus-Empfänger (bsbf_TestmodusEmpfaenger)')), '', concat('<p style=\"background:#fff3cd;padding:6px;border:1px solid #e0c36c\">TESTMODUS – Empfänger im Echtbetrieb: An: ', concat(if(empty(parameters('BS-BF Empfängerzuordnung (bsbf_EmpfaengerZuordnung)')?['buero\\z269343']), '', concat(parameters('BS-BF Empfängerzuordnung (bsbf_EmpfaengerZuordnung)')?['buero\\z269343'], ';')), if(empty(parameters('BS-BF Empfängerzuordnung (bsbf_EmpfaengerZuordnung)')?['buero\\z193948']), '', concat(parameters('BS-BF Empfängerzuordnung (bsbf_EmpfaengerZuordnung)')?['buero\\z193948'], ';'))), ' | Cc: ', '', '</p>'))}<p style=\"FONT-SIZE: 12pt\"><span id=\"NWRTEReference1\" style=\"FONT-SIZE: 18pt\"><span id=\"NWRTEReference2\"><span id=\"NWRTEReference1\"><span style=\"FONT-SIZE: 12px\"><A href=\"@{variables('varElement')?['{Link}']}\" nw=\"true\" style=\"text-decoration:underline; color: blue\">Link zur Info</A></span></span><br style=\"FONT-SIZE: 12px\"></span></span><span style=\"TEXT-DECORATION: underline; COLOR: #e36c09\"><span><strong><span style=\"FONT-SIZE: 18pt\"><span style=\"FONT-SIZE: 18px\"><span style=\"FONT-SIZE: 18px\"><span><span><span id=\"NWRTEReference2\">@{variables('varElement')?['Title']}</span></span></span></span></span></span></strong></span></span></p><p style=\"FONT-SIZE: 10pt\"><span><span id=\"NWRTEReference3\"><span style=\"FONT-SIZE: 14px; COLOR: #e36c09\"><span style=\"FONT-SIZE: 14px\"><strong><span id=\"NWRTEReference1\">@{variables('varElement')?['Detail_x002d_Info']}</span></strong></span></span></span></span></p><p style=\"FONT-SIZE: 10pt\"><span><span id=\"NWRTEReference6\"><span id=\"NWRTEReference2\">Betrifft: @{join(xpath(xml(json(concat('{\"r\":{\"v\":', string(coalesce(variables('varElement')?['Server'], createArray())), '}}'))), '/r/v/Value/text()'), ', ')}</span></span></span></p><p style=\"FONT-SIZE: 10pt\"><span><span><span>Datum:&nbsp;<span id=\"NWRTEReference1\">@{if(empty(variables('varElement')?['Datum']), '', formatDateTime(convertFromUtc(variables('varElement')?['Datum'], 'W. Europe Standard Time'), 'dd.MM.yyyy HH:mm'))}</span>&nbsp;</span></span></span></p><p><span><span><span>Geändert&nbsp;am&nbsp;<span id=\"NWRTEReference3\">@{if(empty(variables('varElement')?['Modified']), '', formatDateTime(convertFromUtc(variables('varElement')?['Modified'], 'W. Europe Standard Time'), 'dd.MM.yyyy HH:mm'))}</span>&nbsp;von&nbsp;<span id=\"NWRTEReference1\"><strong>@{triggerBody()?['Editor']?['DisplayName']}</strong></span></span></span></span><span><span><span><span>&nbsp;</span></span></span></span></p>",
+                      "emailMessage/Importance": "Normal"
+                    },
+                    "authentication": "@parameters('$authentication')"
+                  },
+                  "description": "Original-Empfänger: An=buero\\z269343, buero\\z193948; Cc=-",
+                  "runAfter": {}
+                }
+              },
+              "description": "Original: (Feld[Aenderungsmail:Choice] Equal \"Ja\" UND Feld[Mail_TWA:Choice] Equal \"Ja\")",
+              "runAfter": {
+                "Bedingung_-_Änderungsmail_ist_Ja_und_Mail-BT_ist_Ja": [
+                  "Succeeded"
+                ]
+              }
+            },
+            "Bedingung_-_Änderungsmail_ist_Ja_und_Mail-CORE_ist_Ja": {
+              "type": "If",
+              "expression": {
+                "and": [
+                  {
+                    "equals": [
+                      "@variables('varElement')?['Aenderungsmail']?['Value']",
+                      "Ja"
+                    ]
+                  },
+                  {
+                    "equals": [
+                      "@variables('varElement')?['MailCORE']?['Value']",
+                      "Ja"
+                    ]
+                  }
+                ]
+              },
+              "actions": {
+                "E-Mail_senden_-_an_SP-Gruppe_TE-BN-BF-BT-Z-CORE-Team_Mail": {
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_office365",
+                      "operationId": "SendEmailV2",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_office365"
+                    },
+                    "parameters": {
+                      "emailMessage/To": "@if(empty(parameters('BS-BF Testmodus-Empfänger (bsbf_TestmodusEmpfaenger)')), if(empty(if(empty(join(xpath(xml(json(concat('{\"r\":{\"v\":', string(coalesce(body('SharePoint-Gruppe_abrufen_-_TE-BN-BF-BT-Z-CORE-Team_Mail')?['value'], createArray())), '}}'))), '/r/v/Email/text()'), ';')), '', concat(join(xpath(xml(json(concat('{\"r\":{\"v\":', string(coalesce(body('SharePoint-Gruppe_abrufen_-_TE-BN-BF-BT-Z-CORE-Team_Mail')?['value'], createArray())), '}}'))), '/r/v/Email/text()'), ';'), ';'))), parameters('BS-BF Ersatzempfänger (bsbf_Ersatzempfaenger)'), if(empty(join(xpath(xml(json(concat('{\"r\":{\"v\":', string(coalesce(body('SharePoint-Gruppe_abrufen_-_TE-BN-BF-BT-Z-CORE-Team_Mail')?['value'], createArray())), '}}'))), '/r/v/Email/text()'), ';')), '', concat(join(xpath(xml(json(concat('{\"r\":{\"v\":', string(coalesce(body('SharePoint-Gruppe_abrufen_-_TE-BN-BF-BT-Z-CORE-Team_Mail')?['value'], createArray())), '}}'))), '/r/v/Email/text()'), ';'), ';'))), parameters('BS-BF Testmodus-Empfänger (bsbf_TestmodusEmpfaenger)'))",
+                      "emailMessage/Subject": "@{if(empty(parameters('BS-BF Testmodus-Empfänger (bsbf_TestmodusEmpfaenger)')), '', '[TEST] ')}*** CC-Info ***  {@{variables('varElement')?['Title']}} CORE-Team",
+                      "emailMessage/Body": "@{if(empty(parameters('BS-BF Testmodus-Empfänger (bsbf_TestmodusEmpfaenger)')), '', concat('<p style=\"background:#fff3cd;padding:6px;border:1px solid #e0c36c\">TESTMODUS – Empfänger im Echtbetrieb: An: ', if(empty(join(xpath(xml(json(concat('{\"r\":{\"v\":', string(coalesce(body('SharePoint-Gruppe_abrufen_-_TE-BN-BF-BT-Z-CORE-Team_Mail')?['value'], createArray())), '}}'))), '/r/v/Email/text()'), ';')), '', concat(join(xpath(xml(json(concat('{\"r\":{\"v\":', string(coalesce(body('SharePoint-Gruppe_abrufen_-_TE-BN-BF-BT-Z-CORE-Team_Mail')?['value'], createArray())), '}}'))), '/r/v/Email/text()'), ';'), ';')), ' | Cc: ', '', '</p>'))}<p style=\"font-size: 12pt;\"><span id=\"NWRTEReference1\" style=\"font-size: 18pt;\"><span id=\"NWRTEReference2\"><span id=\"NWRTEReference1\"><span style=\"font-size: 12px;\"><A href=\"@{variables('varElement')?['{Link}']}\" nw=\"true\" style=\"color: blue; text-decoration: underline;\">Link zur Info</A></span></span><br style=\"font-size: 12px;\"></span></span><span style=\"color: rgb(227, 108, 9); text-decoration: underline;\"><span><strong><span style=\"font-size: 18pt;\"><span style=\"font-size: 18px;\"><span style=\"font-size: 18px;\"><span><span>@{variables('varElement')?['Title']}</span></span></span></span></span></strong></span></span></p><p style=\"font-size: 10pt;\"><span><span id=\"NWRTEReference3\"><span style=\"color: rgb(227, 108, 9); font-size: 14px;\"><span style=\"font-size: 14px;\"><strong><span id=\"NWRTEReference1\">@{variables('varElement')?['Detail_x002d_Info']}</span></strong></span></span></span></span></p><p style=\"font-size: 10pt;\"><span><span id=\"NWRTEReference6\"><span id=\"NWRTEReference2\">Betrifft: @{join(xpath(xml(json(concat('{\"r\":{\"v\":', string(coalesce(variables('varElement')?['Server'], createArray())), '}}'))), '/r/v/Value/text()'), ', ')}</span></span></span></p><p style=\"font-size: 10pt;\"><span><span><span>Datum:&nbsp;<span id=\"NWRTEReference1\">@{if(empty(variables('varElement')?['Datum']), '', formatDateTime(convertFromUtc(variables('varElement')?['Datum'], 'W. Europe Standard Time'), 'dd.MM.yyyy HH:mm'))}</span>&nbsp;</span></span></span></p><p><span><span><span>Geändert&nbsp;am&nbsp;<span id=\"NWRTEReference3\">@{if(empty(variables('varElement')?['Modified']), '', formatDateTime(convertFromUtc(variables('varElement')?['Modified'], 'W. Europe Standard Time'), 'dd.MM.yyyy HH:mm'))}</span>&nbsp;von&nbsp;<span id=\"NWRTEReference1\">@{triggerBody()?['Editor']?['DisplayName']}</span></span></span></span><span><span><span><span>&nbsp;</span></span></span></span></p>",
+                      "emailMessage/Importance": "Normal"
+                    },
+                    "authentication": "@parameters('$authentication')"
+                  },
+                  "description": "Original-Empfänger: An=SP-Gruppe TE-BN-BF-BT-Z-CORE-Team_Mail; Cc=-",
+                  "runAfter": {}
+                }
+              },
+              "description": "Original: (Feld[Aenderungsmail:Choice] Equal \"Ja\" UND Feld[MailCORE:Choice] Equal \"Ja\")",
+              "runAfter": {
+                "Bedingung_-_Änderungsmail_ist_Ja_und_Mail-TWA_ist_Ja": [
+                  "Succeeded"
+                ]
+              }
+            },
+            "Bedingung_-_Änderungsmail_ist_Ja_und_Mail-APP_ist_Ja": {
+              "type": "If",
+              "expression": {
+                "and": [
+                  {
+                    "equals": [
+                      "@variables('varElement')?['Aenderungsmail']?['Value']",
+                      "Ja"
+                    ]
+                  },
+                  {
+                    "equals": [
+                      "@variables('varElement')?['MailAPP']?['Value']",
+                      "Ja"
+                    ]
+                  }
+                ]
+              },
+              "actions": {
+                "E-Mail_senden_-_an_SP-Gruppe_TE-BN-BF-BT-Z-App-Team_Mail": {
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_office365",
+                      "operationId": "SendEmailV2",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_office365"
+                    },
+                    "parameters": {
+                      "emailMessage/To": "@if(empty(parameters('BS-BF Testmodus-Empfänger (bsbf_TestmodusEmpfaenger)')), if(empty(if(empty(join(xpath(xml(json(concat('{\"r\":{\"v\":', string(coalesce(body('SharePoint-Gruppe_abrufen_-_TE-BN-BF-BT-Z-App-Team_Mail')?['value'], createArray())), '}}'))), '/r/v/Email/text()'), ';')), '', concat(join(xpath(xml(json(concat('{\"r\":{\"v\":', string(coalesce(body('SharePoint-Gruppe_abrufen_-_TE-BN-BF-BT-Z-App-Team_Mail')?['value'], createArray())), '}}'))), '/r/v/Email/text()'), ';'), ';'))), parameters('BS-BF Ersatzempfänger (bsbf_Ersatzempfaenger)'), if(empty(join(xpath(xml(json(concat('{\"r\":{\"v\":', string(coalesce(body('SharePoint-Gruppe_abrufen_-_TE-BN-BF-BT-Z-App-Team_Mail')?['value'], createArray())), '}}'))), '/r/v/Email/text()'), ';')), '', concat(join(xpath(xml(json(concat('{\"r\":{\"v\":', string(coalesce(body('SharePoint-Gruppe_abrufen_-_TE-BN-BF-BT-Z-App-Team_Mail')?['value'], createArray())), '}}'))), '/r/v/Email/text()'), ';'), ';'))), parameters('BS-BF Testmodus-Empfänger (bsbf_TestmodusEmpfaenger)'))",
+                      "emailMessage/Subject": "@{if(empty(parameters('BS-BF Testmodus-Empfänger (bsbf_TestmodusEmpfaenger)')), '', '[TEST] ')}*** CC-Info ***  {@{variables('varElement')?['Title']}} APP-Team",
+                      "emailMessage/Body": "@{if(empty(parameters('BS-BF Testmodus-Empfänger (bsbf_TestmodusEmpfaenger)')), '', concat('<p style=\"background:#fff3cd;padding:6px;border:1px solid #e0c36c\">TESTMODUS – Empfänger im Echtbetrieb: An: ', if(empty(join(xpath(xml(json(concat('{\"r\":{\"v\":', string(coalesce(body('SharePoint-Gruppe_abrufen_-_TE-BN-BF-BT-Z-App-Team_Mail')?['value'], createArray())), '}}'))), '/r/v/Email/text()'), ';')), '', concat(join(xpath(xml(json(concat('{\"r\":{\"v\":', string(coalesce(body('SharePoint-Gruppe_abrufen_-_TE-BN-BF-BT-Z-App-Team_Mail')?['value'], createArray())), '}}'))), '/r/v/Email/text()'), ';'), ';')), ' | Cc: ', '', '</p>'))}<p style=\"font-size: 12pt;\"><span id=\"NWRTEReference1\" style=\"font-size: 18pt;\"><span id=\"NWRTEReference2\"><span id=\"NWRTEReference1\"><span style=\"font-size: 12px;\"><A href=\"@{variables('varElement')?['{Link}']}\" nw=\"true\" style=\"color: blue; text-decoration: underline;\">Link zur Info</A></span></span><br style=\"font-size: 12px;\"></span></span><span style=\"color: rgb(227, 108, 9); text-decoration: underline;\"><span><strong><span style=\"font-size: 18pt;\"><span style=\"font-size: 18px;\"><span style=\"font-size: 18px;\"><span><span>@{variables('varElement')?['Title']}</span></span></span></span></span></strong></span></span></p><p style=\"font-size: 10pt;\"><span><span id=\"NWRTEReference3\"><span style=\"color: rgb(227, 108, 9); font-size: 14px;\"><span style=\"font-size: 14px;\"><strong><span id=\"NWRTEReference1\">@{variables('varElement')?['Detail_x002d_Info']}</span></strong></span></span></span></span></p><p style=\"font-size: 10pt;\"><span><span id=\"NWRTEReference6\"><span id=\"NWRTEReference2\">Betrifft: @{join(xpath(xml(json(concat('{\"r\":{\"v\":', string(coalesce(variables('varElement')?['Server'], createArray())), '}}'))), '/r/v/Value/text()'), ', ')}</span></span></span></p><p style=\"font-size: 10pt;\"><span><span><span>Datum:&nbsp;<span id=\"NWRTEReference1\">@{if(empty(variables('varElement')?['Datum']), '', formatDateTime(convertFromUtc(variables('varElement')?['Datum'], 'W. Europe Standard Time'), 'dd.MM.yyyy HH:mm'))}</span>&nbsp;</span></span></span></p><p><span><span><span>Geändert&nbsp;am&nbsp;<span id=\"NWRTEReference3\">@{if(empty(variables('varElement')?['Modified']), '', formatDateTime(convertFromUtc(variables('varElement')?['Modified'], 'W. Europe Standard Time'), 'dd.MM.yyyy HH:mm'))}</span>&nbsp;von&nbsp;<span id=\"NWRTEReference1\">@{triggerBody()?['Editor']?['DisplayName']}</span></span></span></span><span><span><span><span>&nbsp;</span></span></span></span></p>",
+                      "emailMessage/Importance": "Normal"
+                    },
+                    "authentication": "@parameters('$authentication')"
+                  },
+                  "description": "Original-Empfänger: An=SP-Gruppe TE-BN-BF-BT-Z-App-Team_Mail; Cc=-",
+                  "runAfter": {}
+                }
+              },
+              "description": "Original: (Feld[Aenderungsmail:Choice] Equal \"Ja\" UND Feld[MailAPP:Choice] Equal \"Ja\")",
+              "runAfter": {
+                "Bedingung_-_Änderungsmail_ist_Ja_und_Mail-CORE_ist_Ja": [
+                  "Succeeded"
+                ]
+              }
+            },
+            "Bedingung_-_Änderungsmail_ist_Ja_und_Mail-VCC_ist_Ja": {
+              "type": "If",
+              "expression": {
+                "and": [
+                  {
+                    "equals": [
+                      "@variables('varElement')?['Aenderungsmail']?['Value']",
+                      "Ja"
+                    ]
+                  },
+                  {
+                    "equals": [
+                      "@variables('varElement')?['MailVCC']?['Value']",
+                      "Ja"
+                    ]
+                  }
+                ]
+              },
+              "actions": {
+                "E-Mail_senden_-_an_SP-Gruppe_TE-BN-BF-BT-Z-VCC-Team_Mail": {
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_office365",
+                      "operationId": "SendEmailV2",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_office365"
+                    },
+                    "parameters": {
+                      "emailMessage/To": "@if(empty(parameters('BS-BF Testmodus-Empfänger (bsbf_TestmodusEmpfaenger)')), if(empty(if(empty(join(xpath(xml(json(concat('{\"r\":{\"v\":', string(coalesce(body('SharePoint-Gruppe_abrufen_-_TE-BN-BF-BT-Z-VCC-Team_Mail')?['value'], createArray())), '}}'))), '/r/v/Email/text()'), ';')), '', concat(join(xpath(xml(json(concat('{\"r\":{\"v\":', string(coalesce(body('SharePoint-Gruppe_abrufen_-_TE-BN-BF-BT-Z-VCC-Team_Mail')?['value'], createArray())), '}}'))), '/r/v/Email/text()'), ';'), ';'))), parameters('BS-BF Ersatzempfänger (bsbf_Ersatzempfaenger)'), if(empty(join(xpath(xml(json(concat('{\"r\":{\"v\":', string(coalesce(body('SharePoint-Gruppe_abrufen_-_TE-BN-BF-BT-Z-VCC-Team_Mail')?['value'], createArray())), '}}'))), '/r/v/Email/text()'), ';')), '', concat(join(xpath(xml(json(concat('{\"r\":{\"v\":', string(coalesce(body('SharePoint-Gruppe_abrufen_-_TE-BN-BF-BT-Z-VCC-Team_Mail')?['value'], createArray())), '}}'))), '/r/v/Email/text()'), ';'), ';'))), parameters('BS-BF Testmodus-Empfänger (bsbf_TestmodusEmpfaenger)'))",
+                      "emailMessage/Subject": "@{if(empty(parameters('BS-BF Testmodus-Empfänger (bsbf_TestmodusEmpfaenger)')), '', '[TEST] ')}*** CC-Info ***  {@{variables('varElement')?['Title']}} VCC-Team",
+                      "emailMessage/Body": "@{if(empty(parameters('BS-BF Testmodus-Empfänger (bsbf_TestmodusEmpfaenger)')), '', concat('<p style=\"background:#fff3cd;padding:6px;border:1px solid #e0c36c\">TESTMODUS – Empfänger im Echtbetrieb: An: ', if(empty(join(xpath(xml(json(concat('{\"r\":{\"v\":', string(coalesce(body('SharePoint-Gruppe_abrufen_-_TE-BN-BF-BT-Z-VCC-Team_Mail')?['value'], createArray())), '}}'))), '/r/v/Email/text()'), ';')), '', concat(join(xpath(xml(json(concat('{\"r\":{\"v\":', string(coalesce(body('SharePoint-Gruppe_abrufen_-_TE-BN-BF-BT-Z-VCC-Team_Mail')?['value'], createArray())), '}}'))), '/r/v/Email/text()'), ';'), ';')), ' | Cc: ', '', '</p>'))}<p style=\"font-size: 12pt;\"><span id=\"NWRTEReference1\" style=\"font-size: 18pt;\"><span id=\"NWRTEReference2\"><span id=\"NWRTEReference1\"><span style=\"font-size: 12px;\"><A href=\"@{variables('varElement')?['{Link}']}\" nw=\"true\" style=\"color: blue; text-decoration: underline;\">Link zur Info</A></span></span><br style=\"font-size: 12px;\"></span></span><span style=\"color: rgb(227, 108, 9); text-decoration: underline;\"><span><strong><span style=\"font-size: 18pt;\"><span style=\"font-size: 18px;\"><span style=\"font-size: 18px;\"><span><span>@{variables('varElement')?['Title']}</span></span></span></span></span></strong></span></span></p><p style=\"font-size: 10pt;\"><span><span id=\"NWRTEReference3\"><span style=\"color: rgb(227, 108, 9); font-size: 14px;\"><span style=\"font-size: 14px;\"><strong><span id=\"NWRTEReference1\">@{variables('varElement')?['Detail_x002d_Info']}</span></strong></span></span></span></span></p><p style=\"font-size: 10pt;\"><span><span id=\"NWRTEReference6\"><span id=\"NWRTEReference2\">Betrifft: @{join(xpath(xml(json(concat('{\"r\":{\"v\":', string(coalesce(variables('varElement')?['Server'], createArray())), '}}'))), '/r/v/Value/text()'), ', ')}</span></span></span></p><p style=\"font-size: 10pt;\"><span><span><span>Datum:&nbsp;<span id=\"NWRTEReference1\">@{if(empty(variables('varElement')?['Datum']), '', formatDateTime(convertFromUtc(variables('varElement')?['Datum'], 'W. Europe Standard Time'), 'dd.MM.yyyy HH:mm'))}</span>&nbsp;</span></span></span></p><p><span><span><span>Geändert&nbsp;am&nbsp;<span id=\"NWRTEReference3\">@{if(empty(variables('varElement')?['Modified']), '', formatDateTime(convertFromUtc(variables('varElement')?['Modified'], 'W. Europe Standard Time'), 'dd.MM.yyyy HH:mm'))}</span>&nbsp;von&nbsp;<span id=\"NWRTEReference1\">@{triggerBody()?['Editor']?['DisplayName']}</span></span></span></span><span><span><span><span>&nbsp;</span></span></span></span></p>",
+                      "emailMessage/Importance": "Normal"
+                    },
+                    "authentication": "@parameters('$authentication')"
+                  },
+                  "description": "Original-Empfänger: An=SP-Gruppe TE-BN-BF-BT-Z-VCC-Team_Mail; Cc=-",
+                  "runAfter": {}
+                }
+              },
+              "description": "Original: (Feld[Aenderungsmail:Choice] Equal \"Ja\" UND Feld[MailVCC:Choice] Equal \"Ja\")",
+              "runAfter": {
+                "Bedingung_-_Änderungsmail_ist_Ja_und_Mail-APP_ist_Ja": [
+                  "Succeeded"
+                ]
+              }
+            },
+            "Bedingung_-_Änderungsmail_ist_Ja_und_Mail-CMN_ist_Ja": {
+              "type": "If",
+              "expression": {
+                "and": [
+                  {
+                    "equals": [
+                      "@variables('varElement')?['Aenderungsmail']?['Value']",
+                      "Ja"
+                    ]
+                  },
+                  {
+                    "equals": [
+                      "@variables('varElement')?['MailCMN']?['Value']",
+                      "Ja"
+                    ]
+                  }
+                ]
+              },
+              "actions": {
+                "E-Mail_senden_-_an_SP-Gruppe_TE-BN-BF-BT-CMN_Mail": {
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_office365",
+                      "operationId": "SendEmailV2",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_office365"
+                    },
+                    "parameters": {
+                      "emailMessage/To": "@if(empty(parameters('BS-BF Testmodus-Empfänger (bsbf_TestmodusEmpfaenger)')), if(empty(if(empty(join(xpath(xml(json(concat('{\"r\":{\"v\":', string(coalesce(body('SharePoint-Gruppe_abrufen_-_TE-BN-BF-BT-CMN_Mail')?['value'], createArray())), '}}'))), '/r/v/Email/text()'), ';')), '', concat(join(xpath(xml(json(concat('{\"r\":{\"v\":', string(coalesce(body('SharePoint-Gruppe_abrufen_-_TE-BN-BF-BT-CMN_Mail')?['value'], createArray())), '}}'))), '/r/v/Email/text()'), ';'), ';'))), parameters('BS-BF Ersatzempfänger (bsbf_Ersatzempfaenger)'), if(empty(join(xpath(xml(json(concat('{\"r\":{\"v\":', string(coalesce(body('SharePoint-Gruppe_abrufen_-_TE-BN-BF-BT-CMN_Mail')?['value'], createArray())), '}}'))), '/r/v/Email/text()'), ';')), '', concat(join(xpath(xml(json(concat('{\"r\":{\"v\":', string(coalesce(body('SharePoint-Gruppe_abrufen_-_TE-BN-BF-BT-CMN_Mail')?['value'], createArray())), '}}'))), '/r/v/Email/text()'), ';'), ';'))), parameters('BS-BF Testmodus-Empfänger (bsbf_TestmodusEmpfaenger)'))",
+                      "emailMessage/Cc": "@if(empty(parameters('BS-BF Testmodus-Empfänger (bsbf_TestmodusEmpfaenger)')), if(empty(join(xpath(xml(json(concat('{\"r\":{\"v\":', string(coalesce(body('SharePoint-Gruppe_abrufen_-_TE-BN-BF-BT-CMN_Mail_cc')?['value'], createArray())), '}}'))), '/r/v/Email/text()'), ';')), '', concat(join(xpath(xml(json(concat('{\"r\":{\"v\":', string(coalesce(body('SharePoint-Gruppe_abrufen_-_TE-BN-BF-BT-CMN_Mail_cc')?['value'], createArray())), '}}'))), '/r/v/Email/text()'), ';'), ';')), '')",
+                      "emailMessage/Subject": "@{if(empty(parameters('BS-BF Testmodus-Empfänger (bsbf_TestmodusEmpfaenger)')), '', '[TEST] ')}Windows-Update auf Voxtron Server",
+                      "emailMessage/Body": "@{if(empty(parameters('BS-BF Testmodus-Empfänger (bsbf_TestmodusEmpfaenger)')), '', concat('<p style=\"background:#fff3cd;padding:6px;border:1px solid #e0c36c\">TESTMODUS – Empfänger im Echtbetrieb: An: ', if(empty(join(xpath(xml(json(concat('{\"r\":{\"v\":', string(coalesce(body('SharePoint-Gruppe_abrufen_-_TE-BN-BF-BT-CMN_Mail')?['value'], createArray())), '}}'))), '/r/v/Email/text()'), ';')), '', concat(join(xpath(xml(json(concat('{\"r\":{\"v\":', string(coalesce(body('SharePoint-Gruppe_abrufen_-_TE-BN-BF-BT-CMN_Mail')?['value'], createArray())), '}}'))), '/r/v/Email/text()'), ';'), ';')), ' | Cc: ', if(empty(join(xpath(xml(json(concat('{\"r\":{\"v\":', string(coalesce(body('SharePoint-Gruppe_abrufen_-_TE-BN-BF-BT-CMN_Mail_cc')?['value'], createArray())), '}}'))), '/r/v/Email/text()'), ';')), '', concat(join(xpath(xml(json(concat('{\"r\":{\"v\":', string(coalesce(body('SharePoint-Gruppe_abrufen_-_TE-BN-BF-BT-CMN_Mail_cc')?['value'], createArray())), '}}'))), '/r/v/Email/text()'), ';'), ';')), '</p>'))}<p>Sg. Kollegen!<span style=\"background-color: transparent;\">&nbsp;</span></p><p><strong>Am&nbsp;<span id=\"NWRTEReference3\">@{if(empty(variables('varElement')?['Datum']), '', formatDateTime(convertFromUtc(variables('varElement')?['Datum'], 'W. Europe Standard Time'), 'dd.MM.yyyy HH:mm'))}</span>&nbsp;– 04:00 findet wieder ein Windows Update auf den Voxtron Servern lt. CMN statt</strong>.</p><p><span style=\"text-decoration: underline solid rgb(255, 0, 0); color: rgb(255, 0, 0);\" rtenodeid=\"3\"><strong rtenodeid=\"12\" style=\"text-decoration: none solid rgb(255, 0, 0);\">Zusatzinfo</strong></span><span style=\"color: rgb(255, 0, 0); text-decoration: none solid rgb(255, 0, 0);\">:&nbsp;&nbsp;</span><span id=\"NWRTEReference1\" rtenodeid=\"13\" style=\"color: rgb(255, 0, 0); text-decoration: none solid rgb(255, 0, 0);\">@{variables('varElement')?['Detail_x002d_Info']}</span><br rtenodeid=\"16\"><br>Folgende Systeme werden lt.<strong> CMN BK-2025-0577</strong>&nbsp;<strong>in diesem Zeitraum </strong><strong>zeitweise </strong><strong>nicht erreichbar sein</strong> <br>bzw. nur eingeschränkt über die Abwurf-Tasten am Apparat erreichbar sein.<strong></strong><br><br>&nbsp;<span id=\"NWRTEReference1\" rtenodeid=\"2\"><strong>@{join(xpath(xml(json(concat('{\"r\":{\"v\":', string(coalesce(variables('varElement')?['Server'], createArray())), '}}'))), '/r/v/Value/text()'), ', ')}</strong></span><br><br>Damit eine höhere Ausfallsicherheit gewährleistet werden kann, werden ab 01:00 Uhr Backups durchgeführt, welche jedoch bewirken, dass das Callcenter kurz nicht erreichbar sein wird.<br> Nach dem Backup werden die Updates installiert, wobei dann ab ca. 02:00 nochmals mit Ausfällen durch den Neustart der Server zu rechnen ist.</p><p>Bitte beachten, dass auch Windows Updates am Arbeitsplatz-PC anstehen. (Softwarecenter)<br> Bitte diese im Vorfeld durchzuführen.<br></p><p><span><span><span>Geändert&nbsp;am&nbsp;<span id=\"NWRTEReference3\">@{if(empty(variables('varElement')?['Modified']), '', formatDateTime(convertFromUtc(variables('varElement')?['Modified'], 'W. Europe Standard Time'), 'dd.MM.yyyy HH:mm'))}</span>&nbsp;von&nbsp;<span id=\"NWRTEReference1\"><strong>@{triggerBody()?['Editor']?['DisplayName']}</strong></span></span></span></span><span><span><span><span>&nbsp;</span></span></span></span></p>",
+                      "emailMessage/Importance": "Normal"
+                    },
+                    "authentication": "@parameters('$authentication')"
+                  },
+                  "description": "Original-Empfänger: An=SP-Gruppe TE-BN-BF-BT-CMN_Mail; Cc=SP-Gruppe TE-BN-BF-BT-CMN_Mail_cc",
+                  "runAfter": {}
+                }
+              },
+              "description": "Original: (Feld[Aenderungsmail:Choice] Equal \"Ja\" UND Feld[MailCMN:Choice] Equal \"Ja\")",
+              "runAfter": {
+                "Bedingung_-_Änderungsmail_ist_Ja_und_Mail-VCC_ist_Ja": [
+                  "Succeeded"
+                ]
+              }
+            },
+            "Element_aktualisieren_-_Änderungsmail_Mail-BT_Mail-CORE_Mail-APP_Mail-VCC_Mail-T": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_sharepointonline",
+                  "operationId": "PatchItem",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline"
+                },
+                "parameters": {
+                  "dataset": "@parameters('BS-BF Web BT-TS URL (bsbf_Web_BT_TS)')",
+                  "item/Aenderungsmail/Value": "Nein",
+                  "item/MailBT/Value": "Nein",
+                  "item/MailCORE/Value": "Nein",
+                  "item/MailAPP/Value": "Nein",
+                  "item/MailVCC/Value": "Nein",
+                  "item/Mail_TWA/Value": "Nein",
+                  "item/MailCMN/Value": "Nein",
+                  "item/Title": "@variables('varElement')?['Title']",
+                  "item/Ansprechpartner/Id": "@variables('varElement')?['Ansprechpartner']?['Id']",
+                  "item/Detail_x002d_Info": "@variables('varElement')?['Detail_x002d_Info']",
+                  "item/Server": "@variables('varElement')?['Server']",
+                  "item/Datum": "@variables('varElement')?['Datum']",
+                  "table": "@parameters('BS-BF Liste BT-TS - CC_Info (bsbf_Liste_BT_TS_CC_Info)')",
+                  "id": "@variables('varElement')?['ID']"
+                },
+                "authentication": "@parameters('$authentication')"
+              },
+              "description": "Felder: Aenderungsmail, MailBT, MailCORE, MailAPP, MailVCC, Mail_TWA, MailCMN",
+              "runAfter": {
+                "Bedingung_-_Änderungsmail_ist_Ja_und_Mail-CMN_ist_Ja": [
+                  "Succeeded"
+                ]
+              }
+            },
+            "Elementdaten_nachführen_-_Änderungsmail_Mail-BT_Mail-CORE_Mail-APP_Mail-VCC_Mail": {
+              "type": "SetVariable",
+              "inputs": {
+                "name": "varElement",
+                "value": "@body('Element_aktualisieren_-_Änderungsmail_Mail-BT_Mail-CORE_Mail-APP_Mail-VCC_Mail-T')"
+              },
+              "runAfter": {
+                "Element_aktualisieren_-_Änderungsmail_Mail-BT_Mail-CORE_Mail-APP_Mail-VCC_Mail-T": [
+                  "Succeeded"
+                ]
+              }
+            }
+          },
+          "description": "Fachlicher Ablauf, umgesetzt aus Nintex-Workflow „WF_CC-Info_Mail-Ändern“.",
+          "runAfter": {
+            "Variablen_initialisieren": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Fehler_-_Behandlung": {
+          "type": "Scope",
+          "runAfter": {
+            "Versuch_-_Hauptablauf": [
+              "Failed",
+              "TimedOut"
+            ]
+          },
+          "actions": {
+            "Bedingung_-_Fehler-Empfänger_hinterlegt": {
+              "type": "If",
+              "runAfter": {},
+              "expression": {
+                "and": [
+                  {
+                    "not": {
+                      "equals": [
+                        "@empty(parameters('BS-BF Fehler-Empfänger (bsbf_FehlerEmpfaenger)'))",
+                        true
+                      ]
+                    }
+                  }
+                ]
+              },
+              "actions": {
+                "Fehlermail_an_Administratoren_senden": {
+                  "type": "OpenApiConnection",
+                  "runAfter": {},
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_office365",
+                      "operationId": "SendEmailV2",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_office365"
+                    },
+                    "parameters": {
+                      "emailMessage/To": "@parameters('BS-BF Fehler-Empfänger (bsbf_FehlerEmpfaenger)')",
+                      "emailMessage/Subject": "Power Automate – Fehler im Flow @{workflow()?['tags']?['flowDisplayName']}",
+                      "emailMessage/Body": "<p>Der Flow <b>@{workflow()?['tags']?['flowDisplayName']}</b> ist fehlgeschlagen.</p><p>Zeitpunkt: @{formatDateTime(convertFromUtc(utcNow(), 'W. Europe Standard Time'), 'dd.MM.yyyy HH:mm:ss')}</p><p><a href=\"@{concat('https://make.powerautomate.com/environments/', workflow()?['tags']?['environmentName'], '/flows/', workflow()?['name'], '/runs/', workflow()?['run']?['name'])}\">Flow-Ausführung öffnen</a></p><p>Element: @{triggerBody()?['{Link}']}</p>",
+                      "emailMessage/Importance": "High"
+                    },
+                    "authentication": "@parameters('$authentication')"
+                  }
+                }
+              }
+            },
+            "Beenden_-_Fehlgeschlagen": {
+              "type": "Terminate",
+              "runAfter": {
+                "Bedingung_-_Fehler-Empfänger_hinterlegt": [
+                  "Succeeded",
+                  "Failed",
+                  "Skipped",
+                  "TimedOut"
+                ]
+              },
+              "inputs": {
+                "runStatus": "Failed",
+                "runError": {
+                  "code": "Fehler",
+                  "message": "Der Hauptablauf ist fehlgeschlagen."
+                }
+              }
+            }
+          },
+          "description": "Fehlerbehandlung (Try/Catch nach Microsoft-Empfehlung): Benachrichtigung und Lauf als fehlgeschlagen markieren."
+        }
+      },
+      "outputs": {}
+    },
+    "templateName": ""
+  },
+  "schemaVersion": "1.0.0.0"
+}

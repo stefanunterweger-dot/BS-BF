@@ -1,0 +1,13 @@
+<environmentvariabledefinition schemaname="bsbf_SiteCollectionUrl">
+  <description default="Adresse der Websitesammlung BS-BF in SharePoint Online, z. B. https://&lt;tenant&gt;.sharepoint.com/sites/BS-BF (ohne abschließenden Schrägstrich). Ersetzt in Mailtexten Links auf https://connect.oebb.at/sites/bs-bf.">
+    <label description="Adresse der Websitesammlung BS-BF in SharePoint Online, z. B. https://&lt;tenant&gt;.sharepoint.com/sites/BS-BF (ohne abschließenden Schrägstrich). Ersetzt in Mailtexten Links auf https://connect.oebb.at/sites/bs-bf." languagecode="1033" />
+  </description>
+  <displayname default="BS-BF SiteCollection-URL">
+    <label description="BS-BF SiteCollection-URL" languagecode="1033" />
+  </displayname>
+  <introducedversion>1.0.0.1</introducedversion>
+  <iscustomizable>1</iscustomizable>
+  <isrequired>1</isrequired>
+  <secretstore>0</secretstore>
+  <type>100000000</type>
+</environmentvariabledefinition>

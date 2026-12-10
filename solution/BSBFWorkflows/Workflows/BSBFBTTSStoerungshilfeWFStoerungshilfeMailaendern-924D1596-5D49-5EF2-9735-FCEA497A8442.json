@@ -1,0 +1,257 @@
+{
+  "properties": {
+    "connectionReferences": {
+      "shared_sharepointonline": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "bsbf_SharePointOnline"
+        },
+        "api": {
+          "name": "shared_sharepointonline"
+        }
+      },
+      "shared_office365": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "bsbf_Office365Outlook"
+        },
+        "api": {
+          "name": "shared_office365"
+        }
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        },
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        },
+        "BS-BF Dienstkonto E-Mail (bsbf_DienstkontoEMail)": {
+          "defaultValue": "",
+          "type": "String",
+          "metadata": {
+            "schemaName": "bsbf_DienstkontoEMail",
+            "description": "E-Mail-Adresse des Kontos, mit dem die SharePoint-Verbindung der Flows läuft. Änderungen dieses Kontos lösen die Änderungs-Flows nicht erneut aus (Schleifenschutz). Unbedingt setzen!"
+          }
+        },
+        "BS-BF Ersatzempfänger (bsbf_Ersatzempfaenger)": {
+          "defaultValue": "",
+          "type": "String",
+          "metadata": {
+            "schemaName": "bsbf_Ersatzempfaenger",
+            "description": "E-Mail-Adresse(n), durch ; getrennt. Erhält Mails, deren Empfängerliste nach der Umsetzung leer wäre (z. B. Konto in der Empfängerzuordnung ohne Adresse)."
+          }
+        },
+        "BS-BF Fehler-Empfänger (bsbf_FehlerEmpfaenger)": {
+          "defaultValue": "",
+          "type": "String",
+          "metadata": {
+            "schemaName": "bsbf_FehlerEmpfaenger",
+            "description": "E-Mail-Adresse(n), durch ; getrennt, für Fehlermeldungen der Flows. Leer = keine Fehlermail."
+          }
+        },
+        "BS-BF Liste BT-TS - Störungshilfe (bsbf_Liste_BT_TS_Stoerungshilfe)": {
+          "defaultValue": "Störungshilfe",
+          "type": "String",
+          "metadata": {
+            "schemaName": "bsbf_Liste_BT_TS_Stoerungshilfe",
+            "description": "Titel oder GUID der Liste „Störungshilfe“ im Web BT/TS (SharePoint Online). Standard: Titel wie in SharePoint 2016."
+          }
+        },
+        "BS-BF Testmodus-Empfänger (bsbf_TestmodusEmpfaenger)": {
+          "defaultValue": "",
+          "type": "String",
+          "metadata": {
+            "schemaName": "bsbf_TestmodusEmpfaenger",
+            "description": "Testmodus: Ist hier eine Adresse eingetragen, gehen ALLE Mails nur an diese Adresse (ohne Cc/Bcc, Betreff mit [TEST], echte Empfänger stehen im Mailtext). Für den Echtbetrieb leer lassen."
+          }
+        },
+        "BS-BF Web BT-TS URL (bsbf_Web_BT_TS)": {
+          "defaultValue": "",
+          "type": "String",
+          "metadata": {
+            "schemaName": "bsbf_Web_BT_TS",
+            "description": "Vollständige URL des Unterwebs BT/TS in SharePoint Online, z. B. https://<tenant>.sharepoint.com/sites/BS-BF/BT/TS"
+          }
+        }
+      },
+      "triggers": {
+        "Wenn_ein_Element_erstellt_oder_geändert_wird": {
+          "recurrence": {
+            "interval": 1,
+            "frequency": "Minute"
+          },
+          "splitOn": "@triggerOutputs()?['body/value']",
+          "type": "OpenApiConnection",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_sharepointonline",
+              "operationId": "GetOnUpdatedItems",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline"
+            },
+            "parameters": {
+              "dataset": "@parameters('BS-BF Web BT-TS URL (bsbf_Web_BT_TS)')",
+              "table": "@parameters('BS-BF Liste BT-TS - Störungshilfe (bsbf_Liste_BT_TS_Stoerungshilfe)')"
+            },
+            "authentication": "@parameters('$authentication')"
+          },
+          "conditions": [
+            {
+              "expression": "@not(equals(toLower(coalesce(triggerBody()?['Editor']?['Email'], '')), toLower(coalesce(parameters('BS-BF Dienstkonto E-Mail (bsbf_DienstkontoEMail)'), '-'))))"
+            },
+            {
+              "expression": "@not(equals(triggerBody()?['Created'], triggerBody()?['Modified']))"
+            }
+          ],
+          "description": "Änderungen durch das Dienstkonto der Flows lösen nicht erneut aus (Schleifenschutz). Nur bei Änderung (nicht bei Neuanlage), wie in SharePoint 2016."
+        }
+      },
+      "actions": {
+        "Versuch_-_Hauptablauf": {
+          "type": "Scope",
+          "actions": {
+            "SharePoint-Gruppe_abrufen_-_TE-BN-BF-BT-SZ-Team_Mail": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_sharepointonline",
+                  "operationId": "HttpRequest",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline"
+                },
+                "parameters": {
+                  "dataset": "@parameters('BS-BF Web BT-TS URL (bsbf_Web_BT_TS)')",
+                  "parameters/method": "GET",
+                  "parameters/uri": "_api/web/sitegroups/getbyname('TE-BN-BF-BT-SZ-Team_Mail')/users?$select=Email",
+                  "parameters/headers": {
+                    "Accept": "application/json;odata=nometadata"
+                  }
+                },
+                "authentication": "@parameters('$authentication')"
+              },
+              "description": "Ersetzt den Empfänger \"SharePoint-Gruppe TE-BN-BF-BT-SZ-Team_Mail\" aus SharePoint 2016. Fehlt die Gruppe, läuft der Flow ohne diese Empfänger weiter.",
+              "runAfter": {}
+            },
+            "Bedingung_-_Änderungsmail_ist_Ja": {
+              "type": "If",
+              "expression": {
+                "and": [
+                  {
+                    "equals": [
+                      "@triggerBody()?['Aenderungsmail']?['Value']",
+                      "Ja"
+                    ]
+                  }
+                ]
+              },
+              "actions": {
+                "E-Mail_senden_-_an_SP-Gruppe_TE-BN-BF-BT-SZ-Team_Mail": {
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_office365",
+                      "operationId": "SendEmailV2",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_office365"
+                    },
+                    "parameters": {
+                      "emailMessage/To": "@if(empty(parameters('BS-BF Testmodus-Empfänger (bsbf_TestmodusEmpfaenger)')), if(empty(if(empty(join(xpath(xml(json(concat('{\"r\":{\"v\":', string(coalesce(body('SharePoint-Gruppe_abrufen_-_TE-BN-BF-BT-SZ-Team_Mail')?['value'], createArray())), '}}'))), '/r/v/Email/text()'), ';')), '', concat(join(xpath(xml(json(concat('{\"r\":{\"v\":', string(coalesce(body('SharePoint-Gruppe_abrufen_-_TE-BN-BF-BT-SZ-Team_Mail')?['value'], createArray())), '}}'))), '/r/v/Email/text()'), ';'), ';'))), parameters('BS-BF Ersatzempfänger (bsbf_Ersatzempfaenger)'), if(empty(join(xpath(xml(json(concat('{\"r\":{\"v\":', string(coalesce(body('SharePoint-Gruppe_abrufen_-_TE-BN-BF-BT-SZ-Team_Mail')?['value'], createArray())), '}}'))), '/r/v/Email/text()'), ';')), '', concat(join(xpath(xml(json(concat('{\"r\":{\"v\":', string(coalesce(body('SharePoint-Gruppe_abrufen_-_TE-BN-BF-BT-SZ-Team_Mail')?['value'], createArray())), '}}'))), '/r/v/Email/text()'), ';'), ';'))), parameters('BS-BF Testmodus-Empfänger (bsbf_TestmodusEmpfaenger)'))",
+                      "emailMessage/Subject": "@{if(empty(parameters('BS-BF Testmodus-Empfänger (bsbf_TestmodusEmpfaenger)')), '', '[TEST] ')}**Störungshilfe BK** {@{triggerBody()?['Title']}}",
+                      "emailMessage/Body": "@{if(empty(parameters('BS-BF Testmodus-Empfänger (bsbf_TestmodusEmpfaenger)')), '', concat('<p style=\"background:#fff3cd;padding:6px;border:1px solid #e0c36c\">TESTMODUS – Empfänger im Echtbetrieb: An: ', if(empty(join(xpath(xml(json(concat('{\"r\":{\"v\":', string(coalesce(body('SharePoint-Gruppe_abrufen_-_TE-BN-BF-BT-SZ-Team_Mail')?['value'], createArray())), '}}'))), '/r/v/Email/text()'), ';')), '', concat(join(xpath(xml(json(concat('{\"r\":{\"v\":', string(coalesce(body('SharePoint-Gruppe_abrufen_-_TE-BN-BF-BT-SZ-Team_Mail')?['value'], createArray())), '}}'))), '/r/v/Email/text()'), ';'), ';')), ' | Cc: ', '', '</p>'))}<p style=\"font-size: 12pt;\"><span style=\"font-size: 18pt;\"><span id=\"NWRTEReference2\"><span><span id=\"NWRTEReference2\"><span style=\"font-size: 12px;\"><A href=\"@{triggerBody()?['{Link}']}\" nw=\"true\" style=\"text-decoration:underline; color: blue\">Link zur Info</A></span></span><br style=\"font-size: 12px;\"></span></span><span id=\"NWRTEReference3\" style=\"font-size: 18pt;\"><span style=\"color: rgb(227, 108, 9); text-decoration: underline;\"><span><strong><span style=\"font-size: 18pt;\"><span style=\"font-size: 18px;\"><span style=\"font-size: 18px;\"><span><span>@{triggerBody()?['Title']}</span></span></span></span></span></strong></span></span></span> </span></p><p style=\"font-size: 10pt;\"><span id=\"NWRTEReference1\">@{triggerBody()?['Fehlerbeschreibung']}</span></p><p style=\"font-size: 10pt;\"><span><span>&nbsp;&nbsp;&nbsp;&nbsp; <br><span>Lösung:<br><span id=\"NWRTEReference4\">@{triggerBody()?['L_x00f6_sung']}</span></span></span></span></p><p style=\"font-size: 12pt;\"><span><span><span id=\"NWRTEReference1\"><span id=\"ms-rterangepaste-start\" style=\"font-size: 10pt;\"></span><span style=\"font-size: 10pt;\"><span>Ansprechpartner</span></span><span id=\"ms-rterangepaste-end\" style=\"font-size: 10pt;\"></span><span style=\"font-size: 10pt;\">:&nbsp;</span><span id=\"NWRTEReference2\" style=\"font-size: 10pt;\">@{triggerBody()?['Editor']?['DisplayName']}</span><span style=\"font-size: 10pt;\">&nbsp; am </span><span id=\"NWRTEReference2\"><span style=\"font-size: 10pt;\">@{if(empty(triggerBody()?['Modified']), '', formatDateTime(convertFromUtc(triggerBody()?['Modified'], 'W. Europe Standard Time'), 'dd.MM.yyyy HH:mm'))}</span></span></span></span></span><span><span><span><span> </span></span></span></span></p>",
+                      "emailMessage/Importance": "Normal"
+                    },
+                    "authentication": "@parameters('$authentication')"
+                  },
+                  "description": "Original-Empfänger: An=SP-Gruppe TE-BN-BF-BT-SZ-Team_Mail; Cc=-",
+                  "runAfter": {}
+                }
+              },
+              "description": "Original: Feld[Aenderungsmail:Choice] Equal \"Ja\"",
+              "runAfter": {
+                "SharePoint-Gruppe_abrufen_-_TE-BN-BF-BT-SZ-Team_Mail": [
+                  "Succeeded",
+                  "Failed"
+                ]
+              }
+            }
+          },
+          "description": "Fachlicher Ablauf, umgesetzt aus Nintex-Workflow „WF_Stoerungshilfe_Mail_ändern“.",
+          "runAfter": {}
+        },
+        "Fehler_-_Behandlung": {
+          "type": "Scope",
+          "runAfter": {
+            "Versuch_-_Hauptablauf": [
+              "Failed",
+              "TimedOut"
+            ]
+          },
+          "actions": {
+            "Bedingung_-_Fehler-Empfänger_hinterlegt": {
+              "type": "If",
+              "runAfter": {},
+              "expression": {
+                "and": [
+                  {
+                    "not": {
+                      "equals": [
+                        "@empty(parameters('BS-BF Fehler-Empfänger (bsbf_FehlerEmpfaenger)'))",
+                        true
+                      ]
+                    }
+                  }
+                ]
+              },
+              "actions": {
+                "Fehlermail_an_Administratoren_senden": {
+                  "type": "OpenApiConnection",
+                  "runAfter": {},
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_office365",
+                      "operationId": "SendEmailV2",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_office365"
+                    },
+                    "parameters": {
+                      "emailMessage/To": "@parameters('BS-BF Fehler-Empfänger (bsbf_FehlerEmpfaenger)')",
+                      "emailMessage/Subject": "Power Automate – Fehler im Flow @{workflow()?['tags']?['flowDisplayName']}",
+                      "emailMessage/Body": "<p>Der Flow <b>@{workflow()?['tags']?['flowDisplayName']}</b> ist fehlgeschlagen.</p><p>Zeitpunkt: @{formatDateTime(convertFromUtc(utcNow(), 'W. Europe Standard Time'), 'dd.MM.yyyy HH:mm:ss')}</p><p><a href=\"@{concat('https://make.powerautomate.com/environments/', workflow()?['tags']?['environmentName'], '/flows/', workflow()?['name'], '/runs/', workflow()?['run']?['name'])}\">Flow-Ausführung öffnen</a></p><p>Element: @{triggerBody()?['{Link}']}</p>",
+                      "emailMessage/Importance": "High"
+                    },
+                    "authentication": "@parameters('$authentication')"
+                  }
+                }
+              }
+            },
+            "Beenden_-_Fehlgeschlagen": {
+              "type": "Terminate",
+              "runAfter": {
+                "Bedingung_-_Fehler-Empfänger_hinterlegt": [
+                  "Succeeded",
+                  "Failed",
+                  "Skipped",
+                  "TimedOut"
+                ]
+              },
+              "inputs": {
+                "runStatus": "Failed",
+                "runError": {
+                  "code": "Fehler",
+                  "message": "Der Hauptablauf ist fehlgeschlagen."
+                }
+              }
+            }
+          },
+          "description": "Fehlerbehandlung (Try/Catch nach Microsoft-Empfehlung): Benachrichtigung und Lauf als fehlgeschlagen markieren."
+        }
+      },
+      "outputs": {}
+    },
+    "templateName": ""
+  },
+  "schemaVersion": "1.0.0.0"
+}

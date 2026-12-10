@@ -1,0 +1,33 @@
+# BS-BF | BT/TS | GSMR_Info | WF_GSMR-Info_Mail-Erstellt
+
+| | |
+|---|---|
+| Unterweb | BT/TS |
+| Liste | GSMR_Info |
+| Ursprung | Nintex-Workflow „WF_GSMR-Info_Mail-Erstellt“ |
+| Start | beim Erstellen |
+| Aktionen | 9 |
+| Flow-ID | `162825f9-8e50-5e82-a440-f2594951adcf` |
+
+## Hinweise zur Umsetzung
+
+- keine
+
+## Ursprüngliche Logik (vereinfachte Darstellung)
+
+```
+MAIL an=[SP-Gruppe:TE-BN-BF-BT-SZ-Team_Mail] cc=[] bcc=[]
+     Betreff: *** GSMR-Info ***&nbsp; {{Feld:Title}}
+     Text: Link zur Info {Feld:Title} {Feld:Detailinfo} Betrifft: {Feld:Server} Datum: {Feld:Termin} Geändert am {Feld:Modified} von {InitiatorsDisplayName}
+```
+
+## Aktionen im Flow
+
+- `Variablen_initialisieren`
+- `Versuch_-_Hauptablauf`
+- `SharePoint-Gruppe_abrufen_-_TE-BN-BF-BT-SZ-Team_Mail`
+- `E-Mail_senden_-_an_SP-Gruppe_TE-BN-BF-BT-SZ-Team_Mail`
+- `Fehler_-_Behandlung`
+- `Bedingung_-_Fehler-Empfänger_hinterlegt`
+- `Fehlermail_an_Administratoren_senden`
+- `Beenden_-_Fehlgeschlagen`

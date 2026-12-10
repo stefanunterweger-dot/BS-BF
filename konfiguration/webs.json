@@ -1,0 +1,17 @@
+{
+  "hinweis": "Wird von werkzeuge/build.py erzeugt. Schemaname der Umgebungsvariable -> relativer Pfad des Unterwebs.",
+  "webs": {
+    "bsbf_Web_APPL": "APPL",
+    "bsbf_Web_BT_TS": "BT/TS",
+    "bsbf_Web_BT_TS_extern_voxtronVCC": "BT/TS/extern/voxtronVCC",
+    "bsbf_Web_BT_TS_FAQAllgemein": "BT/TS/FAQAllgemein",
+    "bsbf_Web_BT_TS_KalenderBT": "BT/TS/KalenderBT",
+    "bsbf_Web_Entstoermanagement": "Entstoermanagement",
+    "bsbf_Web_Entstoermanagement_REM": "Entstoermanagement/REM",
+    "bsbf_Web_GSMR_TS": "GSMR/TS",
+    "bsbf_Web_LS": "LS",
+    "bsbf_Web_LS_Technik": "LS/Technik",
+    "bsbf_Web_TEPOS": "TEPOS",
+    "bsbf_Web_ZEM": "ZEM"
+  }
+}

@@ -1,0 +1,402 @@
+[
+  {
+    "schema": "bsbf_SiteCollectionUrl",
+    "displayName": "BS-BF SiteCollection-URL",
+    "type": "String",
+    "description": "Adresse der Websitesammlung BS-BF in SharePoint Online, z. B. https://<tenant>.sharepoint.com/sites/BS-BF (ohne abschließenden Schrägstrich). Ersetzt in Mailtexten Links auf https://connect.oebb.at/sites/bs-bf.",
+    "default": null,
+    "required": true
+  },
+  {
+    "schema": "bsbf_Ersatzempfaenger",
+    "displayName": "BS-BF Ersatzempfänger",
+    "type": "String",
+    "description": "E-Mail-Adresse(n), durch ; getrennt. Erhält Mails, deren Empfängerliste nach der Umsetzung leer wäre (z. B. Konto in der Empfängerzuordnung ohne Adresse).",
+    "default": null,
+    "required": false
+  },
+  {
+    "schema": "bsbf_FehlerEmpfaenger",
+    "displayName": "BS-BF Fehler-Empfänger",
+    "type": "String",
+    "description": "E-Mail-Adresse(n), durch ; getrennt, für Fehlermeldungen der Flows. Leer = keine Fehlermail.",
+    "default": null,
+    "required": false
+  },
+  {
+    "schema": "bsbf_TestmodusEmpfaenger",
+    "displayName": "BS-BF Testmodus-Empfänger",
+    "type": "String",
+    "description": "Testmodus: Ist hier eine Adresse eingetragen, gehen ALLE Mails nur an diese Adresse (ohne Cc/Bcc, Betreff mit [TEST], echte Empfänger stehen im Mailtext). Für den Echtbetrieb leer lassen.",
+    "default": null,
+    "required": false
+  },
+  {
+    "schema": "bsbf_DienstkontoEMail",
+    "displayName": "BS-BF Dienstkonto E-Mail",
+    "type": "String",
+    "description": "E-Mail-Adresse des Kontos, mit dem die SharePoint-Verbindung der Flows läuft. Änderungen dieses Kontos lösen die Änderungs-Flows nicht erneut aus (Schleifenschutz). Unbedingt setzen!",
+    "default": null,
+    "required": true
+  },
+  {
+    "schema": "bsbf_EmpfaengerZuordnung",
+    "displayName": "BS-BF Empfängerzuordnung",
+    "type": "JSON",
+    "description": "JSON-Objekt: Windows-Konto aus SharePoint 2016 (klein geschrieben, z. B. buero\\\\g123456) -> E-Mail-Adresse(n). Wird mit skripte/Fill-EmpfaengerZuordnung.ps1 aus dem Active Directory befüllt.",
+    "default": "{\n \"buero\\\\bfzv-beko\": \"\",\n \"buero\\\\f001294\": \"\",\n \"buero\\\\f001423\": \"\",\n \"buero\\\\f001457\": \"\",\n \"buero\\\\f001458\": \"\",\n \"buero\\\\f001459\": \"\",\n \"buero\\\\f001956\": \"\",\n \"buero\\\\f001957\": \"\",\n \"buero\\\\f001958\": \"\",\n \"buero\\\\f001959\": \"\",\n \"buero\\\\f001960\": \"\",\n \"buero\\\\f050220\": \"\",\n \"buero\\\\g510005\": \"\",\n \"buero\\\\g510610\": \"\",\n \"buero\\\\g512129\": \"\",\n \"buero\\\\g800031\": \"\",\n \"buero\\\\g800170\": \"\",\n \"buero\\\\g940570\": \"\",\n \"buero\\\\g940571\": \"\",\n \"buero\\\\g940572\": \"\",\n \"buero\\\\g940575\": \"\",\n \"buero\\\\g940576\": \"\",\n \"buero\\\\g940642\": \"\",\n \"buero\\\\z161738\": \"\",\n \"buero\\\\z165169\": \"\",\n \"buero\\\\z177542\": \"\",\n \"buero\\\\z193948\": \"\",\n \"buero\\\\z202724\": \"\",\n \"buero\\\\z202778\": \"\",\n \"buero\\\\z204678\": \"\",\n \"buero\\\\z205682\": \"\",\n \"buero\\\\z206862\": \"\",\n \"buero\\\\z212578\": \"\",\n \"buero\\\\z214074\": \"\",\n \"buero\\\\z214094\": \"\",\n \"buero\\\\z214199\": \"\",\n \"buero\\\\z215978\": \"\",\n \"buero\\\\z216651\": \"\",\n \"buero\\\\z219900\": \"\",\n \"buero\\\\z221992\": \"\",\n \"buero\\\\z222465\": \"\",\n \"buero\\\\z225752\": \"\",\n \"buero\\\\z228678\": \"\",\n \"buero\\\\z237681\": \"\",\n \"buero\\\\z240274\": \"\",\n \"buero\\\\z240285\": \"\",\n \"buero\\\\z240300\": \"\",\n \"buero\\\\z248201\": \"\",\n \"buero\\\\z248283\": \"\",\n \"buero\\\\z248358\": \"\",\n \"buero\\\\z249808\": \"\",\n \"buero\\\\z249996\": \"\",\n \"buero\\\\z250974\": \"\",\n \"buero\\\\z251479\": \"\",\n \"buero\\\\z252030\": \"\",\n \"buero\\\\z253251\": \"\",\n \"buero\\\\z259993\": \"\",\n \"buero\\\\z267357\": \"\",\n \"buero\\\\z268024\": \"\",\n \"buero\\\\z269343\": \"\",\n \"buero\\\\z270186\": \"\",\n \"buero\\\\z275958\": \"\",\n \"buero\\\\z277984\": \"\",\n \"buero\\\\z278823\": \"\",\n \"buero\\\\z279908\": \"\",\n \"buero\\\\z403809\": \"\",\n \"buero\\\\z414546\": \"\",\n \"buero\\\\z422318\": \"\",\n \"buero\\\\z425133\": \"\",\n \"buero\\\\z426236\": \"\",\n \"buero\\\\z442867\": \"\",\n \"buero\\\\z603817\": \"\",\n \"buero\\\\z627342\": \"\",\n \"buero\\\\z631217\": \"\",\n \"buero\\\\z637519\": \"\",\n \"buero\\\\z640726\": \"\",\n \"buero\\\\z643139\": \"\",\n \"org\\\\z263656\": \"\",\n \"org\\\\z401495a\": \"\"\n}",
+    "required": false
+  },
+  {
+    "schema": "bsbf_Web_APPL",
+    "displayName": "BS-BF Web APPL URL",
+    "type": "String",
+    "description": "Vollständige URL des Unterwebs APPL in SharePoint Online, z. B. https://<tenant>.sharepoint.com/sites/BS-BF/APPL",
+    "default": null,
+    "required": true
+  },
+  {
+    "schema": "bsbf_Liste_APPL_Info",
+    "displayName": "BS-BF Liste APPL - Info",
+    "type": "String",
+    "description": "Titel oder GUID der Liste „Info“ im Web APPL (SharePoint Online). Standard: Titel wie in SharePoint 2016.",
+    "default": "Info",
+    "required": false
+  },
+  {
+    "schema": "bsbf_Web_BT_TS",
+    "displayName": "BS-BF Web BT/TS URL",
+    "type": "String",
+    "description": "Vollständige URL des Unterwebs BT/TS in SharePoint Online, z. B. https://<tenant>.sharepoint.com/sites/BS-BF/BT/TS",
+    "default": null,
+    "required": true
+  },
+  {
+    "schema": "bsbf_Liste_BT_TS_Team_Aufgaben",
+    "displayName": "BS-BF Liste BT/TS - Team Aufgaben",
+    "type": "String",
+    "description": "Titel oder GUID der Liste „Team Aufgaben“ im Web BT/TS (SharePoint Online). Standard: Titel wie in SharePoint 2016.",
+    "default": "Team Aufgaben",
+    "required": false
+  },
+  {
+    "schema": "bsbf_Liste_BT_TS_CC_Info",
+    "displayName": "BS-BF Liste BT/TS - CC_Info",
+    "type": "String",
+    "description": "Titel oder GUID der Liste „CC_Info“ im Web BT/TS (SharePoint Online). Standard: Titel wie in SharePoint 2016.",
+    "default": "CC_Info",
+    "required": false
+  },
+  {
+    "schema": "bsbf_Liste_BT_TS_Definierte_Ablaeufe",
+    "displayName": "BS-BF Liste BT/TS - Definierte Abläufe",
+    "type": "String",
+    "description": "Titel oder GUID der Liste „Definierte Abläufe“ im Web BT/TS (SharePoint Online). Standard: Titel wie in SharePoint 2016.",
+    "default": "Definierte Abläufe",
+    "required": false
+  },
+  {
+    "schema": "bsbf_Liste_BT_TS_Doku_BT1",
+    "displayName": "BS-BF Liste BT/TS - Doku BT1",
+    "type": "String",
+    "description": "Titel oder GUID der Liste „Doku BT1“ im Web BT/TS (SharePoint Online). Standard: Titel wie in SharePoint 2016.",
+    "default": "Doku BT1",
+    "required": false
+  },
+  {
+    "schema": "bsbf_Liste_BT_TS_GSMR_Info",
+    "displayName": "BS-BF Liste BT/TS - GSMR_Info",
+    "type": "String",
+    "description": "Titel oder GUID der Liste „GSMR_Info“ im Web BT/TS (SharePoint Online). Standard: Titel wie in SharePoint 2016.",
+    "default": "GSMR_Info",
+    "required": false
+  },
+  {
+    "schema": "bsbf_Liste_BT_TS_InfoAllgemein",
+    "displayName": "BS-BF Liste BT/TS - InfoAllgemein",
+    "type": "String",
+    "description": "Titel oder GUID der Liste „InfoAllgemein“ im Web BT/TS (SharePoint Online). Standard: Titel wie in SharePoint 2016.",
+    "default": "InfoAllgemein",
+    "required": false
+  },
+  {
+    "schema": "bsbf_Liste_BT_TS_InfoIntern",
+    "displayName": "BS-BF Liste BT/TS - InfoIntern",
+    "type": "String",
+    "description": "Titel oder GUID der Liste „InfoIntern“ im Web BT/TS (SharePoint Online). Standard: Titel wie in SharePoint 2016.",
+    "default": "InfoIntern",
+    "required": false
+  },
+  {
+    "schema": "bsbf_Liste_BT_TS_MFD_Info",
+    "displayName": "BS-BF Liste BT/TS - MFD_Info",
+    "type": "String",
+    "description": "Titel oder GUID der Liste „MFD_Info“ im Web BT/TS (SharePoint Online). Standard: Titel wie in SharePoint 2016.",
+    "default": "MFD_Info",
+    "required": false
+  },
+  {
+    "schema": "bsbf_Liste_BT_TS_MX_Info",
+    "displayName": "BS-BF Liste BT/TS - MX_Info",
+    "type": "String",
+    "description": "Titel oder GUID der Liste „MX_Info“ im Web BT/TS (SharePoint Online). Standard: Titel wie in SharePoint 2016.",
+    "default": "MX_Info",
+    "required": false
+  },
+  {
+    "schema": "bsbf_Liste_BT_TS_SSP_Info",
+    "displayName": "BS-BF Liste BT/TS - SSP-Info",
+    "type": "String",
+    "description": "Titel oder GUID der Liste „SSP-Info“ im Web BT/TS (SharePoint Online). Standard: Titel wie in SharePoint 2016.",
+    "default": "SSP-Info",
+    "required": false
+  },
+  {
+    "schema": "bsbf_Liste_BT_TS_SSP_VLC_User",
+    "displayName": "BS-BF Liste BT/TS - SSP-VLC-User",
+    "type": "String",
+    "description": "Titel oder GUID der Liste „SSP-VLC-User“ im Web BT/TS (SharePoint Online). Standard: Titel wie in SharePoint 2016.",
+    "default": "SSP-VLC-User",
+    "required": false
+  },
+  {
+    "schema": "bsbf_Liste_BT_TS_Stoerungshilfe",
+    "displayName": "BS-BF Liste BT/TS - Störungshilfe",
+    "type": "String",
+    "description": "Titel oder GUID der Liste „Störungshilfe“ im Web BT/TS (SharePoint Online). Standard: Titel wie in SharePoint 2016.",
+    "default": "Störungshilfe",
+    "required": false
+  },
+  {
+    "schema": "bsbf_Liste_BT_TS_OeBB_Task",
+    "displayName": "BS-BF Liste BT/TS - ÖBB-Task",
+    "type": "String",
+    "description": "Titel oder GUID der Liste „ÖBB-Task“ im Web BT/TS (SharePoint Online). Standard: Titel wie in SharePoint 2016.",
+    "default": "ÖBB-Task",
+    "required": false
+  },
+  {
+    "schema": "bsbf_Web_BT_TS_extern_voxtronVCC",
+    "displayName": "BS-BF Web BT/TS/extern/voxtronVCC URL",
+    "type": "String",
+    "description": "Vollständige URL des Unterwebs BT/TS/extern/voxtronVCC in SharePoint Online, z. B. https://<tenant>.sharepoint.com/sites/BS-BF/BT/TS/extern/voxtronVCC",
+    "default": null,
+    "required": true
+  },
+  {
+    "schema": "bsbf_Liste_BT_TS_extern_voxtronVCC_Anfragen_Stoerungen",
+    "displayName": "BS-BF Liste BT/TS/extern/voxtronVCC - Anfragen Störungen",
+    "type": "String",
+    "description": "Titel oder GUID der Liste „Anfragen Störungen“ im Web BT/TS/extern/voxtronVCC (SharePoint Online). Standard: Titel wie in SharePoint 2016.",
+    "default": "Anfragen Störungen",
+    "required": false
+  },
+  {
+    "schema": "bsbf_Web_BT_TS_FAQAllgemein",
+    "displayName": "BS-BF Web BT/TS/FAQAllgemein URL",
+    "type": "String",
+    "description": "Vollständige URL des Unterwebs BT/TS/FAQAllgemein in SharePoint Online, z. B. https://<tenant>.sharepoint.com/sites/BS-BF/BT/TS/FAQAllgemein",
+    "default": null,
+    "required": true
+  },
+  {
+    "schema": "bsbf_Liste_BT_TS_FAQAllgemein_Beitraege",
+    "displayName": "BS-BF Liste BT/TS/FAQAllgemein - Beiträge",
+    "type": "String",
+    "description": "Titel oder GUID der Liste „Beiträge“ im Web BT/TS/FAQAllgemein (SharePoint Online). Standard: Titel wie in SharePoint 2016.",
+    "default": "Beiträge",
+    "required": false
+  },
+  {
+    "schema": "bsbf_Web_BT_TS_KalenderBT",
+    "displayName": "BS-BF Web BT/TS/KalenderBT URL",
+    "type": "String",
+    "description": "Vollständige URL des Unterwebs BT/TS/KalenderBT in SharePoint Online, z. B. https://<tenant>.sharepoint.com/sites/BS-BF/BT/TS/KalenderBT",
+    "default": null,
+    "required": true
+  },
+  {
+    "schema": "bsbf_Liste_BT_TS_KalenderBT_AEST",
+    "displayName": "BS-BF Liste BT/TS/KalenderBT - AEST",
+    "type": "String",
+    "description": "Titel oder GUID der Liste „AEST“ im Web BT/TS/KalenderBT (SharePoint Online). Standard: Titel wie in SharePoint 2016.",
+    "default": "AEST",
+    "required": false
+  },
+  {
+    "schema": "bsbf_Web_Entstoermanagement",
+    "displayName": "BS-BF Web Entstoermanagement URL",
+    "type": "String",
+    "description": "Vollständige URL des Unterwebs Entstoermanagement in SharePoint Online, z. B. https://<tenant>.sharepoint.com/sites/BS-BF/Entstoermanagement",
+    "default": null,
+    "required": true
+  },
+  {
+    "schema": "bsbf_Liste_Entstoermanagement_REM_Sued_Info",
+    "displayName": "BS-BF Liste Entstoermanagement - REM_Sued_Info",
+    "type": "String",
+    "description": "Titel oder GUID der Liste „REM_Sued_Info“ im Web Entstoermanagement (SharePoint Online). Standard: Titel wie in SharePoint 2016.",
+    "default": "REM_Sued_Info",
+    "required": false
+  },
+  {
+    "schema": "bsbf_Web_Entstoermanagement_REM",
+    "displayName": "BS-BF Web Entstoermanagement/REM URL",
+    "type": "String",
+    "description": "Vollständige URL des Unterwebs Entstoermanagement/REM in SharePoint Online, z. B. https://<tenant>.sharepoint.com/sites/BS-BF/Entstoermanagement/REM",
+    "default": null,
+    "required": true
+  },
+  {
+    "schema": "bsbf_Liste_Entstoermanagement_REM_Bereitschaft_Mitte",
+    "displayName": "BS-BF Liste Entstoermanagement/REM - Bereitschaft Mitte",
+    "type": "String",
+    "description": "Titel oder GUID der Liste „Bereitschaft Mitte“ im Web Entstoermanagement/REM (SharePoint Online). Standard: Titel wie in SharePoint 2016.",
+    "default": "Bereitschaft Mitte",
+    "required": false
+  },
+  {
+    "schema": "bsbf_Liste_Entstoermanagement_REM_Bereitschaft_Nord",
+    "displayName": "BS-BF Liste Entstoermanagement/REM - Bereitschaft Nord",
+    "type": "String",
+    "description": "Titel oder GUID der Liste „Bereitschaft Nord“ im Web Entstoermanagement/REM (SharePoint Online). Standard: Titel wie in SharePoint 2016.",
+    "default": "Bereitschaft Nord",
+    "required": false
+  },
+  {
+    "schema": "bsbf_Liste_Entstoermanagement_REM_Bereitschaft_Ost",
+    "displayName": "BS-BF Liste Entstoermanagement/REM - Bereitschaft Ost",
+    "type": "String",
+    "description": "Titel oder GUID der Liste „Bereitschaft Ost“ im Web Entstoermanagement/REM (SharePoint Online). Standard: Titel wie in SharePoint 2016.",
+    "default": "Bereitschaft Ost",
+    "required": false
+  },
+  {
+    "schema": "bsbf_Liste_Entstoermanagement_REM_Bereitschaft_Sued",
+    "displayName": "BS-BF Liste Entstoermanagement/REM - Bereitschaft Süd",
+    "type": "String",
+    "description": "Titel oder GUID der Liste „Bereitschaft Süd“ im Web Entstoermanagement/REM (SharePoint Online). Standard: Titel wie in SharePoint 2016.",
+    "default": "Bereitschaft Süd",
+    "required": false
+  },
+  {
+    "schema": "bsbf_Liste_Entstoermanagement_REM_Bereitschaft_West",
+    "displayName": "BS-BF Liste Entstoermanagement/REM - Bereitschaft West",
+    "type": "String",
+    "description": "Titel oder GUID der Liste „Bereitschaft West“ im Web Entstoermanagement/REM (SharePoint Online). Standard: Titel wie in SharePoint 2016.",
+    "default": "Bereitschaft West",
+    "required": false
+  },
+  {
+    "schema": "bsbf_Liste_Entstoermanagement_REM_Bereitschaft_Ueberregional",
+    "displayName": "BS-BF Liste Entstoermanagement/REM - Bereitschaft Überregional",
+    "type": "String",
+    "description": "Titel oder GUID der Liste „Bereitschaft Überregional“ im Web Entstoermanagement/REM (SharePoint Online). Standard: Titel wie in SharePoint 2016.",
+    "default": "Bereitschaft Überregional",
+    "required": false
+  },
+  {
+    "schema": "bsbf_Web_GSMR_TS",
+    "displayName": "BS-BF Web GSMR/TS URL",
+    "type": "String",
+    "description": "Vollständige URL des Unterwebs GSMR/TS in SharePoint Online, z. B. https://<tenant>.sharepoint.com/sites/BS-BF/GSMR/TS",
+    "default": null,
+    "required": true
+  },
+  {
+    "schema": "bsbf_Liste_GSMR_TS_Betriebstagebuch",
+    "displayName": "BS-BF Liste GSMR/TS - Betriebstagebuch",
+    "type": "String",
+    "description": "Titel oder GUID der Liste „Betriebstagebuch“ im Web GSMR/TS (SharePoint Online). Standard: Titel wie in SharePoint 2016.",
+    "default": "Betriebstagebuch",
+    "required": false
+  },
+  {
+    "schema": "bsbf_Liste_GSMR_TS_Doku_GSMR",
+    "displayName": "BS-BF Liste GSMR/TS - Doku_GSMR",
+    "type": "String",
+    "description": "Titel oder GUID der Liste „Doku_GSMR“ im Web GSMR/TS (SharePoint Online). Standard: Titel wie in SharePoint 2016.",
+    "default": "Doku_GSMR",
+    "required": false
+  },
+  {
+    "schema": "bsbf_Liste_GSMR_TS_Info_Allgemein",
+    "displayName": "BS-BF Liste GSMR/TS - Info Allgemein",
+    "type": "String",
+    "description": "Titel oder GUID der Liste „Info Allgemein“ im Web GSMR/TS (SharePoint Online). Standard: Titel wie in SharePoint 2016.",
+    "default": "Info Allgemein",
+    "required": false
+  },
+  {
+    "schema": "bsbf_Liste_GSMR_TS_Info_Intern",
+    "displayName": "BS-BF Liste GSMR/TS - Info Intern",
+    "type": "String",
+    "description": "Titel oder GUID der Liste „Info Intern“ im Web GSMR/TS (SharePoint Online). Standard: Titel wie in SharePoint 2016.",
+    "default": "Info Intern",
+    "required": false
+  },
+  {
+    "schema": "bsbf_Web_LS",
+    "displayName": "BS-BF Web LS URL",
+    "type": "String",
+    "description": "Vollständige URL des Unterwebs LS in SharePoint Online, z. B. https://<tenant>.sharepoint.com/sites/BS-BF/LS",
+    "default": null,
+    "required": true
+  },
+  {
+    "schema": "bsbf_Liste_LS_LS_Info",
+    "displayName": "BS-BF Liste LS - LS-Info",
+    "type": "String",
+    "description": "Titel oder GUID der Liste „LS-Info“ im Web LS (SharePoint Online). Standard: Titel wie in SharePoint 2016.",
+    "default": "LS-Info",
+    "required": false
+  },
+  {
+    "schema": "bsbf_Web_LS_Technik",
+    "displayName": "BS-BF Web LS/Technik URL",
+    "type": "String",
+    "description": "Vollständige URL des Unterwebs LS/Technik in SharePoint Online, z. B. https://<tenant>.sharepoint.com/sites/BS-BF/LS/Technik",
+    "default": null,
+    "required": true
+  },
+  {
+    "schema": "bsbf_Liste_LS_Technik_AEST",
+    "displayName": "BS-BF Liste LS/Technik - AEST",
+    "type": "String",
+    "description": "Titel oder GUID der Liste „AEST“ im Web LS/Technik (SharePoint Online). Standard: Titel wie in SharePoint 2016.",
+    "default": "AEST",
+    "required": false
+  },
+  {
+    "schema": "bsbf_Web_TEPOS",
+    "displayName": "BS-BF Web TEPOS URL",
+    "type": "String",
+    "description": "Vollständige URL des Unterwebs TEPOS in SharePoint Online, z. B. https://<tenant>.sharepoint.com/sites/BS-BF/TEPOS",
+    "default": null,
+    "required": true
+  },
+  {
+    "schema": "bsbf_Liste_TEPOS_TEPOS_Info",
+    "displayName": "BS-BF Liste TEPOS - TEPOS-Info",
+    "type": "String",
+    "description": "Titel oder GUID der Liste „TEPOS-Info“ im Web TEPOS (SharePoint Online). Standard: Titel wie in SharePoint 2016.",
+    "default": "TEPOS-Info",
+    "required": false
+  },
+  {
+    "schema": "bsbf_Web_ZEM",
+    "displayName": "BS-BF Web ZEM URL",
+    "type": "String",
+    "description": "Vollständige URL des Unterwebs ZEM in SharePoint Online, z. B. https://<tenant>.sharepoint.com/sites/BS-BF/ZEM",
+    "default": null,
+    "required": true
+  },
+  {
+    "schema": "bsbf_Liste_ZEM_KalenderZEM",
+    "displayName": "BS-BF Liste ZEM - KalenderZEM",
+    "type": "String",
+    "description": "Titel oder GUID der Liste „KalenderZEM“ im Web ZEM (SharePoint Online). Standard: Titel wie in SharePoint 2016.",
+    "default": "KalenderZEM",
+    "required": false
+  }
+]
