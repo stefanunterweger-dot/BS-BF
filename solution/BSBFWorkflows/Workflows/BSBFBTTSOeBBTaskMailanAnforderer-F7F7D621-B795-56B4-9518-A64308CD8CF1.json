@@ -32,6 +32,14 @@
           "defaultValue": {},
           "type": "SecureObject"
         },
+        "BS-BF Ansicht BT-TS - ÖBB-Task (bsbf_Ansicht_BT_TS_OeBB_Task)": {
+          "defaultValue": "",
+          "type": "String",
+          "metadata": {
+            "schemaName": "bsbf_Ansicht_BT_TS_OeBB_Task",
+            "description": "Platzhalter"
+          }
+        },
         "BS-BF Dienstkonto E-Mail (bsbf_DienstkontoEMail)": {
           "defaultValue": "",
           "type": "String",
@@ -97,7 +105,8 @@
             },
             "parameters": {
               "dataset": "@parameters('BS-BF Web BT-TS URL (bsbf_Web_BT_TS)')",
-              "table": "@parameters('BS-BF Liste BT-TS - ÖBB-Task (bsbf_Liste_BT_TS_OeBB_Task)')"
+              "table": "@parameters('BS-BF Liste BT-TS - ÖBB-Task (bsbf_Liste_BT_TS_OeBB_Task)')",
+              "view": "@parameters('BS-BF Ansicht BT-TS - ÖBB-Task (bsbf_Ansicht_BT_TS_OeBB_Task)')"
             },
             "authentication": "@parameters('$authentication')"
           },
@@ -235,9 +244,9 @@
                         "apiId": "/providers/Microsoft.PowerApps/apis/shared_office365"
                       },
                       "parameters": {
-                        "emailMessage/To": "@if(empty(parameters('BS-BF Testmodus-Empfänger (bsbf_TestmodusEmpfaenger)')), if(empty(if(empty(variables('varAngefordertVon')), '', concat(variables('varAngefordertVon'), ';'))), parameters('BS-BF Ersatzempfänger (bsbf_Ersatzempfaenger)'), if(empty(variables('varAngefordertVon')), '', concat(variables('varAngefordertVon'), ';'))), parameters('BS-BF Testmodus-Empfänger (bsbf_TestmodusEmpfaenger)'))",
-                        "emailMessage/Subject": "@{if(empty(parameters('BS-BF Testmodus-Empfänger (bsbf_TestmodusEmpfaenger)')), '', '[TEST] ')}Aktueller Status ÖBBTask-@{variables('varTaskNr')} '@{variables('varElement')?['Title']}'",
-                        "emailMessage/Body": "@{if(empty(parameters('BS-BF Testmodus-Empfänger (bsbf_TestmodusEmpfaenger)')), '', concat('<p style=\"background:#fff3cd;padding:6px;border:1px solid #e0c36c\">TESTMODUS – Empfänger im Echtbetrieb: An: ', if(empty(variables('varAngefordertVon')), '', concat(variables('varAngefordertVon'), ';')), ' | Cc: ', '', '</p>'))}Sehr geehrter Ticketmelder,<br><br>der&nbsp;ÖBB-Task&nbsp;<span id=\"NWRTEReference1\">@{variables('varTaskNr')}</span><br>&nbsp;\"<span id=\"NWRTEReference1\">@{variables('varTaskName')}</span>\"<br>&nbsp;<br>hat aktuell folgende Stati:<br><br>Status:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\"<span id=\"NWRTEReference3\">@{variables('varTaskStatus')}</span>\"<br>TastStatusOEBB:&nbsp;&nbsp;&nbsp;\"<span id=\"NWRTEReference4\">@{variables('varStatusOEBB')}</span>\"<br>&nbsp;<br>&nbsp;Wenn sie sich im ÖBB-Netzwerk befinden, klicken sie&nbsp;<span id=\"NWRTEReference2\"><A href=\"@{variables('varElement')?['{Link}']}\" nw=\"true\" style=\"color: blue; text-decoration: underline;\">hier</A></span> für&nbsp;weitere Informationen<br>&nbsp;<br>Dies ist eine automatisch erstellte E-Mail, bitte darauf nicht antworten.<span aria-hidden=\"true\"></span><br>&nbsp;-------------------------------------------------------------------------------<br>Angefordert von :&nbsp;<span id=\"NWRTEReference5\">@{variables('varAngefordertVon')}</span>",
+                        "emailMessage/To": "@if(empty(parameters('BS-BF Testmodus-Empfänger (bsbf_TestmodusEmpfaenger)')), if(empty(join(xpath(xml(concat('<r><v>', join(split(replace(replace(if(empty(variables('varAngefordertVon')), '', concat(variables('varAngefordertVon'), ';')), '&', '&amp;'), '<', '&lt;'), ';'), '</v><v>'), '</v></r>')), '/r/v[contains(., \"@\")]/text()'), ';')), parameters('BS-BF Ersatzempfänger (bsbf_Ersatzempfaenger)'), join(xpath(xml(concat('<r><v>', join(split(replace(replace(if(empty(variables('varAngefordertVon')), '', concat(variables('varAngefordertVon'), ';')), '&', '&amp;'), '<', '&lt;'), ';'), '</v><v>'), '</v></r>')), '/r/v[contains(., \"@\")]/text()'), ';')), parameters('BS-BF Testmodus-Empfänger (bsbf_TestmodusEmpfaenger)'))",
+                        "emailMessage/Subject": "@{if(empty(parameters('BS-BF Testmodus-Empfänger (bsbf_TestmodusEmpfaenger)')), '', '[TEST] ')}Aktueller Status ÖBBTask-@{replace(variables('varTaskNr'), '&nbsp;', ' ')} '@{variables('varElement')?['Title']}'",
+                        "emailMessage/Body": "@{if(empty(parameters('BS-BF Testmodus-Empfänger (bsbf_TestmodusEmpfaenger)')), '', concat('<p style=\"background:#fff3cd;padding:6px;border:1px solid #e0c36c\">TESTMODUS – Empfänger im Echtbetrieb: An: ', join(xpath(xml(concat('<r><v>', join(split(replace(replace(if(empty(variables('varAngefordertVon')), '', concat(variables('varAngefordertVon'), ';')), '&', '&amp;'), '<', '&lt;'), ';'), '</v><v>'), '</v></r>')), '/r/v[contains(., \"@\")]/text()'), ';'), ' | Cc: ', '', '</p>'))}Sehr geehrter Ticketmelder,<br><br>der&nbsp;ÖBB-Task&nbsp;<span id=\"NWRTEReference1\">@{variables('varTaskNr')}</span><br>&nbsp;\"<span id=\"NWRTEReference1\">@{variables('varTaskName')}</span>\"<br>&nbsp;<br>hat aktuell folgende Stati:<br><br>Status:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\"<span id=\"NWRTEReference3\">@{variables('varTaskStatus')}</span>\"<br>TastStatusOEBB:&nbsp;&nbsp;&nbsp;\"<span id=\"NWRTEReference4\">@{variables('varStatusOEBB')}</span>\"<br>&nbsp;<br>&nbsp;Wenn sie sich im ÖBB-Netzwerk befinden, klicken sie&nbsp;<span id=\"NWRTEReference2\"><A href=\"@{variables('varElement')?['{Link}']}\" nw=\"true\" style=\"color: blue; text-decoration: underline;\">hier</A></span> für&nbsp;weitere Informationen<br>&nbsp;<br>Dies ist eine automatisch erstellte E-Mail, bitte darauf nicht antworten.<span aria-hidden=\"true\"></span><br>&nbsp;-------------------------------------------------------------------------------<br>Angefordert von :&nbsp;<span id=\"NWRTEReference5\">@{variables('varAngefordertVon')}</span>",
                         "emailMessage/Importance": "Normal"
                       },
                       "authentication": "@parameters('$authentication')"
@@ -269,7 +278,8 @@
                         "item/SG_KBC/Value": "@variables('varElement')?['SG_KBC']?['Value']",
                         "item/angefordertvon/Claims": "@variables('varElement')?['angefordertvon']?['Claims']",
                         "table": "@parameters('BS-BF Liste BT-TS - ÖBB-Task (bsbf_Liste_BT_TS_OeBB_Task)')",
-                        "id": "@variables('varElement')?['ID']"
+                        "id": "@variables('varElement')?['ID']",
+                        "view": "@parameters('BS-BF Ansicht BT-TS - ÖBB-Task (bsbf_Ansicht_BT_TS_OeBB_Task)')"
                       },
                       "authentication": "@parameters('$authentication')"
                     },

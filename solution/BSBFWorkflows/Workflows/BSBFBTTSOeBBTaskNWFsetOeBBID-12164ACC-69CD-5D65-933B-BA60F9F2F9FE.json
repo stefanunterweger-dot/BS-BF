@@ -32,6 +32,14 @@
           "defaultValue": {},
           "type": "SecureObject"
         },
+        "BS-BF Ansicht BT-TS - ÖBB-Task (bsbf_Ansicht_BT_TS_OeBB_Task)": {
+          "defaultValue": "",
+          "type": "String",
+          "metadata": {
+            "schemaName": "bsbf_Ansicht_BT_TS_OeBB_Task",
+            "description": "GUID einer Ansicht der Liste „ÖBB-Task“ (Web BT/TS), die nur die von den Flows benötigten Spalten enthält. Pflicht: Die Liste hat mehr als 12 Nachschlage-/Personenspalten (Grenze in SharePoint Online), ohne Ansicht scheitern Auslöser und „Element aktualisieren“. Spalten (interne Namen): AP_x003a_AP, AP_x003a_BASA, AP_x003a_Bereich, AP_x003a_DNS, AP_x003a_Extender, AP_x003a_Freeset_x002d_Type, AP_x003a_Funktion, AP_x003a_Handset_x002d_Type, AP_x003a_Headset_x002d_Type, AP_x003a_IP_x002d_Adresse1, AP_x003a_MFDC_x002d_Version, AP_x003a_Monitor_x002d_Type, AP_x003a_SIP1, AP_x003a_Standort, AP_x003a_VLAN1, AP_x003a_VoIP_x002d_SIP_x002d_Lo, AP_x003a_ssca_x002d_Version, AenderungsMail, AktuellerStand, AnalyseInfo, ArtdesTask, AssignedTo, Bereich, Besitzer2, Besitzer20, BesitzerNamen, Body, Created, Editor, ErstelltFlag, Ext_x002e_Ticket_x002d_ID, Fehlerursache, Fehlerzeitpunkt, Gemeldet_x0020_von, ID, InterneInfo, Klasse, Kontaktperson_x003a_Name, Kontaktperson_x003a_Rufnummer_x0, L_x00f6_sungsDatum, Linie, LoesungstypDetail, Logfilepfad, MailAnforderer, MailSendeInfo, Modified, OeBBID, Priority, Rolle_x003a_Bereich, Rolle_x003a_Domain, Rolle_x003a_Rolle, Rolle_x003a_Rolleninfo, Rolle_x003a_Rufnummer, SAMID, SG_KBC, Server_x002d_MFD_x003a_Bereich, Server_x002d_MFD_x003a_Bezeichnu, Server_x002d_MFD_x003a_CDS_x002d, Server_x002d_MFD_x003a_DB, Server_x002d_MFD_x003a_DNSMgmt, Server_x002d_MFD_x003a_DNSVoIP1, Server_x002d_MFD_x003a_IPAdresse, Server_x002d_MFD_x003a_IPAdresse0, Server_x002d_MFD_x003a_SN, Server_x002d_MFD_x003a_System_x0, Server_x002d_SprSp_x003a_Bereich, Server_x002d_SprSp_x003a_Bezeich, Server_x002d_SprSp_x003a_DNSMgmt, Server_x002d_SprSp_x003a_IPAdres, Server_x002d_SprSp_x003a_SN, Status0, Status_x003a_Status, TTID, TaskStatusOeBB, Title, ToDo, Versionsart, angefordertvon, betrifft"
+          }
+        },
         "BS-BF Dienstkonto E-Mail (bsbf_DienstkontoEMail)": {
           "defaultValue": "",
           "type": "String",
@@ -81,7 +89,8 @@
             },
             "parameters": {
               "dataset": "@parameters('BS-BF Web BT-TS URL (bsbf_Web_BT_TS)')",
-              "table": "@parameters('BS-BF Liste BT-TS - ÖBB-Task (bsbf_Liste_BT_TS_OeBB_Task)')"
+              "table": "@parameters('BS-BF Liste BT-TS - ÖBB-Task (bsbf_Liste_BT_TS_OeBB_Task)')",
+              "view": "@parameters('BS-BF Ansicht BT-TS - ÖBB-Task (bsbf_Ansicht_BT_TS_OeBB_Task)')"
             },
             "authentication": "@parameters('$authentication')"
           },
@@ -120,7 +129,8 @@
                   "item/SG_KBC/Value": "@triggerBody()?['SG_KBC']?['Value']",
                   "item/angefordertvon/Claims": "@triggerBody()?['angefordertvon']?['Claims']",
                   "table": "@parameters('BS-BF Liste BT-TS - ÖBB-Task (bsbf_Liste_BT_TS_OeBB_Task)')",
-                  "id": "@triggerBody()?['ID']"
+                  "id": "@triggerBody()?['ID']",
+                  "view": "@parameters('BS-BF Ansicht BT-TS - ÖBB-Task (bsbf_Ansicht_BT_TS_OeBB_Task)')"
                 },
                 "authentication": "@parameters('$authentication')"
               },

@@ -243,6 +243,7 @@ def build(cfg, prefix, flow_prefix, exp, run_name, info):
                   flow_default={a: '' for a in sorted(accounts)})
 
     webs_cfg = OrderedDict()
+    ansichten = OrderedDict()
     flows, reports, ueber = [], [], []
     names_seen = set()
     for e in sorted(entries, key=lambda x: (x['web'].lower(), (x['inv']['ListTitle'] or '').lower(), x['inv']['WorkflowName'].lower())):
@@ -277,6 +278,11 @@ def build(cfg, prefix, flow_prefix, exp, run_name, info):
                           title, web or '(Stammweb)'), default=title)
 
         p_list = list_param(list_title) if list_title else None
+        p_view = None
+        if list_title and list_id and lookup_joins(all_lists[list_id]['schema']) > 12:
+            p_view = ev('%s_Ansicht_%s_%s' % (prefix, slug(rel, 30) if rel else 'Stamm', slug(list_title, 40)),
+                        'BS-BF Ansicht %s - %s' % (web_label, list_title), 'String',
+                        'Platzhalter', required=True)
         other = {}
         unbekannt = []
         for n in walk(model):
@@ -328,13 +334,27 @@ def build(cfg, prefix, flow_prefix, exp, run_name, info):
             trigger=trig, start_change_condition=start_change, start_create_condition=start_create,
             variables=meta.get('variables', []), config=gen_cfg, resolve_workflow=resolve,
             old_urls=cfg.get('alteSiteUrls', [site_url]), schedule=cfg.get('zeitplanWebsiteWorkflow'),
-            required_fields=required)
+            required_fields=required, p_view=p_view)
         gen = FlowGenerator(ctx)
         definition = gen.build(model)
         # Parameter nachtragen (Generator hat nur genutzte Variablen registriert)
         gen_cfg['_envvars_by_param'] = {v['param']: v for v in envvars.values()}
         definition['parameters'] = gen.parameters_block()
 
+        if p_view:
+            schema_v = [k for k, v in envvars.items() if v['param'] == p_view][0]
+            spalten = sorted(set(gen.used_fields) | {f for f, _ in required} | written_fields(model) |
+                             {'ID', 'Title', 'Created', 'Modified', 'Editor'})
+            ansichten.setdefault(schema_v, {'liste': list_title, 'web': web_label, 'spalten': set()})['spalten'] |= set(spalten)
+            alle = sorted(ansichten[schema_v]['spalten'])
+            envvars[schema_v]['description'] = (
+                'GUID einer Ansicht der Liste „%s“ (Web %s), die nur die von den Flows benötigten Spalten enthält. Pflicht: '
+                'Die Liste hat mehr als 12 Nachschlage-/Personenspalten (Grenze in SharePoint Online), ohne Ansicht scheitern '
+                'Auslöser und „Element aktualisieren“. Spalten (interne Namen): %s' % (list_title, web_label, ', '.join(alle)))[:2000]
+            notes_extra = ['Liste mit mehr als 12 Nachschlagespalten: Auslöser und Aktualisierung sind über die Ansicht '
+                           '(Umgebungsvariable %s) auf die benötigten Spalten begrenzt.' % schema_v]
+        else:
+            notes_extra = []
         conn = {}
         text = json.dumps(definition)
         if 'shared_sharepointonline' in text:
@@ -361,7 +381,7 @@ def build(cfg, prefix, flow_prefix, exp, run_name, info):
         if gen.required_filled:
             gen.notes.append('Pflichtfelder der Liste werden bei „Element aktualisieren“ mit ihrem aktuellen Wert mitgegeben '
                              '(Vorgabe des SharePoint-Connectors): %s.' % ', '.join(sorted(gen.required_filled)))
-        notes = list(dict.fromkeys(hinweise + gen.notes))
+        notes = list(dict.fromkeys(hinweise + notes_extra + gen.notes))
         if stats['count'] > 500:
             notes.append('ACHTUNG: %d Aktionen – über der Grenze von 500 Aktionen je Flow.' % stats['count'])
         if stats['depth'] > 8:
@@ -409,6 +429,19 @@ def build(cfg, prefix, flow_prefix, exp, run_name, info):
                   f, ensure_ascii=False, indent=2)
 
     write_docs(ueber, run_name, info, ev_list, accounts, groups, cfg)
+    md = ['# Ansichten für Listen mit mehr als 12 Nachschlagespalten', '',
+          'SharePoint Online erlaubt höchstens 12 Nachschlage- und Personenspalten je Abfrage. Für die folgenden Listen',
+          'muss deshalb eine Ansicht angelegt werden, die nur die genannten Spalten enthält. Die GUID der Ansicht',
+          'wird in die Umgebungsvariable eingetragen (Ansicht öffnen → in der URL `View={GUID}`).', '']
+    if not ansichten:
+        md.append('Keine Liste betroffen.')
+    for schema_v, a in ansichten.items():
+        md += ['## %s – %s' % (a['web'], a['liste']), '', 'Umgebungsvariable: `%s`' % schema_v, '',
+               'Ansichtsname (Vorschlag): `Power Automate (nicht löschen)`', '', 'Spalten (interne Namen):', '']
+        md += ['- `%s`' % c for c in sorted(a['spalten'])]
+        md.append('')
+    with open(os.path.join(ROOT, 'dokumentation', 'Ansichten.md'), 'w', encoding='utf-8') as f:
+        f.write('\n'.join(md))
     print('Solution: %s (%d Flows, %d Umgebungsvariablen)' % (os.path.relpath(zip_path, ROOT), len(flows), len(ev_list)))
     for u in ueber:
         print('%4d Aktionen  Tiefe %d  Hinweise %2d  %s' % (u['aktionen'], u['tiefe'], u['hinweise'], u['name']))
@@ -431,6 +464,37 @@ def _values(n):
             elif c.get('c') == 'cmp':
                 out += [c['left'], c.get('right') or {}]
     return [v for v in out if v]
+
+
+SYSTEM_LOOKUPS = {'FileRef', 'FileDirRef', 'FileLeafRef', 'ItemChildCount', 'FolderChildCount', 'AppAuthor', 'AppEditor',
+                  'SharedWithUsers', 'SharedWithDetails', 'CheckoutUser', '_CheckinComment', 'ParentVersionString',
+                  'ParentLeafName', 'ParticipantsPicker', 'Last_x0020_Modified', 'Created_x0020_Date', 'File_x0020_Type',
+                  'SortBehavior', 'SyncClientId', 'ScopeId', 'ProgId', 'UniqueId', 'FSObjType', 'PermMask', 'MetaInfo',
+                  'NumComments', 'LikedBy', 'Ratings'}
+
+
+def lookup_joins(schema):
+    """Anzahl der Nachschlage-/Personenspalten, die in SharePoint Online einen Join erzeugen (Grenze 12)."""
+    n = 0
+    for f in schema['Fields']:
+        if f['Type'] not in ('Lookup', 'User', 'UserMulti', 'LookupMulti', 'TaxonomyFieldType', 'TaxonomyFieldTypeMulti'):
+            continue
+        if f['InternalName'] in SYSTEM_LOOKUPS:
+            continue
+        if f['Type'] == 'Lookup' and f.get('ReadOnly') and '_x003a_' in f['InternalName']:
+            continue   # projiziertes Feld einer vorhandenen Nachschlagespalte
+        n += 1
+    return n
+
+
+def written_fields(model):
+    out = set()
+    for n in walk(model):
+        if n['k'] == 'setfield':
+            out.add(n['field'])
+        elif n['k'] == 'update' and n.get('this'):
+            out |= {f for f, _, _ in n['fields']}
+    return out
 
 
 def determine_trigger(item, meta):

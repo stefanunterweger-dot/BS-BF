@@ -26,9 +26,9 @@ Automatisch erzeugt von `werkzeuge/build.py` aus dem Export `WFExport_20261210_1
 | [BS-BF \| BT/TS \| Störungshilfe \| WF_Stoerungshilfe_Mail_ändern](flows/BS_BF_BT_TS_Stoerungshilfe_WF_Stoerungshilfe_Mail_aendern.md) | Nintex | beim Ändern | 9 | 3 | 0 |
 | [BS-BF \| BT/TS \| Team Aufgaben \| NWF_BS-TBF-BK-Team-Aufgaben_Mail_erstellt](flows/BS_BF_BT_TS_Team_Aufgaben_NWF_BS_TBF_BK_Team_Aufgaben_Mail_erstellt.md) | Nintex | beim Erstellen | 34 | 4 | 3 |
 | [BS-BF \| BT/TS \| Team Aufgaben \| NWF_BS-TBF-BK-Team-Aufgaben_Mail_geändert](flows/BS_BF_BT_TS_Team_Aufgaben_NWF_BS_TBF_BK_Team_Aufgaben_Mail_geaendert.md) | Nintex | beim Ändern | 33 | 4 | 3 |
-| [BS-BF \| BT/TS \| ÖBB-Task \| Mail_an_Anforderer](flows/BS_BF_BT_TS_OeBB_Task_Mail_an_Anforderer.md) | Nintex | beim Ändern | 16 | 3 | 3 |
-| [BS-BF \| BT/TS \| ÖBB-Task \| NWF_OEBBTasks_MailVersand](flows/BS_BF_BT_TS_OeBB_Task_NWF_OEBBTasks_MailVersand.md) | Nintex | beim Erstellen und Ändern | 275 | 6 | 4 |
-| [BS-BF \| BT/TS \| ÖBB-Task \| NWF_setOeBBID](flows/BS_BF_BT_TS_OeBB_Task_NWF_setOeBBID.md) | Nintex | beim Erstellen und Ändern | 7 | 3 | 2 |
+| [BS-BF \| BT/TS \| ÖBB-Task \| Mail_an_Anforderer](flows/BS_BF_BT_TS_OeBB_Task_Mail_an_Anforderer.md) | Nintex | beim Ändern | 16 | 3 | 4 |
+| [BS-BF \| BT/TS \| ÖBB-Task \| NWF_OEBBTasks_MailVersand](flows/BS_BF_BT_TS_OeBB_Task_NWF_OEBBTasks_MailVersand.md) | Nintex | beim Erstellen und Ändern | 275 | 6 | 6 |
+| [BS-BF \| BT/TS \| ÖBB-Task \| NWF_setOeBBID](flows/BS_BF_BT_TS_OeBB_Task_NWF_setOeBBID.md) | Nintex | beim Erstellen und Ändern | 7 | 3 | 3 |
 | [BS-BF \| BT/TS/extern/voxtronVCC \| Anfragen Störungen \| NWF_Extern-VCC_Aufgaben_V2](flows/BS_BF_BT_TS_extern_voxtronVCC_Anfragen_Stoerungen_NWF_Extern_VCC_Aufgaben_V2.md) | Nintex | beim Erstellen und Ändern | 16 | 4 | 3 |
 | [BS-BF \| BT/TS/FAQAllgemein \| Beiträge \| NWF_FAQ_Mail](flows/BS_BF_BT_TS_FAQAllgemein_Beitraege_NWF_FAQ_Mail.md) | Nintex | beim Erstellen und Ändern | 8 | 3 | 0 |
 | [BS-BF \| BT/TS/KalenderBT \| AEST \| Felder_fuellen](flows/BS_BF_BT_TS_KalenderBT_AEST_Felder_fuellen.md) | SPD2010 | beim Erstellen und Ändern | 11 | 3 | 3 |

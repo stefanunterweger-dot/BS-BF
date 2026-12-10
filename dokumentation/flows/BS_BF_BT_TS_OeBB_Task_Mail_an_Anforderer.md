@@ -12,6 +12,7 @@
 ## Hinweise zur Umsetzung
 
 - Der zusätzliche manuelle Start aus SharePoint 2016 ist nicht enthalten (bei Bedarf eigenen Sofort-Flow für ausgewählte Elemente ergänzen).
+- Liste mit mehr als 12 Nachschlagespalten: Auslöser und Aktualisierung sind über die Ansicht (Umgebungsvariable bsbf_Ansicht_BT_TS_OeBB_Task) auf die benötigten Spalten begrenzt.
 - Felder werden im Ablauf geschrieben und danach wieder gelesen (MailAnforderer) – Elementdaten werden in der Variable varElement nachgeführt.
 - Pflichtfelder der Liste werden bei „Element aktualisieren“ mit ihrem aktuellen Wert mitgegeben (Vorgabe des SharePoint-Connectors): ArtdesTask, AssignedTo, Bereich, SG_KBC, Title, Versionsart, angefordertvon, betrifft.
 

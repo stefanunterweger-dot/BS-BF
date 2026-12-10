@@ -67,6 +67,7 @@ class FlowContext:
         self.old_urls = kw.get('old_urls', [])
         self.schedule = kw.get('schedule')
         self.required_fields = kw.get('required_fields', [])   # [(interner Name, Typ)]
+        self.p_view = kw.get('p_view')                         # Ansicht (Spalten begrenzen) bei > 12 Nachschlagespalten
 
 
 class FlowGenerator:
@@ -86,6 +87,7 @@ class FlowGenerator:
         self.attach_needed = False
         self.counter = {}
         self.required_filled = set()
+        self.used_fields = set()
 
     # ------------------------------------------------------------------ Namen
     def name(self, text):
@@ -122,6 +124,8 @@ class FlowGenerator:
 
     def field_raw(self, field, base=None, list_id=None, purpose='text', ftype_hint=None, coercion=None):
         """Rohausdruck für ein Feld. purpose: text | compare | email | empty | number | bool | obj."""
+        if base is None:
+            self.used_fields.add(field)
         base = base or self.item_base()
         info = self.field_info(field, list_id)
         ftype = info['type'] or ftype_hint
@@ -142,9 +146,11 @@ class FlowGenerator:
         if ftype in ('Choice', 'Lookup', 'WorkflowStatus'):
             return path_get(base, key, 'Value')
         if ftype == 'User':
-            return path_get(base, key, 'DisplayName')
+            prop = {'EmailAddressAsText': 'Email', 'LoginNameAsText': 'Claims'}.get(coercion or '', 'DisplayName')
+            return path_get(base, key, prop)
         if ftype == 'UserMulti':
-            return xpath_join(x, 'DisplayName', ', ')
+            prop = {'EmailAddressAsText': 'Email', 'LoginNameAsText': 'Claims'}.get(coercion or '', 'DisplayName')
+            return xpath_join(x, prop, '; ' if prop != 'DisplayName' else ', ')
         if ftype in ('LookupMulti', 'MultiChoice'):
             return xpath_join(x, 'Value', ', ')
         if ftype in BOOL_TYPES:
@@ -238,8 +244,8 @@ class FlowGenerator:
     def rewrite_urls_literal(self, t):
         return t
 
-    def tpl_value(self, t, html=False):
-        """Vorlage als JSON-Wert mit @{…}-Einbettungen."""
+    def tpl_value(self, t, html=False, plain=False):
+        """Vorlage als JSON-Wert mit @{…}-Einbettungen. plain=True: reiner Text (Betreff), HTML-Entitäten auflösen."""
         if t is None:
             return ''
         if t.get('v') != 'tpl':
@@ -250,7 +256,11 @@ class FlowGenerator:
                 txt = val.replace('\r\n', '\n')
                 if html:
                     txt = txt.replace('\n', '<br>')
+                if plain:
+                    txt = decode_entities(txt)
                 out.append(self.text_with_urls(txt))
+            elif plain and kind == 'var':
+                out.append(interp("replace(%s, '&nbsp;', ' ')" % self.part_raw(kind, val)))
             else:
                 out.append(interp(self.part_raw(kind, val)))
         s = ''.join(out)
@@ -339,19 +349,24 @@ class FlowGenerator:
                         out.append((self.common_raw(val), True))
         return out
 
-    def recipients_raw(self, recips):
+    def recipients_raw(self, recips, clean=False):
         parts = self.recipient_parts(recips)
         if not parts:
             return "''"
         raws = []
+        dynamic = False
         for raw, dyn in parts:
             if dyn:
+                dynamic = True
                 raws.append("if(empty(%s), '', concat(%s, ';'))" % (raw, raw))
             else:
                 raws.append(raw)
-        if len(raws) == 1:
-            return raws[0]
-        return "concat(%s)" % ', '.join(raws)
+        res = raws[0] if len(raws) == 1 else "concat(%s)" % ', '.join(raws)
+        if clean and dynamic:
+            # Einträge ohne @ (z. B. nicht aufgelöste Namen) entfernen – sonst lehnt Outlook die ganze Mail ab
+            res = ("join(xpath(xml(concat('<r><v>', join(split(replace(replace(%s, '&', '&amp;'), '<', '&lt;'), ';'), "
+                   "'</v><v>'), '</v></r>')), '/r/v[contains(., \"@\")]/text()'), ';')" % res)
+        return res
 
     def group_action(self, group):
         if group not in self.group_actions:
@@ -694,9 +709,9 @@ class FlowGenerator:
     def emit_mail(self, node):
         c = self.ctx
         test = self.param(c.p_test)
-        to = self.recipients_raw(node['to'])
-        cc = self.recipients_raw(node['cc'])
-        bcc = self.recipients_raw(node['bcc'])
+        to = self.recipients_raw(node['to'], clean=True)
+        cc = self.recipients_raw(node['cc'], clean=True)
+        bcc = self.recipients_raw(node['bcc'], clean=True)
         fallback = self.param(c.p_fallback)
         to_final = "if(empty(%s), if(empty(%s), %s, %s), %s)" % (test, to, fallback, to, test)
         params = {'emailMessage/To': '@' + to_final}
@@ -704,7 +719,7 @@ class FlowGenerator:
             params['emailMessage/Cc'] = "@if(empty(%s), %s, '')" % (test, cc)
         if node['bcc']:
             params['emailMessage/Bcc'] = "@if(empty(%s), %s, '')" % (test, bcc)
-        subj = self.tpl_value(node['subject']).replace('&nbsp;', ' ')
+        subj = self.tpl_value(node['subject'], plain=True)
         params['emailMessage/Subject'] = interp("if(empty(%s), '', '[TEST] ')" % test) + subj.lstrip('@') if subj.startswith('@') and not subj.startswith('@{') else interp("if(empty(%s), '', '[TEST] ')" % test) + subj
         banner = ("if(empty(%s), '', concat('<p style=\"background:#fff3cd;padding:6px;border:1px solid #e0c36c\">"
                   "TESTMODUS – Empfänger im Echtbetrieb: An: ', %s, ' | Cc: ', %s, '</p>'))" % (test, to, cc))
@@ -828,6 +843,8 @@ class FlowGenerator:
         self.fill_required(params, {f for f, _, _ in node['fields']})
         params['table'] = self.table()
         params['id'] = '@' + self.item_id_raw()
+        if self.ctx.p_view:
+            params['view'] = '@' + self.param(self.ctx.p_view)
         op = 'PatchFileItem' if self.ctx.is_library else 'PatchItem'
         n = self.name(('Datei-Eigenschaften aktualisieren - ' if self.ctx.is_library else 'Element aktualisieren - ') + ', '.join(labels))
         act = self.sp_action(op, params)
@@ -859,6 +876,8 @@ class FlowGenerator:
             val = '@createArray()'
         else:
             val = self.tpl_value(v) if v.get('v') == 'tpl' else '@' + self.value_raw(v, 'text')
+            if isinstance(val, str) and looks_like_address_list(val):
+                val = self.clean_address_literal(val, var)
             if isinstance(val, str) and val.startswith('@') and not val.startswith('@{') and not val.startswith('@@'):
                 if v.get('v') != 'tpl':
                     val = '@string(%s)' % val[1:] if v.get('v') == 'var' and self.var_types.get(v['name']) not in ('Text', 'User') else val
@@ -994,6 +1013,8 @@ class FlowGenerator:
             op = 'GetOnNewItems' if c.trigger == 'create' else 'GetOnUpdatedItems'
             n = 'Wenn_ein_Element_erstellt_wird' if c.trigger == 'create' else 'Wenn_ein_Element_erstellt_oder_geändert_wird'
             params = {'dataset': '@' + self.param(c.p_site), 'table': '@' + self.param(c.p_list)}
+        if c.p_view:
+            params['view'] = '@' + self.param(c.p_view)
         trig = {'recurrence': {'interval': interval, 'frequency': 'Minute'},
                 'splitOn': "@triggerOutputs()?['body/value']",
                 'type': 'OpenApiConnection',
@@ -1088,7 +1109,8 @@ class FlowGenerator:
             self.get_item_name = self.name('Element abrufen')
             pre_units.append(Unit(self.get_item_name, self.sp_action(
                 'GetFileItem' if c.is_library else 'GetItem',
-                {'table': '@' + self.param(c.p_list), 'id': "@triggerBody()['number']"})))
+                dict({'table': '@' + self.param(c.p_list), 'id': "@triggerBody()['number']"},
+                     **({'view': '@' + self.param(c.p_view)} if c.p_view else {})))))
             if self.item_mode == 'var':
                 pass
 
@@ -1224,6 +1246,21 @@ class FlowGenerator:
 
 
 # ---------------------------------------------------------------------- Hilfsfunktionen
+
+def decode_entities(t):
+    import html as _html
+    return _html.unescape(t).replace('\xa0', ' ')
+
+
+def looks_like_address_list(val):
+    """Reiner Text aus durch ; getrennten Teilen, davon mindestens einer eine Mailadresse."""
+    if '@{' in val or val.startswith('@') or '<' in val or '\n' in val:
+        return False
+    parts = [p.replace('&nbsp;', '').strip() for p in re.split(r'[;,]', val)]
+    parts = [p for p in parts if p]
+    return len(parts) > 0 and any(re.fullmatch(r'[^\s@]+@[^\s@]+\.[^\s@]+', p) for p in parts) and \
+        all(' ' not in p for p in parts)
+
 
 def flatten_seq(node):
     """Verschachtelte Abfolgen zu einer flachen Liste auflösen."""
