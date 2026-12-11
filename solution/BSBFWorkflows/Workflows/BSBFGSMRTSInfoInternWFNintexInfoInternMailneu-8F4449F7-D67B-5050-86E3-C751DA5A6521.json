@@ -284,12 +284,28 @@
             ]
           },
           "actions": {
-            "Fehlgeschlagene_Aktionen_ermitteln": {
+            "Fehlgeschlagene_Aktionen_in_Bedingungen_ermitteln": {
               "type": "Query",
               "runAfter": {},
               "inputs": {
+                "from": "@createArray(actions('E-Mail_senden_-_an_SP-Gruppe_BS-TBF-GSMR-Team'))",
+                "where": "@and(or(equals(item()?['status'], 'Failed'), equals(item()?['status'], 'TimedOut')), not(contains(createArray('SharePoint-Gruppe_abrufen_-_BS-TBF-GSMR-Team'), item()?['name'])))"
+              },
+              "description": "Fehlgeschlagene Aktionen innerhalb von Bedingungen (dort steht die eigentliche Fehlermeldung)."
+            },
+            "Fehlgeschlagene_Aktionen_ermitteln": {
+              "type": "Query",
+              "runAfter": {
+                "Fehlgeschlagene_Aktionen_in_Bedingungen_ermitteln": [
+                  "Succeeded",
+                  "Failed",
+                  "Skipped",
+                  "TimedOut"
+                ]
+              },
+              "inputs": {
                 "from": "@result('Versuch_-_Hauptablauf')",
-                "where": "@or(equals(item()?['status'], 'Failed'), equals(item()?['status'], 'TimedOut'))"
+                "where": "@and(and(or(equals(item()?['status'], 'Failed'), equals(item()?['status'], 'TimedOut')), not(contains(createArray('SharePoint-Gruppe_abrufen_-_BS-TBF-GSMR-Team'), item()?['name']))), or(not(equals(item()?['code'], 'ActionFailed')), equals(length(coalesce(actions('Fehlgeschlagene_Aktionen_in_Bedingungen_ermitteln')?['outputs']?['body'], createArray())), 0)))"
               }
             },
             "Fehlermeldungen_zusammenstellen": {
@@ -300,8 +316,8 @@
                 ]
               },
               "inputs": {
-                "from": "@body('Fehlgeschlagene_Aktionen_ermitteln')",
-                "select": "@concat(item()?['name'], ': ', string(coalesce(item()?['outputs']?['body']?['error']?['message'], item()?['outputs']?['body']?['message'], item()?['error']?['message'], item()?['code'], item()?['status'])))"
+                "from": "@union(coalesce(actions('Fehlgeschlagene_Aktionen_in_Bedingungen_ermitteln')?['outputs']?['body'], createArray()), body('Fehlgeschlagene_Aktionen_ermitteln'))",
+                "select": "@concat(item()?['name'], ': ', string(coalesce(item()?['error']?['message'], item()?['code'], item()?['status'])), if(empty(string(item()?['outputs']?['body'])), '', concat(' | Antwort: ', take(string(item()?['outputs']?['body']), 800))))"
               }
             },
             "Fehler_in_Fehlerprotokoll_schreiben": {
@@ -322,10 +338,10 @@
                 "parameters": {
                   "dataset": "@parameters('BS-BF SiteCollection-URL (bsbf_SiteCollectionUrl)')",
                   "table": "@parameters('BS-BF Fehlerprotokoll-Liste (bsbf_FehlerprotokollListe)')",
-                  "item/Title": "@{workflow()?['tags']?['flowDisplayName']}",
+                  "item/Title": "@{take(workflow()?['tags']?['flowDisplayName'], 255)}",
                   "item/Unterweb": "GSMR/TS",
                   "item/Liste": "Info Intern",
-                  "item/Fehlermeldung": "@{join(body('Fehlermeldungen_zusammenstellen'), decodeUriComponent('%0A'))}",
+                  "item/Fehlermeldung": "@{take(join(coalesce(actions('Fehlermeldungen_zusammenstellen')?['outputs']?['body'], createArray('Fehlermeldung nicht ermittelbar – Details in der Flow-Ausführung')), decodeUriComponent('%0A')), 30000)}",
                   "item/Ausfuehrung": "@{concat('https://make.powerautomate.com/environments/', workflow()?['tags']?['environmentName'], '/flows/', workflow()?['name'], '/runs/', workflow()?['run']?['name'])}",
                   "item/Zeitpunkt": "@utcNow()",
                   "item/FlowId": "@{workflow()?['name']}",
@@ -380,7 +396,7 @@
                     "parameters": {
                       "emailMessage/To": "@parameters('BS-BF Fehler-Empfänger (bsbf_FehlerEmpfaenger)')",
                       "emailMessage/Subject": "Power Automate – Fehler im Flow @{workflow()?['tags']?['flowDisplayName']}",
-                      "emailMessage/Body": "<p>Der Flow <b>@{workflow()?['tags']?['flowDisplayName']}</b> ist fehlgeschlagen.</p><p>Zeitpunkt: @{formatDateTime(convertFromUtc(utcNow(), 'W. Europe Standard Time'), 'dd.MM.yyyy HH:mm:ss')}</p><p>Fehler:<br>@{replace(join(body('Fehlermeldungen_zusammenstellen'), decodeUriComponent('%0A')), decodeUriComponent('%0A'), '<br>')}</p><p><a href=\"@{concat('https://make.powerautomate.com/environments/', workflow()?['tags']?['environmentName'], '/flows/', workflow()?['name'], '/runs/', workflow()?['run']?['name'])}\">Flow-Ausführung öffnen</a></p><p>Element: @{triggerBody()?['{Link}']}</p>",
+                      "emailMessage/Body": "<p>Der Flow <b>@{workflow()?['tags']?['flowDisplayName']}</b> ist fehlgeschlagen.</p><p>Zeitpunkt: @{formatDateTime(convertFromUtc(utcNow(), 'W. Europe Standard Time'), 'dd.MM.yyyy HH:mm:ss')}</p><p>Fehler:<br>@{replace(take(join(coalesce(actions('Fehlermeldungen_zusammenstellen')?['outputs']?['body'], createArray('Fehlermeldung nicht ermittelbar – Details in der Flow-Ausführung')), decodeUriComponent('%0A')), 30000), decodeUriComponent('%0A'), '<br>')}</p><p><a href=\"@{concat('https://make.powerautomate.com/environments/', workflow()?['tags']?['environmentName'], '/flows/', workflow()?['name'], '/runs/', workflow()?['run']?['name'])}\">Flow-Ausführung öffnen</a></p><p>Element: @{triggerBody()?['{Link}']}</p>",
                       "emailMessage/Importance": "High"
                     },
                     "authentication": "@parameters('$authentication')"

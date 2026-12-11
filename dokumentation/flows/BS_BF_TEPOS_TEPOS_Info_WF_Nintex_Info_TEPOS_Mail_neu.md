@@ -7,7 +7,7 @@
 | Ursprung | Nintex-Workflow „WF-Nintex_Info-TEPOS_Mail_neu“ |
 | Kundenstatus | orange |
 | Start | beim Erstellen |
-| Aktionen | 28 |
+| Aktionen | 29 |
 | Flow-ID | `6e63e740-e811-5f55-a02c-e354f901bfa7` |
 
 ## Hinweise zur Umsetzung
@@ -88,6 +88,7 @@ FELD SETZEN Aenderungsmail (Choice) = "Nein"
 - `Element_aktualisieren_-_Änderungs-Mail`
 - `Elementdaten_nachführen_-_Änderungs-Mail`
 - `Fehler_-_Behandlung`
+- `Fehlgeschlagene_Aktionen_in_Bedingungen_ermitteln`
 - `Fehlgeschlagene_Aktionen_ermitteln`
 - `Fehlermeldungen_zusammenstellen`
 - `Fehler_in_Fehlerprotokoll_schreiben`

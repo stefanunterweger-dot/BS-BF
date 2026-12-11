@@ -7,7 +7,7 @@
 | Ursprung | Nintex-Workflow „WF-Nintex_Info-LS_Mail_neu“ |
 | Kundenstatus | grün |
 | Start | beim Erstellen |
-| Aktionen | 38 |
+| Aktionen | 39 |
 | Flow-ID | `49061258-8531-508e-b07f-3a3f0a91cb26` |
 
 ## Hinweise zur Umsetzung
@@ -128,6 +128,7 @@ FELD SETZEN Aenderungsmail (Choice) = "Nein"
 - `Element_aktualisieren_-_Änderungs-Mail`
 - `Elementdaten_nachführen_-_Änderungs-Mail`
 - `Fehler_-_Behandlung`
+- `Fehlgeschlagene_Aktionen_in_Bedingungen_ermitteln`
 - `Fehlgeschlagene_Aktionen_ermitteln`
 - `Fehlermeldungen_zusammenstellen`
 - `Fehler_in_Fehlerprotokoll_schreiben`

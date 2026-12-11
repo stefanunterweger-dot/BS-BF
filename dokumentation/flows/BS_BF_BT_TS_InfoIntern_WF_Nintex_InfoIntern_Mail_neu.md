@@ -7,7 +7,7 @@
 | Ursprung | Nintex-Workflow „WF-Nintex_InfoIntern_Mail_neu“ |
 | Kundenstatus | grün |
 | Start | beim Erstellen |
-| Aktionen | 17 |
+| Aktionen | 18 |
 | Flow-ID | `915dae2a-8b3e-5159-93be-28ba8d212593` |
 
 ## Hinweise zur Umsetzung
@@ -38,6 +38,7 @@ FELD SETZEN Aenderungsmail (Choice) = "Nein"
 - `Element_aktualisieren_-_Änderungs-Mail`
 - `Elementdaten_nachführen_-_Änderungs-Mail`
 - `Fehler_-_Behandlung`
+- `Fehlgeschlagene_Aktionen_in_Bedingungen_ermitteln`
 - `Fehlgeschlagene_Aktionen_ermitteln`
 - `Fehlermeldungen_zusammenstellen`
 - `Fehler_in_Fehlerprotokoll_schreiben`

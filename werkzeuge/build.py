@@ -227,13 +227,14 @@ def build(cfg, prefix, flow_prefix, exp, run_name, info):
     entries = []
     accounts, groups = set(), set()
     kundenstatus = (cfg.get('kundenauswahl') or {}).get('status') or {}
-    entfallen, ohne_status = [], []
+    entfallen, ohne_status, gesehen = [], [], set()
     for item in inv:
         if item.get('ExportStatus') != 'OK':
             continue
         rel = web_rel(item['WebUrl'])
         key = '%s | %s | %s | %s' % (flow_prefix, rel or '(Stammweb)', item.get('ListTitle') or 'Website-Workflow',
                                      item['WorkflowName'])
+        gesehen.add(key)
         st = kundenstatus.get(key)
         if kundenstatus and st is None:
             ohne_status.append(key)
@@ -476,8 +477,15 @@ def build(cfg, prefix, flow_prefix, exp, run_name, info):
     webs_cfg = OrderedDict((k, v) for k, v in webs_cfg.items() if any(e['schema'] == k for e in ev_list))
     for k in entfallen:
         print('Entfällt laut Kundenauswahl: ' + k)
+    # Kundenauswahl streng prüfen: ein Tippfehler in einem „entfällt“-Schlüssel würde den Flow sonst
+    # stillschweigend wieder in die Solution bringen
+    unbekannt = sorted(k for k in kundenstatus if k not in gesehen)
+    for k in unbekannt:
+        print('FEHLER: Kundenstatus ohne passenden Workflow im Export: ' + k)
     for k in ohne_status:
-        print('WARNUNG: kein Kundenstatus, wird gebaut: ' + k)
+        print('FEHLER: Workflow ohne Kundenstatus: ' + k)
+    if unbekannt or ohne_status:
+        sys.exit('Abbruch: konfiguration/solution.json → kundenauswahl.status passt nicht zum Export (siehe oben).')
     version_tag = cfg['version'].replace('.', '_')
     sol_dir = os.path.join(ROOT, 'solution', cfg['uniqueName'])
     zip_path = os.path.join(ROOT, 'solution', '%s_%s.zip' % (cfg['uniqueName'], version_tag))

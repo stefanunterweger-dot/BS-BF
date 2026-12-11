@@ -15,7 +15,8 @@ Welche Flows gebaut werden, steht in `konfiguration/solution.json` unter `kunden
 `grün`, `orange` = benötigt, `entfällt` = nicht in der Solution). Die Liste der entfallenen Flows steht am Ende der
 [Flow-Übersicht](dokumentation/Flow-Uebersicht.md). Umgebungsvariablen, die nur entfallene Flows brauchten
 (Webs APPL, Entstoermanagement, FAQ, VCC, Listen, die Ansicht für ÖBB-Task), sind nicht mehr enthalten.
-Ändert sich die Auswahl: Status anpassen, `python werkzeuge/build.py` ausführen.
+Ändert sich die Auswahl: Status anpassen, `python werkzeuge/build.py` ausführen. Jeder exportierte Workflow braucht
+einen Status und jeder Status einen passenden Workflow, sonst bricht der Bau ab (Schutz vor Tippfehlern).
 
 **Wichtig bei einer bereits importierten Vorgängerversion (1.0.0.1):** Ein Update einer nicht verwalteten
 Solution entfernt keine Komponenten. Die entfallenen Flows und Umgebungsvariablen in der Umgebung bitte von
@@ -49,8 +50,8 @@ Die Flowbeschreibung nennt Quelle (Nintex/SharePoint Designer), Liste, Web und S
 
 ### Aktionsnamen
 Sprechende deutsche Namen nach dem Muster *Tätigkeit – Gegenstand*, z. B.
-`Bedingung - MailREMOst ist Ja`, `E-Mail senden - an g940572`, `Element aktualisieren - Aenderungsmail`,
-`Auswahl - varTaskStatusOeBB`, `Verzögerung - 15 Minuten`. Bedingungen und Mail-Aktionen tragen in der
+`Bedingung - Mail-BT ist Ja`, `E-Mail senden - an g940572`, `Element aktualisieren - Änderungs-Mail`,
+`Verzögerung - 1 Minuten`. Bedingungen und Mail-Aktionen tragen in der
 Notiz die ursprüngliche Bedingung bzw. die ursprünglichen Empfänger.
 
 ### Verbindungsverweise
@@ -108,7 +109,8 @@ Flowseite unter `dokumentation/flows/`.
    ```powershell
    .\skripte\Fill-EmpfaengerZuordnung.ps1 -Quelle Graph
    ```
-2. **Fehlerprotokoll-Liste anlegen** (Stamm-Websitesammlung in SharePoint Online, PnP.PowerShell, delegiert):
+2. **Fehlerprotokoll-Liste anlegen** (Stamm-Websitesammlung in SharePoint Online, PnP.PowerShell, delegiert,
+   **in PowerShell 7 / pwsh** – PnP.PowerShell läuft nicht unter Windows PowerShell 5.1):
    ```powershell
    .\skripte\New-BSBFFehlerprotokollListe.ps1 -SiteUrl "https://<tenant>.sharepoint.com/sites/BS-BF" `
        -ClientId "<Client-ID der PnP-App-Registrierung>" -Dienstkonto "<dienstkonto>@oebb.at"
@@ -135,9 +137,10 @@ Flowseite unter `dokumentation/flows/`.
 
 * **SharePoint-Gruppen in Personenfeldern:** Der SharePoint-Connector liefert für Gruppen keine Mailadresse,
   diese Empfänger entfallen (Hinweis auf der Flowseite, falls betroffen).
-* **Fehlermeldung im Fehlerprotokoll:** Sie nennt die fehlgeschlagene Aktion der obersten Ebene des Hauptablaufs.
-  Liegt der Fehler tiefer (in einer Bedingung), steht dort die Bedingung mit „ActionFailed“ – die genaue Ursache
-  zeigt der Link zur Ausführung.
+* **Fehlermeldung im Fehlerprotokoll:** `result()` reicht laut Microsoft nur eine Ebene tief. Die Flows werten
+  deshalb zusätzlich alle Aktionen in Bedingungen einzeln aus (`actions()`), sodass auch Mailfehler in Bedingungen
+  mit ihrer eigentlichen Meldung erscheinen. Nur Aktionen innerhalb von Schleifen (derzeit in keinem Flow) lassen
+  sich von außen nicht auswerten; dort steht die Schleife – Details über den Link zur Ausführung.
 * **Verlaufsprotokoll und Absender:** Einträge ins Workflow-Verlaufsprotokoll entfallen (Ausführungsverlauf in
   Power Automate), Mails gehen vom Postfach der Outlook-Verbindung.
 * **Doppelte Mails** sind durch den Neuabruf zu Beginn weitgehend ausgeschlossen; überlappen sich zwei Läufe für

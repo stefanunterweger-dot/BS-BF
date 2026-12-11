@@ -58,7 +58,7 @@ gelten die Startoptionen aus dem Nintex-Workflow, weil Nintex die SharePoint-Aut
 | Liste abfragen | *Elemente abrufen* mit OData-Filter (aus CAML übersetzt), Seitenumbruch bis 5000 |
 | Sammlungsoperation „Verbinden“ | *Auswählen* + `join()` |
 | Für jeden (über Abfrageergebnis) | *Auf alle anwenden* direkt über die abgefragten Elemente |
-| Workflow starten (NWF_setOeBBID) | Logik als Bereich eingebettet |
+| Workflow starten (NWF_setOeBBID) | Logik als Bereich eingebettet (derzeit nicht genutzt – NWF_setOeBBID entfällt laut Kunde) |
 | Workflow beenden | *Beenden* (Erfolgreich) |
 | Protokoll im Verlaufsliste | entfällt (Ausführungsverlauf von Power Automate ersetzt es) |
 
@@ -103,11 +103,17 @@ Alte Links auf `https://connect.oebb.at/sites/BS-BF` in Mailtexten werden durch 
 
 Alle fachlichen Aktionen liegen im Bereich `Versuch - Hauptablauf`. Schlägt etwas fehl, läuft `Fehler - Behandlung`:
 
-1. *Fehlgeschlagene Aktionen ermitteln* (`result()` des Hauptablaufs) und *Fehlermeldungen zusammenstellen*
-   (je Aktion `Name: Meldung`).
+1. *Fehlgeschlagene Aktionen in Bedingungen ermitteln* (alle Aktionen unterhalb der obersten Ebene einzeln über
+   `actions()`, weil `result()` nur eine Ebene tief reicht), *Fehlgeschlagene Aktionen ermitteln* (`result()` des
+   Hauptablaufs; Bedingungen, die nur wegen einer inneren Aktion gescheitert sind, entfallen dann) und
+   *Fehlermeldungen zusammenstellen* (je Aktion `Name: Meldung | Antwort: …`, Antwort als Text gekürzt).
+   Absichtlich geduldete Fehlschläge (fehlende SharePoint-Gruppe, Eincheckkommentar bei Ordnern) werden nicht
+   gemeldet. Scheitert das Zusammenstellen, steht ein Hinweistext statt der Meldung – Protokoll und Mail laufen
+   trotzdem.
 2. *Fehler in Fehlerprotokoll schreiben*: neuer Eintrag in der Liste `bsbf_FehlerprotokollListe` der
    Stamm-Websitesammlung (`bsbf_SiteCollectionUrl`). Spalten: Flow (Titel), Zeitpunkt, Unterweb, Liste,
-   Fehlermeldung, Ausführung (Link zum Lauf), Element (Link), Flow-ID, Lauf-ID, Umgebung; Bearbeitungsstatus
+   Fehlermeldung, Ausführung (Link zum Lauf), Element (Adresse als Text – Hyperlink-Spalten fassen nur 255
+   Zeichen), Flow-ID, Lauf-ID, Umgebung; Bearbeitungsstatus
    startet mit *Offen*. Anlegen der Liste: `skripte/New-BSBFFehlerprotokollListe.ps1`.
 3. Direkte Fehlermail an `bsbf_FehlerEmpfaenger` **nur, wenn Schritt 2 gescheitert ist** (Notfallweg). Im
    Normalfall verständigt der Flow *Fehlerbenachrichtigung* die Empfänger (siehe unten).

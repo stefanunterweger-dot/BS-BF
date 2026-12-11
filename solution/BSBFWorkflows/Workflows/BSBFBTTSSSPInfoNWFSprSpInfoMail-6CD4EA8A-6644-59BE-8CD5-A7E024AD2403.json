@@ -919,12 +919,28 @@
               },
               "else": {
                 "actions": {
-                  "Fehlgeschlagene_Aktionen_ermitteln": {
+                  "Fehlgeschlagene_Aktionen_in_Bedingungen_ermitteln": {
                     "type": "Query",
                     "runAfter": {},
                     "inputs": {
-                      "from": "@result('Versuch_-_Hauptablauf')",
+                      "from": "@createArray(actions('Elemente_abrufen_-_SSP-VLC-User'), actions('Auswählen_-_Mail_aus_var_mailadressen_sammeln'), actions('Variable_setzen_-_var_mailadressen_senden'), actions('E-Mail_senden_-_an_var_mailadressen_senden'), actions('Element_aktualisieren_-_gesendetAN_gesendetAM'), actions('Elementdaten_nachführen_-_gesendetAN_gesendetAM'), actions('Variable_setzen_-_var_Mail_an-1'), actions('Variable_setzen_-_var_Mail_an-2'), actions('Variable_setzen_-_var_Mail_an-3'), actions('Variable_setzen_-_var_Mail_an-4'), actions('Variable_setzen_-_var_Mail_an-5'), actions('Variable_setzen_-_var_Mail_an-6'), actions('Variable_setzen_-_var_Mail_an-7'), actions('E-Mail_senden_-_an_var_Mail_an-1_6'), actions('Element_aktualisieren_-_gesendetAN_gesendetAM_2'), actions('Elementdaten_nachführen_-_gesendetAN_gesendetAM_2'), actions('Element_aktualisieren_-_Flag'), actions('Elementdaten_nachführen_-_Flag'))",
                       "where": "@or(equals(item()?['status'], 'Failed'), equals(item()?['status'], 'TimedOut'))"
+                    },
+                    "description": "Fehlgeschlagene Aktionen innerhalb von Bedingungen (dort steht die eigentliche Fehlermeldung)."
+                  },
+                  "Fehlgeschlagene_Aktionen_ermitteln": {
+                    "type": "Query",
+                    "runAfter": {
+                      "Fehlgeschlagene_Aktionen_in_Bedingungen_ermitteln": [
+                        "Succeeded",
+                        "Failed",
+                        "Skipped",
+                        "TimedOut"
+                      ]
+                    },
+                    "inputs": {
+                      "from": "@result('Versuch_-_Hauptablauf')",
+                      "where": "@and(or(equals(item()?['status'], 'Failed'), equals(item()?['status'], 'TimedOut')), or(not(equals(item()?['code'], 'ActionFailed')), equals(length(coalesce(actions('Fehlgeschlagene_Aktionen_in_Bedingungen_ermitteln')?['outputs']?['body'], createArray())), 0)))"
                     }
                   },
                   "Fehlermeldungen_zusammenstellen": {
@@ -935,8 +951,8 @@
                       ]
                     },
                     "inputs": {
-                      "from": "@body('Fehlgeschlagene_Aktionen_ermitteln')",
-                      "select": "@concat(item()?['name'], ': ', string(coalesce(item()?['outputs']?['body']?['error']?['message'], item()?['outputs']?['body']?['message'], item()?['error']?['message'], item()?['code'], item()?['status'])))"
+                      "from": "@union(coalesce(actions('Fehlgeschlagene_Aktionen_in_Bedingungen_ermitteln')?['outputs']?['body'], createArray()), body('Fehlgeschlagene_Aktionen_ermitteln'))",
+                      "select": "@concat(item()?['name'], ': ', string(coalesce(item()?['error']?['message'], item()?['code'], item()?['status'])), if(empty(string(item()?['outputs']?['body'])), '', concat(' | Antwort: ', take(string(item()?['outputs']?['body']), 800))))"
                     }
                   },
                   "Fehler_in_Fehlerprotokoll_schreiben": {
@@ -957,10 +973,10 @@
                       "parameters": {
                         "dataset": "@parameters('BS-BF SiteCollection-URL (bsbf_SiteCollectionUrl)')",
                         "table": "@parameters('BS-BF Fehlerprotokoll-Liste (bsbf_FehlerprotokollListe)')",
-                        "item/Title": "@{workflow()?['tags']?['flowDisplayName']}",
+                        "item/Title": "@{take(workflow()?['tags']?['flowDisplayName'], 255)}",
                         "item/Unterweb": "BT/TS",
                         "item/Liste": "SSP-Info",
-                        "item/Fehlermeldung": "@{join(body('Fehlermeldungen_zusammenstellen'), decodeUriComponent('%0A'))}",
+                        "item/Fehlermeldung": "@{take(join(coalesce(actions('Fehlermeldungen_zusammenstellen')?['outputs']?['body'], createArray('Fehlermeldung nicht ermittelbar – Details in der Flow-Ausführung')), decodeUriComponent('%0A')), 30000)}",
                         "item/Ausfuehrung": "@{concat('https://make.powerautomate.com/environments/', workflow()?['tags']?['environmentName'], '/flows/', workflow()?['name'], '/runs/', workflow()?['run']?['name'])}",
                         "item/Zeitpunkt": "@utcNow()",
                         "item/FlowId": "@{workflow()?['name']}",
@@ -1015,7 +1031,7 @@
                           "parameters": {
                             "emailMessage/To": "@parameters('BS-BF Fehler-Empfänger (bsbf_FehlerEmpfaenger)')",
                             "emailMessage/Subject": "Power Automate – Fehler im Flow @{workflow()?['tags']?['flowDisplayName']}",
-                            "emailMessage/Body": "<p>Der Flow <b>@{workflow()?['tags']?['flowDisplayName']}</b> ist fehlgeschlagen.</p><p>Zeitpunkt: @{formatDateTime(convertFromUtc(utcNow(), 'W. Europe Standard Time'), 'dd.MM.yyyy HH:mm:ss')}</p><p>Fehler:<br>@{replace(join(body('Fehlermeldungen_zusammenstellen'), decodeUriComponent('%0A')), decodeUriComponent('%0A'), '<br>')}</p><p><a href=\"@{concat('https://make.powerautomate.com/environments/', workflow()?['tags']?['environmentName'], '/flows/', workflow()?['name'], '/runs/', workflow()?['run']?['name'])}\">Flow-Ausführung öffnen</a></p><p>Element: @{triggerBody()?['{Link}']}</p>",
+                            "emailMessage/Body": "<p>Der Flow <b>@{workflow()?['tags']?['flowDisplayName']}</b> ist fehlgeschlagen.</p><p>Zeitpunkt: @{formatDateTime(convertFromUtc(utcNow(), 'W. Europe Standard Time'), 'dd.MM.yyyy HH:mm:ss')}</p><p>Fehler:<br>@{replace(take(join(coalesce(actions('Fehlermeldungen_zusammenstellen')?['outputs']?['body'], createArray('Fehlermeldung nicht ermittelbar – Details in der Flow-Ausführung')), decodeUriComponent('%0A')), 30000), decodeUriComponent('%0A'), '<br>')}</p><p><a href=\"@{concat('https://make.powerautomate.com/environments/', workflow()?['tags']?['environmentName'], '/flows/', workflow()?['name'], '/runs/', workflow()?['run']?['name'])}\">Flow-Ausführung öffnen</a></p><p>Element: @{triggerBody()?['{Link}']}</p>",
                             "emailMessage/Importance": "High"
                           },
                           "authentication": "@parameters('$authentication')"

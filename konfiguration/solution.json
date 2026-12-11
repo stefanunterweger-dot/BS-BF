@@ -40,7 +40,7 @@
   },
   "ausloeserAnpassungen": {},
   "kundenauswahl": {
-    "hinweis": "Kundenfeedback vom 11.12.2026: grün und orange = benötigt (wird gebaut), entfällt = wird nicht mehr benötigt (nicht in der Solution). Flows, die hier fehlen, werden gebaut und beim Bau gemeldet.",
+    "hinweis": "Kundenfeedback vom 11.12.2026: grün und orange = benötigt (wird gebaut), entfällt = wird nicht mehr benötigt (nicht in der Solution). Jeder exportierte Workflow braucht hier einen Eintrag, jeder Eintrag einen passenden Workflow – sonst bricht der Bau ab (Schutz vor Tippfehlern).",
     "status": {
       "BS-BF | APPL | Info | WF-Nintex_Info-SOC_Mail_neu": "entfällt",
       "BS-BF | APPL | Info | WF-Nintex_Info-SOC_Mail_Ändern": "entfällt",

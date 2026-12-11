@@ -7,7 +7,7 @@
 | Ursprung | Nintex-Workflow „WF_Stoerungshilfe_Mail_ändern“ |
 | Kundenstatus | orange |
 | Start | beim Ändern |
-| Aktionen | 12 |
+| Aktionen | 13 |
 | Flow-ID | `924d1596-5d49-5ef2-9735-fcea497a8442` |
 
 ## Hinweise zur Umsetzung
@@ -30,6 +30,7 @@ WENN Feld[Aenderungsmail:Choice] Equal "Ja"
 - `Bedingung_-_Änderungsmail_ist_Ja`
 - `E-Mail_senden_-_an_SP-Gruppe_TE-BN-BF-BT-SZ-Team_Mail`
 - `Fehler_-_Behandlung`
+- `Fehlgeschlagene_Aktionen_in_Bedingungen_ermitteln`
 - `Fehlgeschlagene_Aktionen_ermitteln`
 - `Fehlermeldungen_zusammenstellen`
 - `Fehler_in_Fehlerprotokoll_schreiben`

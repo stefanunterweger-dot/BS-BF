@@ -1300,7 +1300,7 @@ class FlowGenerator:
         top.append(Unit(try_name, {'type': 'Scope', 'actions': try_actions,
                                    'description': 'Fachlicher Ablauf, umgesetzt aus %s-Workflow „%s“.' % (c.source_type, c.source_name)}))
         self.link(top, [], actions)
-        actions[catch_name] = self.catch_scope(try_name)
+        actions[catch_name] = self.catch_scope(try_name, try_actions)
         params = self.parameters_block()
         definition = {
             '$schema': 'https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#',
@@ -1333,18 +1333,47 @@ class FlowGenerator:
                'description': 'Nintex-Option „Anhänge des Elements mitsenden“.'}
         return [Unit(cond_name, act)]
 
-    def catch_scope(self, try_name):
+    @staticmethod
+    def nested_actions(try_actions):
+        """Aktionen unterhalb der obersten Ebene des Hauptablaufs (in Bedingungen, Auswahl, Bereichen).
+
+        result() liefert laut Microsoft nur die Aktionen der ersten Ebene eines Bereichs, nicht die in
+        Bedingungen. Diese Aktionen werden deshalb einzeln über actions() ausgewertet. Inhalte von
+        Schleifen (Foreach/Until) können von außen nicht referenziert werden – dort zählt die Schleife selbst.
+        """
+        out = []
+
+        def walk(acts, depth):
+            for name, a in acts.items():
+                t = a.get('type')
+                if t in ('If', 'Switch', 'Scope'):
+                    walk(a.get('actions', {}), depth + 1)
+                    walk(a.get('else', {}).get('actions', {}), depth + 1)
+                    for case in a.get('cases', {}).values():
+                        walk(case.get('actions', {}), depth + 1)
+                    walk(a.get('default', {}).get('actions', {}), depth + 1)
+                elif depth > 0 and t not in ('InitializeVariable',):
+                    out.append(name)   # auch Foreach/Until selbst, aber nicht deren Inhalt
+
+        walk(try_actions, 0)
+        return out
+
+    def catch_scope(self, try_name, try_actions=None):
         c = self.ctx
         err = self.param(c.p_error)
         mail_name = 'Fehlermail_an_Administratoren_senden'
         cond_name = 'Bedingung_-_Fehler-Empfänger_hinterlegt'
         term_name = 'Beenden_-_Fehlgeschlagen'
+        nst_name = 'Fehlgeschlagene_Aktionen_in_Bedingungen_ermitteln'
         flt_name = 'Fehlgeschlagene_Aktionen_ermitteln'
         sel_name = 'Fehlermeldungen_zusammenstellen'
         log_name = 'Fehler_in_Fehlerprotokoll_schreiben'
         run_link = ("concat('https://make.powerautomate.com/environments/', workflow()?['tags']?['environmentName'], "
                     "'/flows/', workflow()?['name'], '/runs/', workflow()?['run']?['name'])")
-        meldung = "join(body(%s), decodeUriComponent('%%0A'))" % q(sel_name)
+        # Absicherung: Scheitert oder entfällt das Zusammenstellen, steht ein Hinweistext statt eines Template-Fehlers
+        meldung = ("take(join(coalesce(actions(%s)?['outputs']?['body'], "
+                   "createArray('Fehlermeldung nicht ermittelbar – Details in der Flow-Ausführung')), "
+                   "decodeUriComponent('%%0A')), 30000)" % q(sel_name))
         body = ('<p>Der Flow <b>@{workflow()?[\'tags\']?[\'flowDisplayName\']}</b> ist fehlgeschlagen.</p>'
                 '<p>Zeitpunkt: @{formatDateTime(convertFromUtc(utcNow(), %s), \'dd.MM.yyyy HH:mm:ss\')}</p>'
                 '<p>Fehler:<br>@{replace(%s, decodeUriComponent(\'%%0A\'), \'<br>\')}</p>'
@@ -1353,23 +1382,50 @@ class FlowGenerator:
         if c.trigger not in ('schedule',):
             link = path_get('triggerBody()', '{Link}' if c.trigger != 'manual' else 'number')
             body += '<p>Element: @{%s}</p>' % link
-        # 1) fehlgeschlagene Aktionen des Hauptablaufs mit Meldung
-        flt = {'type': 'Query', 'runAfter': {},
-               'inputs': {'from': "@result(%s)" % q(try_name),
-                          'where': "@or(equals(item()?['status'], 'Failed'), equals(item()?['status'], 'TimedOut'))"}}
-        sel = {'type': 'Select', 'runAfter': {flt_name: ['Succeeded']},
-               'inputs': {'from': "@body(%s)" % q(flt_name),
-                          'select': "@concat(item()?['name'], ': ', string(coalesce(item()?['outputs']?['body']?['error']?['message'], "
-                                    "item()?['outputs']?['body']?['message'], item()?['error']?['message'], item()?['code'], "
-                                    "item()?['status'])))"}}
-        inner = {flt_name: flt, sel_name: sel}
+        # Absichtlich geduldete Fehlschläge (Gruppe fehlt, Ordner ohne Eincheckkommentar) nicht melden
+        geduldet = sorted(n for n, st in self.success_states.items() if 'Failed' in st)
+        status_ok = "or(equals(item()?['status'], 'Failed'), equals(item()?['status'], 'TimedOut'))"
+        if geduldet:
+            status_ok = "and(%s, not(contains(createArray(%s), item()?['name'])))" % (
+                status_ok, ', '.join(q(n) for n in geduldet))
+        inner = {}
+        nested = [n for n in self.nested_actions(try_actions or {}) if n not in geduldet]
+        nested_body = None
+        if nested:
+            # 1a) Aktionen in Bedingungen (result() reicht nur eine Ebene tief)
+            inner[nst_name] = {
+                'type': 'Query', 'runAfter': {},
+                'inputs': {'from': "@createArray(%s)" % ', '.join("actions(%s)" % q(n) for n in nested),
+                           'where': "@%s" % status_ok},
+                'description': 'Fehlgeschlagene Aktionen innerhalb von Bedingungen (dort steht die eigentliche Fehlermeldung).'}
+            nested_body = "coalesce(actions(%s)?['outputs']?['body'], createArray())" % q(nst_name)
+        # 1b) fehlgeschlagene Aktionen der obersten Ebene; Bedingungen, die nur wegen einer inneren Aktion
+        #     gescheitert sind (ActionFailed), entfallen, sobald die innere Aktion gefunden wurde
+        where = status_ok
+        if nested_body:
+            where = "and(%s, or(not(equals(item()?['code'], 'ActionFailed')), equals(length(%s), 0)))" % (
+                status_ok, nested_body)
+        inner[flt_name] = {'type': 'Query',
+                           'runAfter': {nst_name: ['Succeeded', 'Failed', 'Skipped', 'TimedOut']} if nested else {},
+                           'inputs': {'from': "@result(%s)" % q(try_name), 'where': "@" + where}}
+        src = "@body(%s)" % q(flt_name)
+        if nested_body:
+            src = "@union(%s, %s)" % (nested_body, "body(%s)" % q(flt_name))
+        # Text je Aktion: Fehlermeldung (error ist immer ein Objekt) und Auszug der Antwort als Text
+        # (keine Eigenschaftsauswahl auf body – der kann eine Zeichenkette sein)
+        inner[sel_name] = {
+            'type': 'Select', 'runAfter': {flt_name: ['Succeeded']},
+            'inputs': {'from': src,
+                       'select': "@concat(item()?['name'], ': ', string(coalesce(item()?['error']?['message'], "
+                                 "item()?['code'], item()?['status'])), if(empty(string(item()?['outputs']?['body'])), '', "
+                                 "concat(' | Antwort: ', take(string(item()?['outputs']?['body']), 800))))"}}
         prev = sel_name
         # 2) Eintrag in der Fehlerprotokoll-Liste (Stamm-Websitesammlung)
         if c.p_errlog:
             item = {'dataset': '@' + self.param(c.p_sitecoll), 'table': '@' + self.param(c.p_errlog),
-                    'item/Title': "@{workflow()?['tags']?['flowDisplayName']}",
-                    'item/Unterweb': c.web_path or '(Stammweb)',
-                    'item/Liste': c.list_title or 'Website-Workflow',
+                    'item/Title': "@{take(workflow()?['tags']?['flowDisplayName'], 255)}",
+                    'item/Unterweb': (c.web_path or '(Stammweb)')[:255],
+                    'item/Liste': (c.list_title or 'Website-Workflow')[:255],
                     'item/Fehlermeldung': '@{%s}' % meldung,
                     'item/Ausfuehrung': '@{%s}' % run_link,
                     'item/Zeitpunkt': '@utcNow()',

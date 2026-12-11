@@ -7,7 +7,7 @@
 | Ursprung | Nintex-Workflow „NWF-SprSp-Info_Mail“ |
 | Kundenstatus | grün |
 | Start | beim Erstellen und Ändern |
-| Aktionen | 47 |
+| Aktionen | 48 |
 | Flow-ID | `6cd4ea8a-6644-59be-8cd5-a7e024ad2403` |
 
 ## Hinweise zur Umsetzung
@@ -101,6 +101,7 @@ WENN Feld[Flag:Text] NotEqual "erstellt"
 - `Fehler_-_Behandlung`
 - `Bedingung_-_Element_inzwischen_gelöscht`
 - `Beenden_-_Element_gelöscht`
+- `Fehlgeschlagene_Aktionen_in_Bedingungen_ermitteln`
 - `Fehlgeschlagene_Aktionen_ermitteln`
 - `Fehlermeldungen_zusammenstellen`
 - `Fehler_in_Fehlerprotokoll_schreiben`

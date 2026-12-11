@@ -7,7 +7,7 @@
 | Ursprung | Nintex-Workflow „WF_MX-Info_Mail-Ändern“ |
 | Kundenstatus | grün |
 | Start | beim Ändern |
-| Aktionen | 29 |
+| Aktionen | 30 |
 | Flow-ID | `f09f0de6-639a-556e-a210-059b126dba7c` |
 
 ## Hinweise zur Umsetzung
@@ -68,6 +68,7 @@ FELD SETZEN MailVCC (Choice) = "Nein"
 - `Fehler_-_Behandlung`
 - `Bedingung_-_Element_inzwischen_gelöscht`
 - `Beenden_-_Element_gelöscht`
+- `Fehlgeschlagene_Aktionen_in_Bedingungen_ermitteln`
 - `Fehlgeschlagene_Aktionen_ermitteln`
 - `Fehlermeldungen_zusammenstellen`
 - `Fehler_in_Fehlerprotokoll_schreiben`

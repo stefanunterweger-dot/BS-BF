@@ -7,7 +7,7 @@
 | Ursprung | SPD2010-Workflow „Felder_fuellen“ |
 | Kundenstatus | grün |
 | Start | beim Erstellen und Ändern |
-| Aktionen | 12 |
+| Aktionen | 13 |
 | Flow-ID | `c8562898-4964-517c-9e48-50975c5500d5` |
 
 ## Hinweise zur Umsetzung
@@ -34,6 +34,7 @@ BEENDEN "Workflow abgeschlossen"
 - `Element_aktualisieren_-_Titel_Ort`
 - `Beenden_-_Workflow_abgeschlossen`
 - `Fehler_-_Behandlung`
+- `Fehlgeschlagene_Aktionen_in_Bedingungen_ermitteln`
 - `Fehlgeschlagene_Aktionen_ermitteln`
 - `Fehlermeldungen_zusammenstellen`
 - `Fehler_in_Fehlerprotokoll_schreiben`

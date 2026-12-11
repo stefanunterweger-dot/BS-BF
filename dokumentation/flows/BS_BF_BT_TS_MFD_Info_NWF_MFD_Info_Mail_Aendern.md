@@ -7,7 +7,7 @@
 | Ursprung | Nintex-Workflow „NWF_MFD-Info_Mail-Ändern“ |
 | Kundenstatus | grün |
 | Start | beim Ändern |
-| Aktionen | 36 |
+| Aktionen | 37 |
 | Flow-ID | `37b410a1-b1c0-5931-a623-f92d426486f2` |
 
 ## Hinweise zur Umsetzung
@@ -113,6 +113,7 @@ PROTOKOLL "Änderungsmail NEIN? = {Feld:Aenderungsmail}"
 - `Fehler_-_Behandlung`
 - `Bedingung_-_Element_inzwischen_gelöscht`
 - `Beenden_-_Element_gelöscht`
+- `Fehlgeschlagene_Aktionen_in_Bedingungen_ermitteln`
 - `Fehlgeschlagene_Aktionen_ermitteln`
 - `Fehlermeldungen_zusammenstellen`
 - `Fehler_in_Fehlerprotokoll_schreiben`

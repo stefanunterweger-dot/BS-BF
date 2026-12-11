@@ -7,7 +7,7 @@
 | Ursprung | Nintex-Workflow „WF_MX-Info_Mail-Erstellt“ |
 | Kundenstatus | grün |
 | Start | beim Erstellen |
-| Aktionen | 25 |
+| Aktionen | 26 |
 | Flow-ID | `683fffa4-41a0-5b29-ab09-6a5f62be297b` |
 
 ## Hinweise zur Umsetzung
@@ -64,6 +64,7 @@ FELD SETZEN Mail_x002d_NM (Choice) = "Nein"
 - `Element_aktualisieren_-_Mail-BK_Mail-APP_Mail-CORE_Mail-NM`
 - `Elementdaten_nachführen_-_Mail-BK_Mail-APP_Mail-CORE_Mail-NM`
 - `Fehler_-_Behandlung`
+- `Fehlgeschlagene_Aktionen_in_Bedingungen_ermitteln`
 - `Fehlgeschlagene_Aktionen_ermitteln`
 - `Fehlermeldungen_zusammenstellen`
 - `Fehler_in_Fehlerprotokoll_schreiben`

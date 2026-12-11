@@ -7,7 +7,7 @@
     Setzt alle Umgebungsvariablen der Solution:
       - Web-URLs aller Unterwebs aus EINER Basis-URL (die Unterwebs sind in SharePoint Online 1:1 gleich aufgebaut)
       - Listen (Standard: Titel wie in SharePoint 2016)
-      - Ansichten für Listen mit mehr als 12 Nachschlagespalten (siehe dokumentation/Ansichten.md)
+      - Ansichten für Listen mit mehr als 12 Nachschlagespalten (derzeit keine Liste betroffen, siehe dokumentation/Ansichten.md)
       - Dienstkonto, Fehler-, Ersatz- und Testmodus-Empfänger
       - Empfängerzuordnung (JSON-Datei aus Fill-EmpfaengerZuordnung.ps1)
       - Verbindungs-IDs für die Verbindungsverweise (optional; ohne ID fragt der Import nicht nach,
@@ -17,7 +17,7 @@
     .\New-DeploymentSettings.ps1 -BasisUrl "https://contoso.sharepoint.com/sites/BS-BF" `
         -DienstkontoEMail "svc-flow@contoso.com" -FehlerEmpfaenger "admin@contoso.com" `
         -TestmodusEmpfaenger "ich@contoso.com" `
-        -Ansichten @{ 'bsbf_Ansicht_BT_TS_OeBB_Task' = '1a2b3c4d-0000-0000-0000-000000000000' }
+        -ListenAbweichungen @{ 'bsbf_Liste_BT_TS_CC_Info' = 'CC-Info' }
 #>
 [CmdletBinding()]
 param(
@@ -35,10 +35,10 @@ param(
     # JSON-Datei aus Fill-EmpfaengerZuordnung.ps1
     [string] $EmpfaengerZuordnungDatei = (Join-Path $PSScriptRoot '..\deployment\empfaengerzuordnung.json'),
 
-    # Abweichende Listen: Hashtable Schemaname -> Titel oder GUID, z. B. @{ 'bsbf_Liste_BT_TS_OeBB_Task' = 'OEBB-Task' }
+    # Abweichende Listen: Hashtable Schemaname -> Titel oder GUID, z. B. @{ 'bsbf_Liste_BT_TS_CC_Info' = 'CC-Info' }
     [hashtable] $ListenAbweichungen = @{},
 
-    # Ansicht-GUIDs: Hashtable Schemaname -> GUID, z. B. @{ 'bsbf_Ansicht_BT_TS_OeBB_Task' = '<GUID>' }
+    # Ansicht-GUIDs: Hashtable Schemaname -> GUID, z. B. @{ 'bsbf_Ansicht_<Unterweb>_<Liste>' = '<GUID>' } (derzeit nicht benötigt)
     [hashtable] $Ansichten = @{},
 
     [string] $SharePointConnectionId = '',
@@ -61,6 +61,14 @@ if (Test-Path $EmpfaengerZuordnungDatei) {
     $null = $zuordnung | ConvertFrom-Json   # Prüfen, ob gültiges JSON
 } else {
     Write-Warning "Keine Empfängerzuordnung gefunden ($EmpfaengerZuordnungDatei). Mails an Einzelpersonen gehen an den Ersatzempfänger."
+}
+
+# Unbekannte Schlüssel melden (Tippfehler oder Variable gibt es in der Solution nicht mehr)
+$bekannt = @($vars | ForEach-Object { $_.schema })
+foreach ($k in @($ListenAbweichungen.Keys) + @($Ansichten.Keys)) {
+    if ($bekannt -notcontains $k) {
+        throw "Umgebungsvariable '$k' gibt es in der Solution nicht (siehe deployment\umgebungsvariablen.json)."
+    }
 }
 
 $werte = @{}

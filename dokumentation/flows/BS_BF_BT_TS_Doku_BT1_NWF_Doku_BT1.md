@@ -7,7 +7,7 @@
 | Ursprung | Nintex-Workflow „NWF_Doku_BT1“ |
 | Kundenstatus | orange |
 | Start | beim Erstellen und Ändern |
-| Aktionen | 24 |
+| Aktionen | 25 |
 | Flow-ID | `06d5fab9-2698-5c85-9c42-7e0734eaae1d` |
 
 ## Hinweise zur Umsetzung
@@ -64,6 +64,7 @@ PARALLEL (2 Zweige)
 - `Bedingung_-_Name_beginnt_nicht_mit_A_RB`
 - `E-Mail_senden_-_an_g940572_5`
 - `Fehler_-_Behandlung`
+- `Fehlgeschlagene_Aktionen_in_Bedingungen_ermitteln`
 - `Fehlgeschlagene_Aktionen_ermitteln`
 - `Fehlermeldungen_zusammenstellen`
 - `Fehler_in_Fehlerprotokoll_schreiben`
