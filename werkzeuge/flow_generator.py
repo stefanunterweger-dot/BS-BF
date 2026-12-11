@@ -1391,8 +1391,14 @@ class FlowGenerator:
                                           'emailMessage/Subject': "Power Automate – Fehler im Flow @{workflow()?['tags']?['flowDisplayName']}",
                                           'emailMessage/Body': body, 'emailMessage/Importance': 'High'},
                            'authentication': "@parameters('$authentication')"}}
+        cond_expr = [{'not': {'equals': ['@empty(%s)' % err, True]}}]
+        if c.p_errlog:
+            # Normalfall: Benachrichtigung über den Flow „Fehlerbenachrichtigung“ (Protokolleintrag);
+            # direkte Mail nur, wenn das Schreiben ins Protokoll gescheitert ist.
+            cond_expr.append({'not': {'equals': ["@actions(%s)?['status']" % q(log_name), 'Succeeded']}})
+            cond_name = 'Bedingung_-_Protokoll_gescheitert_und_Fehler-Empfänger_hinterlegt'
         inner[cond_name] = {'type': 'If', 'runAfter': {prev: ['Succeeded', 'Failed', 'Skipped', 'TimedOut']},
-                            'expression': {'and': [{'not': {'equals': ['@empty(%s)' % err, True]}}]},
+                            'expression': {'and': cond_expr},
                             'actions': {mail_name: mail}}
         inner[term_name] = {'type': 'Terminate', 'runAfter': {cond_name: ['Succeeded', 'Failed', 'Skipped', 'TimedOut']},
                             'inputs': {'runStatus': 'Failed', 'runError': {'code': 'Fehler', 'message': 'Der Hauptablauf ist fehlgeschlagen.'}}}

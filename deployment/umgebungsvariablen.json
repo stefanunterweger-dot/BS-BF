@@ -19,7 +19,7 @@
     "schema": "bsbf_FehlerEmpfaenger",
     "displayName": "BS-BF Fehler-Empfänger",
     "type": "String",
-    "description": "E-Mail-Adresse(n), durch ; getrennt, für Fehlermeldungen der Flows. Leer = keine Fehlermail.",
+    "description": "E-Mail-Adresse(n), durch ; getrennt. Erhalten über den Flow „Fehlerbenachrichtigung“ eine Mail zu jedem neuen Eintrag im Fehlerprotokoll; die einzelnen Flows senden nur dann direkt, wenn das Schreiben ins Protokoll scheitert. Leer = keine Fehlermails.",
     "default": null,
     "required": false
   },

@@ -33,6 +33,7 @@ from spd2010_parser import parse_xoml                    # noqa: E402
 from zwischenmodell import walk, pseudo                  # noqa: E402
 from flow_generator import FlowContext, FlowGenerator    # noqa: E402
 from solution_builder import write_solution              # noqa: E402
+import benachrichtigung                                  # noqa: E402
 
 NS = uuid.UUID('6f1c5a0e-2b51-4d0c-9a57-4b53424621a1')   # fester Namensraum -> stabile GUIDs bei jedem Build
 UML = str.maketrans({'ä': 'ae', 'ö': 'oe', 'ü': 'ue', 'Ä': 'Ae', 'Ö': 'Oe', 'Ü': 'Ue', 'ß': 'ss'})
@@ -207,7 +208,9 @@ def build(cfg, prefix, flow_prefix, exp, run_name, info):
                        'E-Mail-Adresse(n), durch ; getrennt. Erhält Mails, deren Empfängerliste nach der Umsetzung leer wäre '
                        '(z. B. Konto in der Empfängerzuordnung ohne Adresse).'),
         'error': ev(prefix + '_FehlerEmpfaenger', 'BS-BF Fehler-Empfänger', 'String',
-                    'E-Mail-Adresse(n), durch ; getrennt, für Fehlermeldungen der Flows. Leer = keine Fehlermail.'),
+                    'E-Mail-Adresse(n), durch ; getrennt. Erhalten über den Flow „Fehlerbenachrichtigung“ eine Mail zu jedem neuen '
+                    'Eintrag im Fehlerprotokoll; die einzelnen Flows senden nur dann direkt, wenn das Schreiben ins Protokoll '
+                    'scheitert. Leer = keine Fehlermails.'),
         'errlog': ev(prefix + '_FehlerprotokollListe', 'BS-BF Fehlerprotokoll-Liste', 'String',
                      'Titel oder GUID der Liste in der Stamm-Websitesammlung (bsbf_SiteCollectionUrl), in die jeder Flow bei einem '
                      'Fehler einen Eintrag schreibt (Flow, Fehlermeldung, Link zur Ausführung). Anlegen mit '
@@ -428,6 +431,42 @@ def build(cfg, prefix, flow_prefix, exp, run_name, info):
         {'logicalName': prefix + '_Office365Outlook', 'displayName': 'BS-BF Office 365 Outlook',
          'connectorId': '/providers/Microsoft.PowerApps/apis/shared_office365'},
     ]
+    # ------------------------------------------------------------ Zusatz-Flow: Fehlerbenachrichtigung
+    if cfg.get('fehlerbenachrichtigung', True):
+        by_param = {v['param']: v for v in envvars.values()}
+        pb = {'$connections': {'defaultValue': {}, 'type': 'Object'},
+              '$authentication': {'defaultValue': {}, 'type': 'SecureObject'}}
+        for pn in (g['sitecoll'], g['errlog'], g['error']):
+            v = by_param[pn]
+            pb[pn] = {'defaultValue': v['flow_default'], 'type': v['flow_type'],
+                      'metadata': {'schemaName': v['schema'], 'description': v['description']}}
+        definition = benachrichtigung.definition(g['sitecoll'], g['errlog'], g['error'], cfg.get('zeitzone', 'W. Europe Standard Time'),
+                                                 int(cfg.get('triggerIntervallMinuten', 1)), pb)
+        flow_name = '%s | (Stammweb) | Flow-Fehlerprotokoll | Fehlerbenachrichtigung' % flow_prefix
+        conn = {'shared_sharepointonline': {'runtimeSource': 'embedded', 'connection': {
+                    'connectionReferenceLogicalName': prefix + '_SharePointOnline'}, 'api': {'name': 'shared_sharepointonline'}},
+                'shared_office365': {'runtimeSource': 'embedded', 'connection': {
+                    'connectionReferenceLogicalName': prefix + '_Office365Outlook'}, 'api': {'name': 'shared_office365'}}}
+        fid = str(uuid.uuid5(NS, 'flow|zusatz|fehlerbenachrichtigung'))
+        file_name = '%s-%s.json' % (slug(flow_name.replace('|', ' '), 60).replace('_', ''), fid.upper())
+        flows.append({'id': fid, 'name': flow_name, 'file': file_name,
+                      'description': 'Zusätzlicher Flow (kein Gegenstück in SharePoint 2016): verständigt bei jedem neuen Eintrag in '
+                                     'der Fehlerprotokoll-Liste die Empfänger aus bsbf_FehlerEmpfaenger.',
+                      'json': {'properties': {'connectionReferences': conn, 'definition': definition, 'templateName': ''},
+                               'schemaVersion': '1.0.0.0'}})
+        stats = count_actions(definition['actions'])
+        ueber.append({'name': flow_name, 'web': '(Stammweb)', 'status': 'zusätzlich', 'liste': 'Flow-Fehlerprotokoll',
+                      'quelle': 'neu', 'wf': 'Fehlerbenachrichtigung', 'start': 'beim Erstellen',
+                      'aktionen': stats['count'], 'tiefe': stats['depth'], 'hinweise': 2,
+                      'datei': slug(flow_name.replace('|', ' '), 90) + '.md', 'id': fid,
+                      'notes': ['Zusätzlicher Flow ohne Gegenstück in SharePoint 2016 (Kundenwunsch).',
+                                'Schreibt eigene Fehler bewusst nicht ins Fehlerprotokoll (sonst Endlosschleife bei Mailfehlern); '
+                                'Fehler dieses Flows sind nur im Ausführungsverlauf sichtbar.'],
+                      'pseudo': 'NEUER EINTRAG in Fehlerprotokoll-Liste (Stamm-Websitesammlung)\n'
+                                '  WENN bsbf_FehlerEmpfaenger nicht leer\n'
+                                '    MAIL an bsbf_FehlerEmpfaenger: Flow, Zeitpunkt, Unterweb, Liste, Fehlermeldung, Links',
+                      'aktionsnamen': collect_names(definition['actions'], [])})
+
     # Nur Umgebungsvariablen, die ein enthaltener Flow tatsächlich verwendet
     alle_flows = json.dumps([f['json'] for f in flows], ensure_ascii=False)
     ev_list = [v for v in envvars.values() if v['param'] in alle_flows]

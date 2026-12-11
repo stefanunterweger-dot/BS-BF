@@ -3,7 +3,8 @@
 Dieses Repository enthält eine **Power-Platform-Solution** mit den vom Kunden benötigten Workflows der
 Websitesammlung `https://connect.oebb.at/sites/BS-BF`, umgesetzt als Power-Automate-Cloud-Flows für SharePoint
 Online. Exportiert wurden 47 Workflows (37 Nintex Workflow 2016, 10 SharePoint Designer 2010); laut
-Kundenfeedback vom 11.12.2026 werden **29** benötigt (22 grün, 7 orange), 18 entfallen. Dazu gehören die Werkzeuge, mit denen
+Kundenfeedback vom 11.12.2026 werden **29** benötigt (22 grün, 7 orange), 18 entfallen. Dazu kommt der neue Flow
+**Fehlerbenachrichtigung** (30 Flows in der Solution). Dazu gehören die Werkzeuge, mit denen
 die Solution aus dem Workflow-Export erzeugt wird, und die Skripte für die Bereitstellung.
 
 **Importierbare Solution:** [`solution/BSBFWorkflows_1_0_0_2.zip`](solution/) (nicht verwaltet, Version 1.0.0.2)
@@ -70,7 +71,7 @@ von diesem Postfach versendet.
 | `bsbf_FehlerprotokollListe` | Text | Liste in der Stamm-Websitesammlung, in die jeder Flow seine Fehler schreibt (Standard `Flow-Fehlerprotokoll`) |
 | `bsbf_EmpfaengerZuordnung` | JSON | Windows-Konto aus SharePoint 2016 → E-Mail-Adresse (74 Konten) |
 | `bsbf_DienstkontoEMail` | Text | Konto der SharePoint-Verbindung; dessen Änderungen lösen keine Flows aus (Schleifenschutz) |
-| `bsbf_FehlerEmpfaenger` | Text | Empfänger der Fehlermails (leer = nur Eintrag im Fehlerprotokoll) |
+| `bsbf_FehlerEmpfaenger` | Text | **Empfänger der Fehlerbenachrichtigung** (mehrere mit `;` trennen; leer = nur Eintrag im Fehlerprotokoll) |
 | `bsbf_Ersatzempfaenger` | Text | Erhält Mails, deren Empfängerliste sonst leer wäre |
 | `bsbf_TestmodusEmpfaenger` | Text | Wenn gesetzt: **alle** Mails gehen nur an diese Adresse, Betreff mit `[TEST]` |
 
@@ -84,7 +85,10 @@ Insgesamt 33 Umgebungsvariablen (nur solche, die ein enthaltener Flow verwendet)
   (Nintex-Startbedingungen, „nur bei Änderung“, Schleifenschutz). Das spart Ausführungen und API-Aufrufe.
 * **Fehlerbehandlung (Try/Catch):** Bereich `Versuch - Hauptablauf`, danach `Fehler - Behandlung`: Eintrag in der
   Liste **Flow-Fehlerprotokoll** der Stamm-Websitesammlung (Flow, Unterweb, Liste, Fehlermeldung, Link zur
-  Ausführung, Element), Fehlermail und der Lauf wird als fehlgeschlagen markiert.
+  Ausführung, Element), danach wird der Lauf als fehlgeschlagen markiert.
+* **Zentrale Fehlerbenachrichtigung:** Der Flow `BS-BF | (Stammweb) | Flow-Fehlerprotokoll | Fehlerbenachrichtigung`
+  startet bei jedem neuen Eintrag im Fehlerprotokoll und schickt eine Mail an `bsbf_FehlerEmpfaenger`. Scheitert
+  das Schreiben ins Protokoll, sendet der betroffene Flow die Fehlermail selbst (Notfallweg).
 * **Ressourcenschonend:** alle Variablen in einer Aktion, aufeinanderfolgende Feldänderungen in einem
   Aktualisierungsaufruf, SharePoint-Gruppen einmal je Lauf aufgelöst, Werte aus Listen ohne Zusatzaktionen gelesen.
 * **Ausgeschaltet importiert:** Flows laufen erst, wenn Verbindungen und Variablen gesetzt sind.

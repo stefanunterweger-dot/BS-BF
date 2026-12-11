@@ -786,6 +786,33 @@
         <Description languagecode="1033" description="Umgesetzt aus SharePoint-Designer-2010-Workflow „FelderFuellen-KalenderZEM“ (Liste „KalenderZEM“, Web /ZEM, SharePoint 2016). Start: beim Erstellen und Ändern. Ursprüngliche Beschreibung: Setzt die Werte von Mitarbeiter =&gt;Ort und   Kategorie =&gt; Titel" />
       </Descriptions>
     </Workflow>
+    <Workflow WorkflowId="{d8b0acef-3431-580b-b6f6-81038f21cb7e}" Name="BS-BF | (Stammweb) | Flow-Fehlerprotokoll | Fehlerbenachrichtigung" Description="Zusätzlicher Flow (kein Gegenstück in SharePoint 2016): verständigt bei jedem neuen Eintrag in der Fehlerprotokoll-Liste die Empfänger aus bsbf_FehlerEmpfaenger.">
+      <JsonFileName>/Workflows/BSBFStammwebFlowFehlerprotokollFehlerbenachrichtigung-D8B0ACEF-3431-580B-B6F6-81038F21CB7E.json</JsonFileName>
+      <Type>1</Type>
+      <Subprocess>0</Subprocess>
+      <Category>5</Category>
+      <Mode>0</Mode>
+      <Scope>4</Scope>
+      <OnDemand>0</OnDemand>
+      <TriggerOnCreate>0</TriggerOnCreate>
+      <TriggerOnDelete>0</TriggerOnDelete>
+      <AsyncAutodelete>0</AsyncAutodelete>
+      <SyncWorkflowLogOnFailure>0</SyncWorkflowLogOnFailure>
+      <StateCode>0</StateCode>
+      <StatusCode>1</StatusCode>
+      <RunAs>1</RunAs>
+      <IsTransacted>1</IsTransacted>
+      <IntroducedVersion>1.0.0.2</IntroducedVersion>
+      <IsCustomizable>1</IsCustomizable>
+      <IsCustomProcessingStepAllowedForOtherPublishers>1</IsCustomProcessingStepAllowedForOtherPublishers>
+      <PrimaryEntity>none</PrimaryEntity>
+      <LocalizedNames>
+        <LocalizedName languagecode="1033" description="BS-BF | (Stammweb) | Flow-Fehlerprotokoll | Fehlerbenachrichtigung" />
+      </LocalizedNames>
+      <Descriptions>
+        <Description languagecode="1033" description="Zusätzlicher Flow (kein Gegenstück in SharePoint 2016): verständigt bei jedem neuen Eintrag in der Fehlerprotokoll-Liste die Empfänger aus bsbf_FehlerEmpfaenger." />
+      </Descriptions>
+    </Workflow>
   </Workflows>
   <FieldSecurityProfiles />
   <Templates />

@@ -53,7 +53,7 @@
           "type": "String",
           "metadata": {
             "schemaName": "bsbf_FehlerEmpfaenger",
-            "description": "E-Mail-Adresse(n), durch ; getrennt, für Fehlermeldungen der Flows. Leer = keine Fehlermail."
+            "description": "E-Mail-Adresse(n), durch ; getrennt. Erhalten über den Flow „Fehlerbenachrichtigung“ eine Mail zu jedem neuen Eintrag im Fehlerprotokoll; die einzelnen Flows senden nur dann direkt, wenn das Schreiben ins Protokoll scheitert. Leer = keine Fehlermails."
           }
         },
         "BS-BF Fehlerprotokoll-Liste (bsbf_FehlerprotokollListe)": {
@@ -260,7 +260,7 @@
               },
               "description": "Fehler in die Liste bsbf_FehlerprotokollListe der Stamm-Websitesammlung schreiben. Schlägt das fehl, wird trotzdem die Fehlermail gesendet."
             },
-            "Bedingung_-_Fehler-Empfänger_hinterlegt": {
+            "Bedingung_-_Protokoll_gescheitert_und_Fehler-Empfänger_hinterlegt": {
               "type": "If",
               "runAfter": {
                 "Fehler_in_Fehlerprotokoll_schreiben": [
@@ -277,6 +277,14 @@
                       "equals": [
                         "@empty(parameters('BS-BF Fehler-Empfänger (bsbf_FehlerEmpfaenger)'))",
                         true
+                      ]
+                    }
+                  },
+                  {
+                    "not": {
+                      "equals": [
+                        "@actions('Fehler_in_Fehlerprotokoll_schreiben')?['status']",
+                        "Succeeded"
                       ]
                     }
                   }
@@ -306,7 +314,7 @@
             "Beenden_-_Fehlgeschlagen": {
               "type": "Terminate",
               "runAfter": {
-                "Bedingung_-_Fehler-Empfänger_hinterlegt": [
+                "Bedingung_-_Protokoll_gescheitert_und_Fehler-Empfänger_hinterlegt": [
                   "Succeeded",
                   "Failed",
                   "Skipped",

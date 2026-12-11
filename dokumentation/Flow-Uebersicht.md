@@ -2,7 +2,7 @@
 
 Automatisch erzeugt von `werkzeuge/build.py` aus dem Export `WFExport_20261210_134828.zip` (2026-12-10 13:49:43, 47 Workflows).
 
-29 Flows in der Solution (Kundenauswahl, siehe `konfiguration/solution.json` → `kundenauswahl`).
+30 Flows in der Solution (Kundenauswahl, siehe `konfiguration/solution.json` → `kundenauswahl`).
 
 | Flow | Kunde | Quelle | Start | Aktionen | Tiefe | Hinweise |
 |---|---|---|---|---:|---:|---:|
@@ -35,6 +35,7 @@ Automatisch erzeugt von `werkzeuge/build.py` aus dem Export `WFExport_20261210_1
 | [BS-BF \| TEPOS \| TEPOS-Info \| WF-Nintex_Info-TEPOS_Mail_neu](flows/BS_BF_TEPOS_TEPOS_Info_WF_Nintex_Info_TEPOS_Mail_neu.md) | orange | Nintex | beim Erstellen | 28 | 3 | 2 |
 | [BS-BF \| TEPOS \| TEPOS-Info \| WF-Nintex_Info-TEPOS_Mail_Ändern](flows/BS_BF_TEPOS_TEPOS_Info_WF_Nintex_Info_TEPOS_Mail_Aendern.md) | orange | Nintex | beim Ändern | 33 | 4 | 2 |
 | [BS-BF \| ZEM \| KalenderZEM \| FelderFuellen-KalenderZEM](flows/BS_BF_ZEM_KalenderZEM_FelderFuellen_KalenderZEM.md) | grün | SPD2010 | beim Erstellen und Ändern | 10 | 3 | 1 |
+| [BS-BF \| (Stammweb) \| Flow-Fehlerprotokoll \| Fehlerbenachrichtigung](flows/BS_BF_Stammweb_Flow_Fehlerprotokoll_Fehlerbenachrichtigung.md) | zusätzlich | neu | beim Erstellen | 2 | 2 | 2 |
 
 Grenzen in Power Automate: höchstens 500 Aktionen je Flow, Verschachtelungstiefe höchstens 8.
 

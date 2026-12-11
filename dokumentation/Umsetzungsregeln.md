@@ -109,8 +109,18 @@ Alle fachlichen Aktionen liegen im Bereich `Versuch - Hauptablauf`. Schlägt etw
    Stamm-Websitesammlung (`bsbf_SiteCollectionUrl`). Spalten: Flow (Titel), Zeitpunkt, Unterweb, Liste,
    Fehlermeldung, Ausführung (Link zum Lauf), Element (Link), Flow-ID, Lauf-ID, Umgebung; Bearbeitungsstatus
    startet mit *Offen*. Anlegen der Liste: `skripte/New-BSBFFehlerprotokollListe.ps1`.
-3. Fehlermail an `bsbf_FehlerEmpfaenger` (falls gesetzt) mit denselben Angaben – auch wenn Schritt 2 scheitert.
+3. Direkte Fehlermail an `bsbf_FehlerEmpfaenger` **nur, wenn Schritt 2 gescheitert ist** (Notfallweg). Im
+   Normalfall verständigt der Flow *Fehlerbenachrichtigung* die Empfänger (siehe unten).
 4. Lauf als fehlgeschlagen beenden; er bleibt damit in der Ausführungsübersicht sichtbar.
 
 Ein Element, das vor dem Lauf oder während einer Wartezeit gelöscht wurde, gilt nicht als Fehler (kein Eintrag,
 keine Mail).
+
+### Flow „Fehlerbenachrichtigung“ (zusätzlich, kein Gegenstück in SharePoint 2016)
+
+`BS-BF | (Stammweb) | Flow-Fehlerprotokoll | Fehlerbenachrichtigung` startet bei jedem neuen Eintrag in der Liste
+`bsbf_FehlerprotokollListe` der Stamm-Websitesammlung und sendet eine Mail an die Empfänger in
+`bsbf_FehlerEmpfaenger` (mehrere Adressen mit `;` trennen; Pflege: Lösung → Umgebungsvariable → *Aktueller Wert*).
+Inhalt: Flow, Zeitpunkt, Unterweb, Liste, Fehlermeldung, Links zur Ausführung, zum Element und zum Protokolleintrag.
+Der Flow schreibt eigene Fehler bewusst nicht ins Protokoll (sonst Endlosschleife bei Mailfehlern); sie sind im
+Ausführungsverlauf sichtbar. Abschaltbar mit `"fehlerbenachrichtigung": false` in `konfiguration/solution.json`.

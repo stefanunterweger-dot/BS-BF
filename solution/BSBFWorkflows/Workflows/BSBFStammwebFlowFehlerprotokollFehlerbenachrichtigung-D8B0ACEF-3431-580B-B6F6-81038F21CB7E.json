@@ -1,0 +1,128 @@
+{
+  "properties": {
+    "connectionReferences": {
+      "shared_sharepointonline": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "bsbf_SharePointOnline"
+        },
+        "api": {
+          "name": "shared_sharepointonline"
+        }
+      },
+      "shared_office365": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "bsbf_Office365Outlook"
+        },
+        "api": {
+          "name": "shared_office365"
+        }
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        },
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        },
+        "BS-BF SiteCollection-URL (bsbf_SiteCollectionUrl)": {
+          "defaultValue": "",
+          "type": "String",
+          "metadata": {
+            "schemaName": "bsbf_SiteCollectionUrl",
+            "description": "Adresse der Websitesammlung BS-BF in SharePoint Online, z. B. https://<tenant>.sharepoint.com/sites/BS-BF (ohne abschließenden Schrägstrich). Ersetzt in Mailtexten Links auf https://connect.oebb.at/sites/bs-bf."
+          }
+        },
+        "BS-BF Fehlerprotokoll-Liste (bsbf_FehlerprotokollListe)": {
+          "defaultValue": "Flow-Fehlerprotokoll",
+          "type": "String",
+          "metadata": {
+            "schemaName": "bsbf_FehlerprotokollListe",
+            "description": "Titel oder GUID der Liste in der Stamm-Websitesammlung (bsbf_SiteCollectionUrl), in die jeder Flow bei einem Fehler einen Eintrag schreibt (Flow, Fehlermeldung, Link zur Ausführung). Anlegen mit skripte/New-BSBFFehlerprotokollListe.ps1."
+          }
+        },
+        "BS-BF Fehler-Empfänger (bsbf_FehlerEmpfaenger)": {
+          "defaultValue": "",
+          "type": "String",
+          "metadata": {
+            "schemaName": "bsbf_FehlerEmpfaenger",
+            "description": "E-Mail-Adresse(n), durch ; getrennt. Erhalten über den Flow „Fehlerbenachrichtigung“ eine Mail zu jedem neuen Eintrag im Fehlerprotokoll; die einzelnen Flows senden nur dann direkt, wenn das Schreiben ins Protokoll scheitert. Leer = keine Fehlermails."
+          }
+        }
+      },
+      "triggers": {
+        "Wenn_ein_Fehler_protokolliert_wird": {
+          "recurrence": {
+            "interval": 1,
+            "frequency": "Minute"
+          },
+          "splitOn": "@triggerOutputs()?['body/value']",
+          "type": "OpenApiConnection",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_sharepointonline",
+              "operationId": "GetOnNewItems",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline"
+            },
+            "parameters": {
+              "dataset": "@parameters('BS-BF SiteCollection-URL (bsbf_SiteCollectionUrl)')",
+              "table": "@parameters('BS-BF Fehlerprotokoll-Liste (bsbf_FehlerprotokollListe)')"
+            },
+            "authentication": "@parameters('$authentication')"
+          },
+          "description": "Neuer Eintrag in der Fehlerprotokoll-Liste der Stamm-Websitesammlung."
+        }
+      },
+      "actions": {
+        "Bedingung_-_Fehler-Empfänger_hinterlegt": {
+          "type": "If",
+          "runAfter": {},
+          "expression": {
+            "and": [
+              {
+                "not": {
+                  "equals": [
+                    "@empty(parameters('BS-BF Fehler-Empfänger (bsbf_FehlerEmpfaenger)'))",
+                    true
+                  ]
+                }
+              }
+            ]
+          },
+          "actions": {
+            "Fehlerbenachrichtigung_senden": {
+              "type": "OpenApiConnection",
+              "runAfter": {},
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_office365",
+                  "operationId": "SendEmailV2",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_office365"
+                },
+                "parameters": {
+                  "emailMessage/To": "@parameters('BS-BF Fehler-Empfänger (bsbf_FehlerEmpfaenger)')",
+                  "emailMessage/Subject": "Power Automate – Fehler im Flow @{triggerBody()?['Title']}",
+                  "emailMessage/Body": "<p>Ein Flow der Lösung BS-BF ist fehlgeschlagen.</p><table><tr><td style=\"padding:2px 12px 2px 0\"><b>Flow</b></td><td>@{triggerBody()?['Title']}</td></tr><tr><td style=\"padding:2px 12px 2px 0\"><b>Zeitpunkt</b></td><td>@{if(empty(triggerBody()?['Zeitpunkt']), '', formatDateTime(convertFromUtc(triggerBody()?['Zeitpunkt'], 'W. Europe Standard Time'), 'dd.MM.yyyy HH:mm:ss'))}</td></tr><tr><td style=\"padding:2px 12px 2px 0\"><b>Unterweb</b></td><td>@{triggerBody()?['Unterweb']}</td></tr><tr><td style=\"padding:2px 12px 2px 0\"><b>Liste</b></td><td>@{triggerBody()?['Liste']}</td></tr><tr><td style=\"padding:2px 12px 2px 0\"><b>Ausführung</b></td><td>@{if(empty(triggerBody()?['Ausfuehrung']), '–', concat('<a href=\"', triggerBody()?['Ausfuehrung'], '\">öffnen</a>'))}</td></tr><tr><td style=\"padding:2px 12px 2px 0\"><b>Element</b></td><td>@{if(empty(triggerBody()?['ElementLink']), '–', concat('<a href=\"', triggerBody()?['ElementLink'], '\">öffnen</a>'))}</td></tr><tr><td style=\"padding:2px 12px 2px 0\"><b>Protokolleintrag</b></td><td>@{if(empty(triggerBody()?['{Link}']), '–', concat('<a href=\"', triggerBody()?['{Link}'], '\">öffnen</a>'))}</td></tr></table><p><b>Fehlermeldung:</b><br>@{replace(coalesce(triggerBody()?['Fehlermeldung'], ''), decodeUriComponent('%0A'), '<br>')}</p><p style=\"color:#666\">Automatische Nachricht des Flows „Fehlerbenachrichtigung“. Empfänger: Umgebungsvariable bsbf_FehlerEmpfaenger. Bearbeitungsstatus bitte in der Liste pflegen.</p>",
+                  "emailMessage/Importance": "High"
+                },
+                "authentication": "@parameters('$authentication')"
+              },
+              "description": "Empfänger: Umgebungsvariable bsbf_FehlerEmpfaenger (mehrere Adressen mit ; trennen)."
+            }
+          },
+          "description": "Ohne Empfänger wird nichts gesendet (der Eintrag bleibt in der Liste)."
+        }
+      },
+      "outputs": {}
+    },
+    "templateName": ""
+  },
+  "schemaVersion": "1.0.0.0"
+}
