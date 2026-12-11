@@ -70,7 +70,8 @@
           "type": "Recurrence",
           "recurrence": {
             "interval": 15,
-            "frequency": "Minute"
+            "frequency": "Minute",
+            "startTime": "2026-01-01T00:00:00Z"
           },
           "runtimeConfiguration": {
             "concurrency": {
@@ -168,8 +169,8 @@
                     },
                     "parameters": {
                       "emailMessage/To": "@parameters('BS-BF Fehler-Empfänger (bsbf_FehlerEmpfaenger)')",
-                      "emailMessage/Subject": "Power Automate – @{length(body('Einträge_des_Dienstkontos_auswählen'))} Fehler in Flows der Lösung BS-BF",
-                      "emailMessage/Body": "<p>@{length(body('Einträge_des_Dienstkontos_auswählen'))} Flow-Fehler der Lösung BS-BF seit der letzten Benachrichtigung:</p><table style=\"border-collapse:collapse;font-size:10pt\"><tr><th style=\"padding:4px 8px;border:1px solid #ccc;text-align:left;background:#f2f2f2\">Zeitpunkt</th><th style=\"padding:4px 8px;border:1px solid #ccc;text-align:left;background:#f2f2f2\">Flow</th><th style=\"padding:4px 8px;border:1px solid #ccc;text-align:left;background:#f2f2f2\">Unterweb / Liste</th><th style=\"padding:4px 8px;border:1px solid #ccc;text-align:left;background:#f2f2f2\">Fehlermeldung</th><th style=\"padding:4px 8px;border:1px solid #ccc;text-align:left;background:#f2f2f2\">Links</th></tr>@{join(body('Tabellenzeilen_erstellen'), '')}</table>@{if(greater(sub(length(body('Neue_Fehlereinträge_abrufen')?['value']), length(body('Einträge_des_Dienstkontos_auswählen'))), 0), concat('<p style=\"color:#b00\"><b>', string(sub(length(body('Neue_Fehlereinträge_abrufen')?['value']), length(body('Einträge_des_Dienstkontos_auswählen')))), ' Einträge stammen nicht vom Dienstkonto (bsbf_DienstkontoEMail = ', replace(replace(string(parameters('BS-BF Dienstkonto E-Mail (bsbf_DienstkontoEMail)')), '<', '&lt;'), '>', '&gt;'), ') und werden nicht angezeigt. Bitte in der Liste prüfen – bei vielen solchen Einträgen ist die Variable falsch gesetzt.</b></p>'), '')}@{if(equals(length(body('Neue_Fehlereinträge_abrufen')?['value']), 100), '<p><b>Es gibt weitere Einträge – sie folgen mit der nächsten Benachrichtigung.</b></p>', '')}<p style=\"color:#666\">Automatische Nachricht des Flows „Fehlerbenachrichtigung“. Empfänger: Umgebungsvariable bsbf_FehlerEmpfaenger. Bearbeitungsstatus bitte in der Liste pflegen.</p>",
+                      "emailMessage/Subject": "Power Automate – @{if(greater(length(body('Einträge_des_Dienstkontos_auswählen')), 0), concat(string(length(body('Einträge_des_Dienstkontos_auswählen'))), ' Fehler in Flows der Lösung BS-BF'), concat(string(sub(length(body('Neue_Fehlereinträge_abrufen')?['value']), length(body('Einträge_des_Dienstkontos_auswählen')))), ' unbekannte Einträge im Fehlerprotokoll BS-BF'))}",
+                      "emailMessage/Body": "@{if(greater(length(body('Einträge_des_Dienstkontos_auswählen')), 0), concat('<p>', string(length(body('Einträge_des_Dienstkontos_auswählen'))), ' Flow-Fehler der Lösung BS-BF seit der letzten Benachrichtigung:</p><table style=\"border-collapse:collapse;font-size:10pt\"><tr><th style=\"padding:4px 8px;border:1px solid #ccc;text-align:left;background:#f2f2f2\">Zeitpunkt</th><th style=\"padding:4px 8px;border:1px solid #ccc;text-align:left;background:#f2f2f2\">Flow</th><th style=\"padding:4px 8px;border:1px solid #ccc;text-align:left;background:#f2f2f2\">Unterweb / Liste</th><th style=\"padding:4px 8px;border:1px solid #ccc;text-align:left;background:#f2f2f2\">Fehlermeldung</th><th style=\"padding:4px 8px;border:1px solid #ccc;text-align:left;background:#f2f2f2\">Links</th></tr>', join(body('Tabellenzeilen_erstellen'), ''), '</table>'), '')}@{if(greater(sub(length(body('Neue_Fehlereinträge_abrufen')?['value']), length(body('Einträge_des_Dienstkontos_auswählen'))), 0), concat('<p style=\"color:#b00\"><b>', string(sub(length(body('Neue_Fehlereinträge_abrufen')?['value']), length(body('Einträge_des_Dienstkontos_auswählen')))), ' Einträge stammen nicht vom Dienstkonto (bsbf_DienstkontoEMail = ', replace(replace(string(parameters('BS-BF Dienstkonto E-Mail (bsbf_DienstkontoEMail)')), '<', '&lt;'), '>', '&gt;'), ') und werden nicht angezeigt. Bitte in der Liste prüfen – bei vielen solchen Einträgen ist die Variable falsch gesetzt.</b></p>'), '')}@{if(equals(length(body('Neue_Fehlereinträge_abrufen')?['value']), 100), '<p><b>Es gibt weitere Einträge – sie folgen mit der nächsten Benachrichtigung.</b></p>', '')}<p style=\"color:#666\">Automatische Nachricht des Flows „Fehlerbenachrichtigung“. Empfänger: Umgebungsvariable bsbf_FehlerEmpfaenger. Bearbeitungsstatus bitte in der Liste pflegen.</p>",
                       "emailMessage/Importance": "High"
                     },
                     "authentication": "@parameters('$authentication')"
@@ -238,7 +239,7 @@
                   },
                   {
                     "less": [
-                      "@int(formatDateTime(utcNow(), 'mm'))",
+                      "@int(formatDateTime(coalesce(trigger()?['scheduledTime'], trigger()?['startTime']), 'mm'))",
                       15
                     ]
                   }
@@ -264,7 +265,7 @@
                   }
                 }
               },
-              "description": "Nur im ersten Lauf jeder Stunde, damit ein Dauerfehler keine Mailflut auslöst."
+              "description": "Nur im ersten geplanten Lauf jeder Stunde (Planzeit des Auslösers), damit ein Dauerfehler keine Mailflut auslöst."
             },
             "Beenden_-_Fehlgeschlagen": {
               "type": "Terminate",

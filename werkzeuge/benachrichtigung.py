@@ -38,6 +38,9 @@ def link(x, prefix, label):
 
 
 def definition(p_sitecoll, p_errlog, p_err, p_service, tz, interval, params_block):
+    if not (interval >= 60 and interval % 60 == 0 or interval < 60 and 60 % interval == 0):
+        raise SystemExit('fehlerbenachrichtigungIntervallMinuten muss 60 teilen oder ein Vielfaches von 60 sein '
+                         '(z. B. 5, 10, 15, 30, 60) – sonst stimmt die stündliche Drosselung der Fehlermail nicht.')
     par = lambda p: "parameters(%s)" % q(p)
     try_name = 'Versuch_-_Benachrichtigung'
     catch_name = 'Fehler_-_Behandlung'
@@ -66,9 +69,11 @@ def definition(p_sitecoll, p_errlog, p_err, p_service, tz, interval, params_bloc
     alle = "length(body(%s)?['value'])" % q(get_name)
     eigene = "length(body(%s))" % q(flt_name)
     fremd = "sub(%s, %s)" % (alle, eigene)
-    body = ('<p>@{%(eigene)s} Flow-Fehler der Lösung BS-BF seit der letzten Benachrichtigung:</p>'
-            '<table style="border-collapse:collapse;font-size:10pt"><tr>%(th)sZeitpunkt</th>%(th)sFlow</th>'
-            '%(th)sUnterweb / Liste</th>%(th)sFehlermeldung</th>%(th)sLinks</th></tr>@{join(body(%(sel)s), \'\')}</table>'
+    tabelle = ('concat(\'<p>\', string(%(eigene)s), \' Flow-Fehler der Lösung BS-BF seit der letzten Benachrichtigung:</p>'
+               '<table style="border-collapse:collapse;font-size:10pt"><tr>%(th)sZeitpunkt</th>%(th)sFlow</th>'
+               '%(th)sUnterweb / Liste</th>%(th)sFehlermeldung</th>%(th)sLinks</th></tr>\', join(body(%(sel)s), \'\'), '
+               '\'</table>\')' % {'eigene': eigene, 'th': th.replace("'", "''"), 'sel': q(sel_name)})
+    body = ('@{if(greater(%(eigene)s, 0), %(tabelle)s, \'\')}'
             '@{if(greater(%(fremd)s, 0), concat(\'<p style="color:#b00"><b>\', string(%(fremd)s), \' Einträge stammen nicht vom '
             'Dienstkonto (bsbf_DienstkontoEMail = \', replace(replace(string(%(svcpar)s), \'<\', \'&lt;\'), \'>\', \'&gt;\'), '
             '\') und werden nicht angezeigt. Bitte in der Liste prüfen – bei vielen solchen Einträgen ist die Variable '
@@ -77,7 +82,7 @@ def definition(p_sitecoll, p_errlog, p_err, p_service, tz, interval, params_bloc
             'Benachrichtigung.</b></p>\', \'\')}'
             '<p style="color:#666">Automatische Nachricht des Flows „Fehlerbenachrichtigung“. Empfänger: Umgebungsvariable '
             'bsbf_FehlerEmpfaenger. Bearbeitungsstatus bitte in der Liste pflegen.</p>'
-            % {'eigene': eigene, 'th': th, 'sel': q(sel_name), 'fremd': fremd, 'svcpar': par(p_service),
+            % {'eigene': eigene, 'tabelle': tabelle, 'fremd': fremd, 'svcpar': par(p_service),
                'alle': alle, 'max': MAX_EINTRAEGE})
 
     sp = lambda op, params: {'type': 'OpenApiConnection',
@@ -99,7 +104,9 @@ def definition(p_sitecoll, p_errlog, p_err, p_service, tz, interval, params_bloc
     mail = {'type': 'OpenApiConnection', 'runAfter': {sel_name: ['Succeeded']},
             'inputs': {'host': {'connectionName': 'shared_office365', 'operationId': 'SendEmailV2', 'apiId': OL_API},
                        'parameters': {'emailMessage/To': '@' + par(p_err),
-                                      'emailMessage/Subject': "Power Automate – @{%s} Fehler in Flows der Lösung BS-BF" % eigene,
+                                      'emailMessage/Subject': ("Power Automate – @{if(greater(%s, 0), concat(string(%s), ' Fehler in Flows "
+                                                               "der Lösung BS-BF'), concat(string(%s), ' unbekannte Einträge im "
+                                                               "Fehlerprotokoll BS-BF'))}" % (eigene, eigene, fremd)),
                                       'emailMessage/Body': body, 'emailMessage/Importance': 'High'},
                        'authentication': "@parameters('$authentication')"},
             'description': 'Empfänger: Umgebungsvariable bsbf_FehlerEmpfaenger (mehrere Adressen mit ; trennen).'}
@@ -140,7 +147,8 @@ def definition(p_sitecoll, p_errlog, p_err, p_service, tz, interval, params_bloc
         cond_c: {
             'type': 'If', 'runAfter': {},
             'expression': {'and': [{'not': {'equals': ["@empty(%s)" % par(p_err), True]}},
-                                   {'less': ["@int(formatDateTime(utcNow(), 'mm'))", interval]}]},
+                                   {'less': ["@int(formatDateTime(coalesce(trigger()?['scheduledTime'], "
+                                             "trigger()?['startTime']), 'mm'))", interval]}]},
             'actions': {'Fehlermail_an_Administratoren_senden': {
                 'type': 'OpenApiConnection', 'runAfter': {},
                 'inputs': {'host': {'connectionName': 'shared_office365', 'operationId': 'SendEmailV2', 'apiId': OL_API},
@@ -148,7 +156,8 @@ def definition(p_sitecoll, p_errlog, p_err, p_service, tz, interval, params_bloc
                                           'emailMessage/Subject': 'Power Automate – Flow Fehlerbenachrichtigung (BS-BF) fehlgeschlagen',
                                           'emailMessage/Body': cmail_body, 'emailMessage/Importance': 'High'},
                            'authentication': "@parameters('$authentication')"}}},
-            'description': 'Nur im ersten Lauf jeder Stunde, damit ein Dauerfehler keine Mailflut auslöst.'},
+            'description': 'Nur im ersten geplanten Lauf jeder Stunde (Planzeit des Auslösers), damit ein Dauerfehler '
+                           'keine Mailflut auslöst.'},
         'Beenden_-_Fehlgeschlagen': {
             'type': 'Terminate',
             'runAfter': {cond_c: ['Succeeded', 'Failed', 'Skipped', 'TimedOut']},
@@ -159,7 +168,9 @@ def definition(p_sitecoll, p_errlog, p_err, p_service, tz, interval, params_bloc
         catch_name: {'type': 'Scope', 'runAfter': {try_name: ['Failed', 'TimedOut']}, 'actions': catch_actions,
                      'description': 'Eigener Fehler: Direktmail (gedrosselt), bewusst kein Eintrag ins Fehlerprotokoll.'}}
     trig_name = 'Wiederholung_-_alle_%d_Minuten' % interval
-    trig = {'type': 'Recurrence', 'recurrence': {'interval': interval, 'frequency': 'Minute'},
+    # Startzeit auf eine volle Stunde: Läufe liegen dann bei :00, :15, … – genau einer je Stunde im Drosselfenster
+    trig = {'type': 'Recurrence', 'recurrence': {'interval': interval, 'frequency': 'Minute',
+                                                 'startTime': '2026-01-01T00:00:00Z'},
             'runtimeConfiguration': {'concurrency': {'runs': 1}},
             'description': 'Sammelbenachrichtigung: eine Mail je Lauf. Höchstens ein Lauf gleichzeitig (kein Doppelversand).'}
     return {

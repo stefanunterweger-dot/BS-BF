@@ -125,13 +125,15 @@ keine Mail).
 ### Flow „Fehlerbenachrichtigung“ (zusätzlich, kein Gegenstück in SharePoint 2016)
 
 `BS-BF | (Stammweb) | Flow-Fehlerprotokoll | Fehlerbenachrichtigung` ist ein **Sammelflow nach Zeitplan**
-(Standard alle 15 Minuten, `fehlerbenachrichtigungIntervallMinuten` in `konfiguration/solution.json`):
+(Standard alle 15 Minuten, `fehlerbenachrichtigungIntervallMinuten` in `konfiguration/solution.json`; der Wert muss
+60 teilen, z. B. 5, 10, 15, 30, 60 – die Läufe liegen dann fest auf :00, :15, …):
 
 1. höchstens 100 Einträge mit *Benachrichtigt = Nein* aus `bsbf_FehlerprotokollListe` der Stamm-Websitesammlung
    abrufen (Spalte indiziert),
 2. nur wenn Einträge da sind und `bsbf_FehlerEmpfaenger` gesetzt ist: **eine** Mail an `bsbf_FehlerEmpfaenger`
    (mehrere Adressen mit `;` trennen; Pflege: Lösung → Umgebungsvariable → *Aktueller Wert*) mit einer Tabelle der
    Einträge des Dienstkontos (`bsbf_DienstkontoEMail`, verglichen mit Mailadresse und Anmeldename des Erstellers).
+   Stammen alle neuen Einträge von anderen Konten, nennt die Mail nur deren Anzahl (Betreff „… unbekannte Einträge …“).
    Inhalt je Zeile: Zeitpunkt, Flow, Unterweb/Liste, Fehlermeldung, Links zur Ausführung, zum Element und zum
    Protokolleintrag. Einträge anderer Konten werden nur gezählt (Hinweis in der Mail), nie still verworfen.
 3. erst danach alle abgerufenen Einträge auf *Benachrichtigt = Ja* setzen – scheitert der Versand, folgen sie im
@@ -144,7 +146,8 @@ HTML-maskiert, Links nur zu `https://make.powerautomate.com/` bzw. zum SharePoin
 Last: ein Abruf je Intervall (96 am Tag bei 15 Minuten).
 
 Eigene Fehler (Liste nicht erreichbar, Spalte fehlt, Rechte, Markieren gescheitert): Bereich *Fehler - Behandlung*
-sendet eine kurze Mail direkt an `bsbf_FehlerEmpfaenger` – nur im ersten Lauf jeder Stunde, damit ein Dauerfehler
+sendet eine kurze Mail direkt an `bsbf_FehlerEmpfaenger` – nur im ersten geplanten Lauf jeder Stunde (Planzeit des
+Auslösers), damit ein Dauerfehler
 keine Mailflut auslöst – und beendet den Lauf als fehlgeschlagen. Ins Protokoll schreibt der Flow bewusst nicht
 (sonst Endlosschleife). Scheitert er 14 Tage lang, schaltet Power Automate ihn ab – deshalb einen Mitbesitzer mit
 gelesenem Postfach eintragen (erhält Warnmails). Abschaltbar mit `"fehlerbenachrichtigung": false` in `konfiguration/solution.json`.
