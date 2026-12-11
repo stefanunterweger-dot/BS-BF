@@ -5,8 +5,9 @@
 | Unterweb | BT/TS |
 | Liste | Definierte Abläufe |
 | Ursprung | Nintex-Workflow „Wf_Doku_Definierte Abläufe“ |
+| Kundenstatus | orange |
 | Start | beim Erstellen und Ändern |
-| Aktionen | 20 |
+| Aktionen | 23 |
 | Flow-ID | `576f60df-ca88-5765-a740-c91e4aeb37bb` |
 
 ## Hinweise zur Umsetzung
@@ -61,6 +62,9 @@ PARALLEL (2 Zweige)
 - `Bedingung_-_…_oder_Var_DokuTyp_ist_CoCTelDokuTyp_3`
 - `E-Mail_senden_-_an_g940572_6`
 - `Fehler_-_Behandlung`
+- `Fehlgeschlagene_Aktionen_ermitteln`
+- `Fehlermeldungen_zusammenstellen`
+- `Fehler_in_Fehlerprotokoll_schreiben`
 - `Bedingung_-_Fehler-Empfänger_hinterlegt`
 - `Fehlermail_an_Administratoren_senden`
 - `Beenden_-_Fehlgeschlagen`

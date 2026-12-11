@@ -208,6 +208,10 @@ def build(cfg, prefix, flow_prefix, exp, run_name, info):
                        '(z. B. Konto in der Empfängerzuordnung ohne Adresse).'),
         'error': ev(prefix + '_FehlerEmpfaenger', 'BS-BF Fehler-Empfänger', 'String',
                     'E-Mail-Adresse(n), durch ; getrennt, für Fehlermeldungen der Flows. Leer = keine Fehlermail.'),
+        'errlog': ev(prefix + '_FehlerprotokollListe', 'BS-BF Fehlerprotokoll-Liste', 'String',
+                     'Titel oder GUID der Liste in der Stamm-Websitesammlung (bsbf_SiteCollectionUrl), in die jeder Flow bei einem '
+                     'Fehler einen Eintrag schreibt (Flow, Fehlermeldung, Link zur Ausführung). Anlegen mit '
+                     'skripte/New-BSBFFehlerprotokollListe.ps1.', default='Flow-Fehlerprotokoll'),
         'test': ev(prefix + '_TestmodusEmpfaenger', 'BS-BF Testmodus-Empfänger', 'String',
                    'Testmodus: Ist hier eine Adresse eingetragen, gehen ALLE Mails nur an diese Adresse (ohne Cc/Bcc, Betreff mit [TEST], '
                    'echte Empfänger stehen im Mailtext). Für den Echtbetrieb leer lassen.'),
@@ -219,10 +223,20 @@ def build(cfg, prefix, flow_prefix, exp, run_name, info):
     # ------------------------------------------------------------ Workflows einlesen
     entries = []
     accounts, groups = set(), set()
+    kundenstatus = (cfg.get('kundenauswahl') or {}).get('status') or {}
+    entfallen, ohne_status = [], []
     for item in inv:
         if item.get('ExportStatus') != 'OK':
             continue
         rel = web_rel(item['WebUrl'])
+        key = '%s | %s | %s | %s' % (flow_prefix, rel or '(Stammweb)', item.get('ListTitle') or 'Website-Workflow',
+                                     item['WorkflowName'])
+        st = kundenstatus.get(key)
+        if kundenstatus and st is None:
+            ohne_status.append(key)
+        if st == 'entfällt':
+            entfallen.append(key)
+            continue
         path = os.path.join(exp, item['ExportFile'].replace('\\', '/'))
         if item['Type'] == 'Nintex':
             meta, model = parse_nwf(path)
@@ -231,7 +245,7 @@ def build(cfg, prefix, flow_prefix, exp, run_name, info):
         else:
             print('Übersprungen (Typ %s): %s' % (item['Type'], item['WorkflowName']))
             continue
-        entries.append({'inv': item, 'web': rel, 'meta': meta, 'model': model, 'path': path})
+        entries.append({'inv': item, 'web': rel, 'meta': meta, 'model': model, 'path': path, 'status': st or 'ohne Angabe'})
         for n in walk(model):
             if n['k'] == 'mail':
                 for r in n['to'] + n['cc'] + n['bcc']:
@@ -333,7 +347,7 @@ def build(cfg, prefix, flow_prefix, exp, run_name, info):
         ctx = FlowContext(
             flow_name=flow_name, source_type=item['Type'], source_name=wf_name, web_path=rel,
             list_title=list_title, list_id=list_id, is_library=is_library, fields=fields, other_lists=other,
-            p_site=p_site, p_list=p_list, p_map=g['map'], p_test=g['test'], p_error=g['error'],
+            p_site=p_site, p_list=p_list, p_map=g['map'], p_test=g['test'], p_error=g['error'], p_errlog=g['errlog'],
             p_fallback=g['fallback'], p_service=g['service'], p_sitecoll=g['sitecoll'],
             trigger=trig, start_change_condition=start_change, start_create_condition=start_create,
             variables=meta.get('variables', []), config=gen_cfg, resolve_workflow=resolve,
@@ -401,7 +415,7 @@ def build(cfg, prefix, flow_prefix, exp, run_name, info):
             notes.append('ACHTUNG: %d Aktionen – über der Grenze von 500 Aktionen je Flow.' % stats['count'])
         if stats['depth'] > 8:
             notes.append('ACHTUNG: Verschachtelungstiefe %d – über der Grenze von 8.' % stats['depth'])
-        ueber.append({'name': flow_name, 'web': web_label, 'liste': list_title or '–', 'quelle': item['Type'],
+        ueber.append({'name': flow_name, 'web': web_label, 'status': e['status'], 'liste': list_title or '–', 'quelle': item['Type'],
                       'wf': wf_name, 'start': trig_text, 'aktionen': stats['count'], 'tiefe': stats['depth'],
                       'hinweise': len(notes), 'datei': slug(flow_name.replace('|', ' '), 90) + '.md',
                       'id': fid, 'notes': notes, 'pseudo': '\n'.join(pseudo(model)),
@@ -414,7 +428,17 @@ def build(cfg, prefix, flow_prefix, exp, run_name, info):
         {'logicalName': prefix + '_Office365Outlook', 'displayName': 'BS-BF Office 365 Outlook',
          'connectorId': '/providers/Microsoft.PowerApps/apis/shared_office365'},
     ]
-    ev_list = list(envvars.values())
+    # Nur Umgebungsvariablen, die ein enthaltener Flow tatsächlich verwendet
+    alle_flows = json.dumps([f['json'] for f in flows], ensure_ascii=False)
+    ev_list = [v for v in envvars.values() if v['param'] in alle_flows]
+    ungenutzt = [v['schema'] for v in envvars.values() if v['param'] not in alle_flows]
+    if ungenutzt:
+        print('Nicht verwendete Umgebungsvariablen entfernt: ' + ', '.join(ungenutzt))
+    webs_cfg = OrderedDict((k, v) for k, v in webs_cfg.items() if any(e['schema'] == k for e in ev_list))
+    for k in entfallen:
+        print('Entfällt laut Kundenauswahl: ' + k)
+    for k in ohne_status:
+        print('WARNUNG: kein Kundenstatus, wird gebaut: ' + k)
     version_tag = cfg['version'].replace('.', '_')
     sol_dir = os.path.join(ROOT, 'solution', cfg['uniqueName'])
     zip_path = os.path.join(ROOT, 'solution', '%s_%s.zip' % (cfg['uniqueName'], version_tag))
@@ -443,7 +467,7 @@ def build(cfg, prefix, flow_prefix, exp, run_name, info):
         json.dump([{k: v[k] for k in ('schema', 'displayName', 'type', 'description', 'default', 'required')} for v in ev_list],
                   f, ensure_ascii=False, indent=2)
 
-    write_docs(ueber, run_name, info, ev_list, accounts, groups, cfg)
+    write_docs(ueber, run_name, info, ev_list, accounts, groups, cfg, entfallen)
     md = ['# Ansichten für Listen mit mehr als 12 Nachschlagespalten', '',
           'SharePoint Online erlaubt höchstens 12 Nachschlage- und Personenspalten je Abfrage. Für die folgenden Listen',
           'muss deshalb eine Ansicht angelegt werden, die nur die genannten Spalten enthält. Die GUID der Ansicht',
@@ -547,7 +571,7 @@ def determine_trigger(item, meta):
     return trig, hinweise
 
 
-def write_docs(ueber, run_name, info, ev_list, accounts, groups, cfg):
+def write_docs(ueber, run_name, info, ev_list, accounts, groups, cfg, entfallen=()):
     ddir = os.path.join(ROOT, 'dokumentation')
     fdir = os.path.join(ddir, 'flows')
     if os.path.isdir(fdir):
@@ -556,11 +580,16 @@ def write_docs(ueber, run_name, info, ev_list, accounts, groups, cfg):
     lines = ['# Flow-Übersicht', '',
              'Automatisch erzeugt von `werkzeuge/build.py` aus dem Export `%s` (%s, %s Workflows).' % (
                  os.path.basename(run_name), info.get('ExportedAt'), info.get('WorkflowCount')), '',
-             '| Flow | Quelle | Start | Aktionen | Tiefe | Hinweise |', '|---|---|---|---:|---:|---:|']
+             '%d Flows in der Solution (Kundenauswahl, siehe `konfiguration/solution.json` → `kundenauswahl`).' % len(ueber), '',
+             '| Flow | Kunde | Quelle | Start | Aktionen | Tiefe | Hinweise |', '|---|---|---|---|---:|---:|---:|']
     for u in ueber:
-        lines.append('| [%s](flows/%s) | %s | %s | %d | %d | %d |' % (
-            u['name'].replace('|', '\\|'), u['datei'], u['quelle'], u['start'], u['aktionen'], u['tiefe'], u['hinweise']))
+        lines.append('| [%s](flows/%s) | %s | %s | %s | %d | %d | %d |' % (
+            u['name'].replace('|', '\\|'), u['datei'], u['status'], u['quelle'], u['start'], u['aktionen'], u['tiefe'], u['hinweise']))
     lines += ['', 'Grenzen in Power Automate: höchstens 500 Aktionen je Flow, Verschachtelungstiefe höchstens 8.', '']
+    if entfallen:
+        lines += ['## Nicht mehr benötigt (laut Kunde, nicht in der Solution)', '']
+        lines += ['- %s' % k for k in sorted(entfallen)]
+        lines.append('')
     with open(os.path.join(ddir, 'Flow-Uebersicht.md'), 'w', encoding='utf-8') as f:
         f.write('\n'.join(lines))
     for u in ueber:
@@ -568,7 +597,7 @@ def write_docs(ueber, run_name, info, ev_list, accounts, groups, cfg):
               '| | |', '|---|---|',
               '| Unterweb | %s |' % u['web'], '| Liste | %s |' % u['liste'],
               '| Ursprung | %s-Workflow „%s“ |' % (u['quelle'], u['wf']),
-              '| Start | %s |' % u['start'], '| Aktionen | %d |' % u['aktionen'], '| Flow-ID | `%s` |' % u['id'], '',
+              '| Kundenstatus | %s |' % u['status'], '| Start | %s |' % u['start'], '| Aktionen | %d |' % u['aktionen'], '| Flow-ID | `%s` |' % u['id'], '',
               '## Hinweise zur Umsetzung', '']
         md += ['- ' + n for n in u['notes']] or ['- keine']
         md += ['', '## Ursprüngliche Logik (vereinfachte Darstellung)', '', '```', u['pseudo'], '```', '',

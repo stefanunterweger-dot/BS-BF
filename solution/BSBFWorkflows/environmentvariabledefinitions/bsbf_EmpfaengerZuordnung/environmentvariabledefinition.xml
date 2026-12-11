@@ -1,7 +1,6 @@
 <environmentvariabledefinition schemaname="bsbf_EmpfaengerZuordnung">
   <defaultvalue>{
  "buero\\bfzv-beko": "",
- "buero\\f001294": "",
  "buero\\f001423": "",
  "buero\\f001457": "",
  "buero\\f001458": "",
@@ -25,7 +24,6 @@
  "buero\\g940642": "",
  "buero\\z161738": "",
  "buero\\z165169": "",
- "buero\\z177542": "",
  "buero\\z193948": "",
  "buero\\z202724": "",
  "buero\\z202778": "",
@@ -55,16 +53,13 @@
  "buero\\z250974": "",
  "buero\\z251479": "",
  "buero\\z252030": "",
- "buero\\z253251": "",
  "buero\\z259993": "",
  "buero\\z267357": "",
  "buero\\z268024": "",
  "buero\\z269343": "",
  "buero\\z270186": "",
- "buero\\z275958": "",
  "buero\\z277984": "",
  "buero\\z278823": "",
- "buero\\z279908": "",
  "buero\\z403809": "",
  "buero\\z414546": "",
  "buero\\z422318": "",
@@ -86,7 +81,7 @@
   <displayname default="BS-BF Empfängerzuordnung">
     <label description="BS-BF Empfängerzuordnung" languagecode="1033" />
   </displayname>
-  <introducedversion>1.0.0.1</introducedversion>
+  <introducedversion>1.0.0.2</introducedversion>
   <iscustomizable>1</iscustomizable>
   <isrequired>0</isrequired>
   <secretstore>0</secretstore>

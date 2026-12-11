@@ -8,7 +8,7 @@
     <Descriptions>
       <Description description="Power-Automate-Flows für die Websitesammlung BS-BF, umgesetzt aus den Nintex- und SharePoint-Designer-Workflows von SharePoint 2016." languagecode="1033" />
     </Descriptions>
-    <Version>1.0.0.1</Version>
+    <Version>1.0.0.2</Version>
     <Managed>0</Managed>
     <Publisher>
       <UniqueName>BSBF</UniqueName>
@@ -36,9 +36,6 @@
       </Addresses>
     </Publisher>
     <RootComponents>
-      <RootComponent type="29" id="{4fe02c0f-8aee-5808-85d6-dfaab1aa15dc}" behavior="0" />
-      <RootComponent type="29" id="{f6b20c26-c7e3-5d91-8e24-e8eb186a4e29}" behavior="0" />
-      <RootComponent type="29" id="{90672927-bb47-5190-aff4-a8da478383bb}" behavior="0" />
       <RootComponent type="29" id="{cc863284-9b70-542a-9473-1a0d126b6fa9}" behavior="0" />
       <RootComponent type="29" id="{4d3763d2-ea07-5a15-a06c-ceac615bc69a}" behavior="0" />
       <RootComponent type="29" id="{576f60df-ca88-5765-a740-c91e4aeb37bb}" behavior="0" />
@@ -56,22 +53,7 @@
       <RootComponent type="29" id="{6cd4ea8a-6644-59be-8cd5-a7e024ad2403}" behavior="0" />
       <RootComponent type="29" id="{99ad247c-d9a8-5261-a9f8-ced4caaf71ad}" behavior="0" />
       <RootComponent type="29" id="{924d1596-5d49-5ef2-9735-fcea497a8442}" behavior="0" />
-      <RootComponent type="29" id="{f364a5e1-d7cd-5e22-a6aa-c17d5c5df3c8}" behavior="0" />
-      <RootComponent type="29" id="{5ba5e3e9-83a9-5388-a48d-da38fc3bf1c7}" behavior="0" />
-      <RootComponent type="29" id="{f7f7d621-b795-56b4-9518-a64308cd8cf1}" behavior="0" />
-      <RootComponent type="29" id="{ca3fd362-1614-5463-b430-0ae2863f55ce}" behavior="0" />
-      <RootComponent type="29" id="{12164acc-69cd-5d65-933b-ba60f9f2f9fe}" behavior="0" />
-      <RootComponent type="29" id="{8a38fcd5-dd35-549c-a059-f4abcdf3737a}" behavior="0" />
-      <RootComponent type="29" id="{e3275337-647a-58c8-bd37-f40c9142a3ad}" behavior="0" />
       <RootComponent type="29" id="{ce8773e0-a1fe-50b9-8a5a-e56a0488a67b}" behavior="0" />
-      <RootComponent type="29" id="{0a452b30-7dd7-589e-8f89-dfb100774775}" behavior="0" />
-      <RootComponent type="29" id="{0885e62d-3fb3-5b08-a2a7-a5f3661ead9a}" behavior="0" />
-      <RootComponent type="29" id="{51af6340-22f9-5673-9bdc-a7bfb150dbdd}" behavior="0" />
-      <RootComponent type="29" id="{d3db734d-6b22-5fee-9c73-66eccc98ceb2}" behavior="0" />
-      <RootComponent type="29" id="{c4ca631a-3ac4-5eeb-84c2-6e0a2f4fe0ea}" behavior="0" />
-      <RootComponent type="29" id="{87112e7e-d342-52aa-91a4-78cb76cc4227}" behavior="0" />
-      <RootComponent type="29" id="{63fab011-9402-558c-8eb8-f8f6a4e212ee}" behavior="0" />
-      <RootComponent type="29" id="{f5a5b1b1-67a3-5570-b49e-5f1437e0ca58}" behavior="0" />
       <RootComponent type="29" id="{2181c3fe-5f37-5131-89d3-8eef8f375696}" behavior="0" />
       <RootComponent type="29" id="{43f95c21-2910-5797-bd51-23e720f2ca71}" behavior="0" />
       <RootComponent type="29" id="{95ae464d-f0cb-5039-a8b2-0f5af5338784}" behavior="0" />

@@ -5,8 +5,9 @@
 | Unterweb | BT/TS |
 | Liste | CC_Info |
 | Ursprung | Nintex-Workflow „WF_CC-Info_Mail-Erstellt“ |
+| Kundenstatus | grün |
 | Start | beim Erstellen |
-| Aktionen | 27 |
+| Aktionen | 30 |
 | Flow-ID | `cc863284-9b70-542a-9473-1a0d126b6fa9` |
 
 ## Hinweise zur Umsetzung
@@ -75,6 +76,9 @@ FELD SETZEN MailCMN (Choice) = "Nein"
 - `Element_aktualisieren_-_Mail-BT_Mail-CORE_Mail-APP_Mail-VCC_Mail-TWA_Mail-CMN`
 - `Elementdaten_nachführen_-_Mail-BT_Mail-CORE_Mail-APP_Mail-VCC_Mail-TWA_Mail-CMN`
 - `Fehler_-_Behandlung`
+- `Fehlgeschlagene_Aktionen_ermitteln`
+- `Fehlermeldungen_zusammenstellen`
+- `Fehler_in_Fehlerprotokoll_schreiben`
 - `Bedingung_-_Fehler-Empfänger_hinterlegt`
 - `Fehlermail_an_Administratoren_senden`
 - `Beenden_-_Fehlgeschlagen`

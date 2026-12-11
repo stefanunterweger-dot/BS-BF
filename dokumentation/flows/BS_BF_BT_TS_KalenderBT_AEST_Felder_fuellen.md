@@ -5,8 +5,9 @@
 | Unterweb | BT/TS/KalenderBT |
 | Liste | AEST |
 | Ursprung | SPD2010-Workflow „Felder_fuellen“ |
+| Kundenstatus | grün |
 | Start | beim Erstellen und Ändern |
-| Aktionen | 11 |
+| Aktionen | 14 |
 | Flow-ID | `ce8773e0-a1fe-50b9-8a5a-e56a0488a67b` |
 
 ## Hinweise zur Umsetzung
@@ -33,6 +34,9 @@ WENN Feld[Location:?] IsEmpty ""
 - `Elementdaten_nachführen_-_Titel_Ort`
 - `Beenden_-_Workflow_abgeschlossen`
 - `Fehler_-_Behandlung`
+- `Fehlgeschlagene_Aktionen_ermitteln`
+- `Fehlermeldungen_zusammenstellen`
+- `Fehler_in_Fehlerprotokoll_schreiben`
 - `Bedingung_-_Fehler-Empfänger_hinterlegt`
 - `Fehlermail_an_Administratoren_senden`
 - `Beenden_-_Fehlgeschlagen`

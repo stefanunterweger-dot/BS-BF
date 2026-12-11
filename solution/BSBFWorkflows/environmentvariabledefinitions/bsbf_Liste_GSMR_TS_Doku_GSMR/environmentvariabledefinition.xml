@@ -6,7 +6,7 @@
   <displayname default="BS-BF Liste GSMR/TS - Doku_GSMR">
     <label description="BS-BF Liste GSMR/TS - Doku_GSMR" languagecode="1033" />
   </displayname>
-  <introducedversion>1.0.0.1</introducedversion>
+  <introducedversion>1.0.0.2</introducedversion>
   <iscustomizable>1</iscustomizable>
   <isrequired>0</isrequired>
   <secretstore>0</secretstore>

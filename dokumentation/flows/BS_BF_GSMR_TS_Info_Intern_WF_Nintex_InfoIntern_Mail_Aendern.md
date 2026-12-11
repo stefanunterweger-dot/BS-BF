@@ -5,8 +5,9 @@
 | Unterweb | GSMR/TS |
 | Liste | Info Intern |
 | Ursprung | Nintex-Workflow „WF-Nintex_InfoIntern_Mail_Ändern“ |
+| Kundenstatus | grün |
 | Start | beim Ändern |
-| Aktionen | 19 |
+| Aktionen | 22 |
 | Flow-ID | `ecb656b3-701c-5b08-b5e5-84ddca20ec83` |
 
 ## Hinweise zur Umsetzung
@@ -44,6 +45,9 @@ FELD SETZEN Aenderungsmail (Choice) = "Nein"
 - `Fehler_-_Behandlung`
 - `Bedingung_-_Element_inzwischen_gelöscht`
 - `Beenden_-_Element_gelöscht`
+- `Fehlgeschlagene_Aktionen_ermitteln`
+- `Fehlermeldungen_zusammenstellen`
+- `Fehler_in_Fehlerprotokoll_schreiben`
 - `Bedingung_-_Fehler-Empfänger_hinterlegt`
 - `Fehlermail_an_Administratoren_senden`
 - `Beenden_-_Fehlgeschlagen`

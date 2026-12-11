@@ -1,0 +1,14 @@
+<environmentvariabledefinition schemaname="bsbf_FehlerprotokollListe">
+  <defaultvalue>Flow-Fehlerprotokoll</defaultvalue>
+  <description default="Titel oder GUID der Liste in der Stamm-Websitesammlung (bsbf_SiteCollectionUrl), in die jeder Flow bei einem Fehler einen Eintrag schreibt (Flow, Fehlermeldung, Link zur Ausführung). Anlegen mit skripte/New-BSBFFehlerprotokollListe.ps1.">
+    <label description="Titel oder GUID der Liste in der Stamm-Websitesammlung (bsbf_SiteCollectionUrl), in die jeder Flow bei einem Fehler einen Eintrag schreibt (Flow, Fehlermeldung, Link zur Ausführung). Anlegen mit skripte/New-BSBFFehlerprotokollListe.ps1." languagecode="1033" />
+  </description>
+  <displayname default="BS-BF Fehlerprotokoll-Liste">
+    <label description="BS-BF Fehlerprotokoll-Liste" languagecode="1033" />
+  </displayname>
+  <introducedversion>1.0.0.2</introducedversion>
+  <iscustomizable>1</iscustomizable>
+  <isrequired>0</isrequired>
+  <secretstore>0</secretstore>
+  <type>100000000</type>
+</environmentvariabledefinition>

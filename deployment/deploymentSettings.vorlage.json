@@ -13,6 +13,10 @@
       "Value": ""
     },
     {
+      "SchemaName": "bsbf_FehlerprotokollListe",
+      "Value": ""
+    },
+    {
       "SchemaName": "bsbf_TestmodusEmpfaenger",
       "Value": ""
     },
@@ -25,19 +29,7 @@
       "Value": ""
     },
     {
-      "SchemaName": "bsbf_Web_APPL",
-      "Value": ""
-    },
-    {
-      "SchemaName": "bsbf_Liste_APPL_Info",
-      "Value": ""
-    },
-    {
       "SchemaName": "bsbf_Web_BT_TS",
-      "Value": ""
-    },
-    {
-      "SchemaName": "bsbf_Liste_BT_TS_Team_Aufgaben",
       "Value": ""
     },
     {
@@ -85,30 +77,6 @@
       "Value": ""
     },
     {
-      "SchemaName": "bsbf_Liste_BT_TS_OeBB_Task",
-      "Value": ""
-    },
-    {
-      "SchemaName": "bsbf_Ansicht_BT_TS_OeBB_Task",
-      "Value": ""
-    },
-    {
-      "SchemaName": "bsbf_Web_BT_TS_extern_voxtronVCC",
-      "Value": ""
-    },
-    {
-      "SchemaName": "bsbf_Liste_BT_TS_extern_voxtronVCC_Anfragen_Stoerungen",
-      "Value": ""
-    },
-    {
-      "SchemaName": "bsbf_Web_BT_TS_FAQAllgemein",
-      "Value": ""
-    },
-    {
-      "SchemaName": "bsbf_Liste_BT_TS_FAQAllgemein_Beitraege",
-      "Value": ""
-    },
-    {
       "SchemaName": "bsbf_Web_BT_TS_KalenderBT",
       "Value": ""
     },
@@ -117,47 +85,7 @@
       "Value": ""
     },
     {
-      "SchemaName": "bsbf_Web_Entstoermanagement",
-      "Value": ""
-    },
-    {
-      "SchemaName": "bsbf_Liste_Entstoermanagement_REM_Sued_Info",
-      "Value": ""
-    },
-    {
-      "SchemaName": "bsbf_Web_Entstoermanagement_REM",
-      "Value": ""
-    },
-    {
-      "SchemaName": "bsbf_Liste_Entstoermanagement_REM_Bereitschaft_Mitte",
-      "Value": ""
-    },
-    {
-      "SchemaName": "bsbf_Liste_Entstoermanagement_REM_Bereitschaft_Nord",
-      "Value": ""
-    },
-    {
-      "SchemaName": "bsbf_Liste_Entstoermanagement_REM_Bereitschaft_Ost",
-      "Value": ""
-    },
-    {
-      "SchemaName": "bsbf_Liste_Entstoermanagement_REM_Bereitschaft_Sued",
-      "Value": ""
-    },
-    {
-      "SchemaName": "bsbf_Liste_Entstoermanagement_REM_Bereitschaft_West",
-      "Value": ""
-    },
-    {
-      "SchemaName": "bsbf_Liste_Entstoermanagement_REM_Bereitschaft_Ueberregional",
-      "Value": ""
-    },
-    {
       "SchemaName": "bsbf_Web_GSMR_TS",
-      "Value": ""
-    },
-    {
-      "SchemaName": "bsbf_Liste_GSMR_TS_Betriebstagebuch",
       "Value": ""
     },
     {

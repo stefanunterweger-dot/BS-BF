@@ -3,87 +3,6 @@
   <Entities />
   <Roles />
   <Workflows>
-    <Workflow WorkflowId="{4fe02c0f-8aee-5808-85d6-dfaab1aa15dc}" Name="BS-BF | APPL | Info | WF-Nintex_Info-SOC_Mail_neu" Description="Umgesetzt aus Nintex-Workflow „WF-Nintex_Info-SOC_Mail_neu“ (Liste „Info“, Web /APPL, SharePoint 2016). Start: beim Erstellen. Ursprüngliche Beschreibung: Info-SOC automatisches Mail bei Neu">
-      <JsonFileName>/Workflows/BSBFAPPLInfoWFNintexInfoSOCMailneu-4FE02C0F-8AEE-5808-85D6-DFAAB1AA15DC.json</JsonFileName>
-      <Type>1</Type>
-      <Subprocess>0</Subprocess>
-      <Category>5</Category>
-      <Mode>0</Mode>
-      <Scope>4</Scope>
-      <OnDemand>0</OnDemand>
-      <TriggerOnCreate>0</TriggerOnCreate>
-      <TriggerOnDelete>0</TriggerOnDelete>
-      <AsyncAutodelete>0</AsyncAutodelete>
-      <SyncWorkflowLogOnFailure>0</SyncWorkflowLogOnFailure>
-      <StateCode>0</StateCode>
-      <StatusCode>1</StatusCode>
-      <RunAs>1</RunAs>
-      <IsTransacted>1</IsTransacted>
-      <IntroducedVersion>1.0.0.1</IntroducedVersion>
-      <IsCustomizable>1</IsCustomizable>
-      <IsCustomProcessingStepAllowedForOtherPublishers>1</IsCustomProcessingStepAllowedForOtherPublishers>
-      <PrimaryEntity>none</PrimaryEntity>
-      <LocalizedNames>
-        <LocalizedName languagecode="1033" description="BS-BF | APPL | Info | WF-Nintex_Info-SOC_Mail_neu" />
-      </LocalizedNames>
-      <Descriptions>
-        <Description languagecode="1033" description="Umgesetzt aus Nintex-Workflow „WF-Nintex_Info-SOC_Mail_neu“ (Liste „Info“, Web /APPL, SharePoint 2016). Start: beim Erstellen. Ursprüngliche Beschreibung: Info-SOC automatisches Mail bei Neu" />
-      </Descriptions>
-    </Workflow>
-    <Workflow WorkflowId="{f6b20c26-c7e3-5d91-8e24-e8eb186a4e29}" Name="BS-BF | APPL | Info | WF-Nintex_Info-SOC_Mail_Ändern" Description="Umgesetzt aus Nintex-Workflow „WF-Nintex_Info-SOC_Mail_Ändern“ (Liste „Info“, Web /APPL, SharePoint 2016). Start: beim Ändern. Ursprüngliche Beschreibung: Info-SOC automatisches Mail bei Änderung">
-      <JsonFileName>/Workflows/BSBFAPPLInfoWFNintexInfoSOCMailAendern-F6B20C26-C7E3-5D91-8E24-E8EB186A4E29.json</JsonFileName>
-      <Type>1</Type>
-      <Subprocess>0</Subprocess>
-      <Category>5</Category>
-      <Mode>0</Mode>
-      <Scope>4</Scope>
-      <OnDemand>0</OnDemand>
-      <TriggerOnCreate>0</TriggerOnCreate>
-      <TriggerOnDelete>0</TriggerOnDelete>
-      <AsyncAutodelete>0</AsyncAutodelete>
-      <SyncWorkflowLogOnFailure>0</SyncWorkflowLogOnFailure>
-      <StateCode>0</StateCode>
-      <StatusCode>1</StatusCode>
-      <RunAs>1</RunAs>
-      <IsTransacted>1</IsTransacted>
-      <IntroducedVersion>1.0.0.1</IntroducedVersion>
-      <IsCustomizable>1</IsCustomizable>
-      <IsCustomProcessingStepAllowedForOtherPublishers>1</IsCustomProcessingStepAllowedForOtherPublishers>
-      <PrimaryEntity>none</PrimaryEntity>
-      <LocalizedNames>
-        <LocalizedName languagecode="1033" description="BS-BF | APPL | Info | WF-Nintex_Info-SOC_Mail_Ändern" />
-      </LocalizedNames>
-      <Descriptions>
-        <Description languagecode="1033" description="Umgesetzt aus Nintex-Workflow „WF-Nintex_Info-SOC_Mail_Ändern“ (Liste „Info“, Web /APPL, SharePoint 2016). Start: beim Ändern. Ursprüngliche Beschreibung: Info-SOC automatisches Mail bei Änderung" />
-      </Descriptions>
-    </Workflow>
-    <Workflow WorkflowId="{90672927-bb47-5190-aff4-a8da478383bb}" Name="BS-BF | BT/TS | Website-Workflow | Website-WF_Team-Aufgaben_Fälligkeit" Description="Umgesetzt aus Nintex-Workflow „Website-WF_Team-Aufgaben_Fälligkeit“ (Website-Workflow, Web /BT/TS, SharePoint 2016). Start: nach Zeitplan.">
-      <JsonFileName>/Workflows/BSBFBTTSWebsiteWorkflowWebsiteWFTeamAufgabenFaelli-90672927-BB47-5190-AFF4-A8DA478383BB.json</JsonFileName>
-      <Type>1</Type>
-      <Subprocess>0</Subprocess>
-      <Category>5</Category>
-      <Mode>0</Mode>
-      <Scope>4</Scope>
-      <OnDemand>0</OnDemand>
-      <TriggerOnCreate>0</TriggerOnCreate>
-      <TriggerOnDelete>0</TriggerOnDelete>
-      <AsyncAutodelete>0</AsyncAutodelete>
-      <SyncWorkflowLogOnFailure>0</SyncWorkflowLogOnFailure>
-      <StateCode>0</StateCode>
-      <StatusCode>1</StatusCode>
-      <RunAs>1</RunAs>
-      <IsTransacted>1</IsTransacted>
-      <IntroducedVersion>1.0.0.1</IntroducedVersion>
-      <IsCustomizable>1</IsCustomizable>
-      <IsCustomProcessingStepAllowedForOtherPublishers>1</IsCustomProcessingStepAllowedForOtherPublishers>
-      <PrimaryEntity>none</PrimaryEntity>
-      <LocalizedNames>
-        <LocalizedName languagecode="1033" description="BS-BF | BT/TS | Website-Workflow | Website-WF_Team-Aufgaben_Fälligkeit" />
-      </LocalizedNames>
-      <Descriptions>
-        <Description languagecode="1033" description="Umgesetzt aus Nintex-Workflow „Website-WF_Team-Aufgaben_Fälligkeit“ (Website-Workflow, Web /BT/TS, SharePoint 2016). Start: nach Zeitplan." />
-      </Descriptions>
-    </Workflow>
     <Workflow WorkflowId="{cc863284-9b70-542a-9473-1a0d126b6fa9}" Name="BS-BF | BT/TS | CC_Info | WF_CC-Info_Mail-Erstellt" Description="Umgesetzt aus Nintex-Workflow „WF_CC-Info_Mail-Erstellt“ (Liste „CC_Info“, Web /BT/TS, SharePoint 2016). Start: beim Erstellen. Ursprüngliche Beschreibung: CC-Info Automatisches Mail bei Erstellung und Änderung">
       <JsonFileName>/Workflows/BSBFBTTSCCInfoWFCCInfoMailErstellt-CC863284-9B70-542A-9473-1A0D126B6FA9.json</JsonFileName>
       <Type>1</Type>
@@ -100,7 +19,7 @@
       <StatusCode>1</StatusCode>
       <RunAs>1</RunAs>
       <IsTransacted>1</IsTransacted>
-      <IntroducedVersion>1.0.0.1</IntroducedVersion>
+      <IntroducedVersion>1.0.0.2</IntroducedVersion>
       <IsCustomizable>1</IsCustomizable>
       <IsCustomProcessingStepAllowedForOtherPublishers>1</IsCustomProcessingStepAllowedForOtherPublishers>
       <PrimaryEntity>none</PrimaryEntity>
@@ -127,7 +46,7 @@
       <StatusCode>1</StatusCode>
       <RunAs>1</RunAs>
       <IsTransacted>1</IsTransacted>
-      <IntroducedVersion>1.0.0.1</IntroducedVersion>
+      <IntroducedVersion>1.0.0.2</IntroducedVersion>
       <IsCustomizable>1</IsCustomizable>
       <IsCustomProcessingStepAllowedForOtherPublishers>1</IsCustomProcessingStepAllowedForOtherPublishers>
       <PrimaryEntity>none</PrimaryEntity>
@@ -154,7 +73,7 @@
       <StatusCode>1</StatusCode>
       <RunAs>1</RunAs>
       <IsTransacted>1</IsTransacted>
-      <IntroducedVersion>1.0.0.1</IntroducedVersion>
+      <IntroducedVersion>1.0.0.2</IntroducedVersion>
       <IsCustomizable>1</IsCustomizable>
       <IsCustomProcessingStepAllowedForOtherPublishers>1</IsCustomProcessingStepAllowedForOtherPublishers>
       <PrimaryEntity>none</PrimaryEntity>
@@ -181,7 +100,7 @@
       <StatusCode>1</StatusCode>
       <RunAs>1</RunAs>
       <IsTransacted>1</IsTransacted>
-      <IntroducedVersion>1.0.0.1</IntroducedVersion>
+      <IntroducedVersion>1.0.0.2</IntroducedVersion>
       <IsCustomizable>1</IsCustomizable>
       <IsCustomProcessingStepAllowedForOtherPublishers>1</IsCustomProcessingStepAllowedForOtherPublishers>
       <PrimaryEntity>none</PrimaryEntity>
@@ -208,7 +127,7 @@
       <StatusCode>1</StatusCode>
       <RunAs>1</RunAs>
       <IsTransacted>1</IsTransacted>
-      <IntroducedVersion>1.0.0.1</IntroducedVersion>
+      <IntroducedVersion>1.0.0.2</IntroducedVersion>
       <IsCustomizable>1</IsCustomizable>
       <IsCustomProcessingStepAllowedForOtherPublishers>1</IsCustomProcessingStepAllowedForOtherPublishers>
       <PrimaryEntity>none</PrimaryEntity>
@@ -235,7 +154,7 @@
       <StatusCode>1</StatusCode>
       <RunAs>1</RunAs>
       <IsTransacted>1</IsTransacted>
-      <IntroducedVersion>1.0.0.1</IntroducedVersion>
+      <IntroducedVersion>1.0.0.2</IntroducedVersion>
       <IsCustomizable>1</IsCustomizable>
       <IsCustomProcessingStepAllowedForOtherPublishers>1</IsCustomProcessingStepAllowedForOtherPublishers>
       <PrimaryEntity>none</PrimaryEntity>
@@ -262,7 +181,7 @@
       <StatusCode>1</StatusCode>
       <RunAs>1</RunAs>
       <IsTransacted>1</IsTransacted>
-      <IntroducedVersion>1.0.0.1</IntroducedVersion>
+      <IntroducedVersion>1.0.0.2</IntroducedVersion>
       <IsCustomizable>1</IsCustomizable>
       <IsCustomProcessingStepAllowedForOtherPublishers>1</IsCustomProcessingStepAllowedForOtherPublishers>
       <PrimaryEntity>none</PrimaryEntity>
@@ -289,7 +208,7 @@
       <StatusCode>1</StatusCode>
       <RunAs>1</RunAs>
       <IsTransacted>1</IsTransacted>
-      <IntroducedVersion>1.0.0.1</IntroducedVersion>
+      <IntroducedVersion>1.0.0.2</IntroducedVersion>
       <IsCustomizable>1</IsCustomizable>
       <IsCustomProcessingStepAllowedForOtherPublishers>1</IsCustomProcessingStepAllowedForOtherPublishers>
       <PrimaryEntity>none</PrimaryEntity>
@@ -316,7 +235,7 @@
       <StatusCode>1</StatusCode>
       <RunAs>1</RunAs>
       <IsTransacted>1</IsTransacted>
-      <IntroducedVersion>1.0.0.1</IntroducedVersion>
+      <IntroducedVersion>1.0.0.2</IntroducedVersion>
       <IsCustomizable>1</IsCustomizable>
       <IsCustomProcessingStepAllowedForOtherPublishers>1</IsCustomProcessingStepAllowedForOtherPublishers>
       <PrimaryEntity>none</PrimaryEntity>
@@ -343,7 +262,7 @@
       <StatusCode>1</StatusCode>
       <RunAs>1</RunAs>
       <IsTransacted>1</IsTransacted>
-      <IntroducedVersion>1.0.0.1</IntroducedVersion>
+      <IntroducedVersion>1.0.0.2</IntroducedVersion>
       <IsCustomizable>1</IsCustomizable>
       <IsCustomProcessingStepAllowedForOtherPublishers>1</IsCustomProcessingStepAllowedForOtherPublishers>
       <PrimaryEntity>none</PrimaryEntity>
@@ -370,7 +289,7 @@
       <StatusCode>1</StatusCode>
       <RunAs>1</RunAs>
       <IsTransacted>1</IsTransacted>
-      <IntroducedVersion>1.0.0.1</IntroducedVersion>
+      <IntroducedVersion>1.0.0.2</IntroducedVersion>
       <IsCustomizable>1</IsCustomizable>
       <IsCustomProcessingStepAllowedForOtherPublishers>1</IsCustomProcessingStepAllowedForOtherPublishers>
       <PrimaryEntity>none</PrimaryEntity>
@@ -397,7 +316,7 @@
       <StatusCode>1</StatusCode>
       <RunAs>1</RunAs>
       <IsTransacted>1</IsTransacted>
-      <IntroducedVersion>1.0.0.1</IntroducedVersion>
+      <IntroducedVersion>1.0.0.2</IntroducedVersion>
       <IsCustomizable>1</IsCustomizable>
       <IsCustomProcessingStepAllowedForOtherPublishers>1</IsCustomProcessingStepAllowedForOtherPublishers>
       <PrimaryEntity>none</PrimaryEntity>
@@ -424,7 +343,7 @@
       <StatusCode>1</StatusCode>
       <RunAs>1</RunAs>
       <IsTransacted>1</IsTransacted>
-      <IntroducedVersion>1.0.0.1</IntroducedVersion>
+      <IntroducedVersion>1.0.0.2</IntroducedVersion>
       <IsCustomizable>1</IsCustomizable>
       <IsCustomProcessingStepAllowedForOtherPublishers>1</IsCustomProcessingStepAllowedForOtherPublishers>
       <PrimaryEntity>none</PrimaryEntity>
@@ -451,7 +370,7 @@
       <StatusCode>1</StatusCode>
       <RunAs>1</RunAs>
       <IsTransacted>1</IsTransacted>
-      <IntroducedVersion>1.0.0.1</IntroducedVersion>
+      <IntroducedVersion>1.0.0.2</IntroducedVersion>
       <IsCustomizable>1</IsCustomizable>
       <IsCustomProcessingStepAllowedForOtherPublishers>1</IsCustomProcessingStepAllowedForOtherPublishers>
       <PrimaryEntity>none</PrimaryEntity>
@@ -478,7 +397,7 @@
       <StatusCode>1</StatusCode>
       <RunAs>1</RunAs>
       <IsTransacted>1</IsTransacted>
-      <IntroducedVersion>1.0.0.1</IntroducedVersion>
+      <IntroducedVersion>1.0.0.2</IntroducedVersion>
       <IsCustomizable>1</IsCustomizable>
       <IsCustomProcessingStepAllowedForOtherPublishers>1</IsCustomProcessingStepAllowedForOtherPublishers>
       <PrimaryEntity>none</PrimaryEntity>
@@ -505,7 +424,7 @@
       <StatusCode>1</StatusCode>
       <RunAs>1</RunAs>
       <IsTransacted>1</IsTransacted>
-      <IntroducedVersion>1.0.0.1</IntroducedVersion>
+      <IntroducedVersion>1.0.0.2</IntroducedVersion>
       <IsCustomizable>1</IsCustomizable>
       <IsCustomProcessingStepAllowedForOtherPublishers>1</IsCustomProcessingStepAllowedForOtherPublishers>
       <PrimaryEntity>none</PrimaryEntity>
@@ -532,7 +451,7 @@
       <StatusCode>1</StatusCode>
       <RunAs>1</RunAs>
       <IsTransacted>1</IsTransacted>
-      <IntroducedVersion>1.0.0.1</IntroducedVersion>
+      <IntroducedVersion>1.0.0.2</IntroducedVersion>
       <IsCustomizable>1</IsCustomizable>
       <IsCustomProcessingStepAllowedForOtherPublishers>1</IsCustomProcessingStepAllowedForOtherPublishers>
       <PrimaryEntity>none</PrimaryEntity>
@@ -541,195 +460,6 @@
       </LocalizedNames>
       <Descriptions>
         <Description languagecode="1033" description="Umgesetzt aus Nintex-Workflow „WF_Stoerungshilfe_Mail_ändern“ (Liste „Störungshilfe“, Web /BT/TS, SharePoint 2016). Start: beim Ändern. Ursprüngliche Beschreibung: Störungshilfe Automatisches Mail bei Änderung" />
-      </Descriptions>
-    </Workflow>
-    <Workflow WorkflowId="{f364a5e1-d7cd-5e22-a6aa-c17d5c5df3c8}" Name="BS-BF | BT/TS | Team Aufgaben | NWF_BS-TBF-BK-Team-Aufgaben_Mail_erstellt" Description="Umgesetzt aus Nintex-Workflow „NWF_BS-TBF-BK-Team-Aufgaben_Mail_erstellt“ (Liste „Team Aufgaben“, Web /BT/TS, SharePoint 2016). Start: beim Erstellen. Ursprüngliche Beschreibung: Automatisches Mail">
-      <JsonFileName>/Workflows/BSBFBTTSTeamAufgabenNWFBSTBFBKTeamAufgabenMaile-F364A5E1-D7CD-5E22-A6AA-C17D5C5DF3C8.json</JsonFileName>
-      <Type>1</Type>
-      <Subprocess>0</Subprocess>
-      <Category>5</Category>
-      <Mode>0</Mode>
-      <Scope>4</Scope>
-      <OnDemand>0</OnDemand>
-      <TriggerOnCreate>0</TriggerOnCreate>
-      <TriggerOnDelete>0</TriggerOnDelete>
-      <AsyncAutodelete>0</AsyncAutodelete>
-      <SyncWorkflowLogOnFailure>0</SyncWorkflowLogOnFailure>
-      <StateCode>0</StateCode>
-      <StatusCode>1</StatusCode>
-      <RunAs>1</RunAs>
-      <IsTransacted>1</IsTransacted>
-      <IntroducedVersion>1.0.0.1</IntroducedVersion>
-      <IsCustomizable>1</IsCustomizable>
-      <IsCustomProcessingStepAllowedForOtherPublishers>1</IsCustomProcessingStepAllowedForOtherPublishers>
-      <PrimaryEntity>none</PrimaryEntity>
-      <LocalizedNames>
-        <LocalizedName languagecode="1033" description="BS-BF | BT/TS | Team Aufgaben | NWF_BS-TBF-BK-Team-Aufgaben_Mail_erstellt" />
-      </LocalizedNames>
-      <Descriptions>
-        <Description languagecode="1033" description="Umgesetzt aus Nintex-Workflow „NWF_BS-TBF-BK-Team-Aufgaben_Mail_erstellt“ (Liste „Team Aufgaben“, Web /BT/TS, SharePoint 2016). Start: beim Erstellen. Ursprüngliche Beschreibung: Automatisches Mail" />
-      </Descriptions>
-    </Workflow>
-    <Workflow WorkflowId="{5ba5e3e9-83a9-5388-a48d-da38fc3bf1c7}" Name="BS-BF | BT/TS | Team Aufgaben | NWF_BS-TBF-BK-Team-Aufgaben_Mail_geändert" Description="Umgesetzt aus Nintex-Workflow „NWF_BS-TBF-BK-Team-Aufgaben_Mail_geändert“ (Liste „Team Aufgaben“, Web /BT/TS, SharePoint 2016). Start: beim Ändern. Ursprüngliche Beschreibung: Automatisches Mail">
-      <JsonFileName>/Workflows/BSBFBTTSTeamAufgabenNWFBSTBFBKTeamAufgabenMailg-5BA5E3E9-83A9-5388-A48D-DA38FC3BF1C7.json</JsonFileName>
-      <Type>1</Type>
-      <Subprocess>0</Subprocess>
-      <Category>5</Category>
-      <Mode>0</Mode>
-      <Scope>4</Scope>
-      <OnDemand>0</OnDemand>
-      <TriggerOnCreate>0</TriggerOnCreate>
-      <TriggerOnDelete>0</TriggerOnDelete>
-      <AsyncAutodelete>0</AsyncAutodelete>
-      <SyncWorkflowLogOnFailure>0</SyncWorkflowLogOnFailure>
-      <StateCode>0</StateCode>
-      <StatusCode>1</StatusCode>
-      <RunAs>1</RunAs>
-      <IsTransacted>1</IsTransacted>
-      <IntroducedVersion>1.0.0.1</IntroducedVersion>
-      <IsCustomizable>1</IsCustomizable>
-      <IsCustomProcessingStepAllowedForOtherPublishers>1</IsCustomProcessingStepAllowedForOtherPublishers>
-      <PrimaryEntity>none</PrimaryEntity>
-      <LocalizedNames>
-        <LocalizedName languagecode="1033" description="BS-BF | BT/TS | Team Aufgaben | NWF_BS-TBF-BK-Team-Aufgaben_Mail_geändert" />
-      </LocalizedNames>
-      <Descriptions>
-        <Description languagecode="1033" description="Umgesetzt aus Nintex-Workflow „NWF_BS-TBF-BK-Team-Aufgaben_Mail_geändert“ (Liste „Team Aufgaben“, Web /BT/TS, SharePoint 2016). Start: beim Ändern. Ursprüngliche Beschreibung: Automatisches Mail" />
-      </Descriptions>
-    </Workflow>
-    <Workflow WorkflowId="{f7f7d621-b795-56b4-9518-a64308cd8cf1}" Name="BS-BF | BT/TS | ÖBB-Task | Mail_an_Anforderer" Description="Umgesetzt aus Nintex-Workflow „Mail_an_Anforderer“ (Liste „ÖBB-Task“, Web /BT/TS, SharePoint 2016). Start: beim Ändern.">
-      <JsonFileName>/Workflows/BSBFBTTSOeBBTaskMailanAnforderer-F7F7D621-B795-56B4-9518-A64308CD8CF1.json</JsonFileName>
-      <Type>1</Type>
-      <Subprocess>0</Subprocess>
-      <Category>5</Category>
-      <Mode>0</Mode>
-      <Scope>4</Scope>
-      <OnDemand>0</OnDemand>
-      <TriggerOnCreate>0</TriggerOnCreate>
-      <TriggerOnDelete>0</TriggerOnDelete>
-      <AsyncAutodelete>0</AsyncAutodelete>
-      <SyncWorkflowLogOnFailure>0</SyncWorkflowLogOnFailure>
-      <StateCode>0</StateCode>
-      <StatusCode>1</StatusCode>
-      <RunAs>1</RunAs>
-      <IsTransacted>1</IsTransacted>
-      <IntroducedVersion>1.0.0.1</IntroducedVersion>
-      <IsCustomizable>1</IsCustomizable>
-      <IsCustomProcessingStepAllowedForOtherPublishers>1</IsCustomProcessingStepAllowedForOtherPublishers>
-      <PrimaryEntity>none</PrimaryEntity>
-      <LocalizedNames>
-        <LocalizedName languagecode="1033" description="BS-BF | BT/TS | ÖBB-Task | Mail_an_Anforderer" />
-      </LocalizedNames>
-      <Descriptions>
-        <Description languagecode="1033" description="Umgesetzt aus Nintex-Workflow „Mail_an_Anforderer“ (Liste „ÖBB-Task“, Web /BT/TS, SharePoint 2016). Start: beim Ändern." />
-      </Descriptions>
-    </Workflow>
-    <Workflow WorkflowId="{ca3fd362-1614-5463-b430-0ae2863f55ce}" Name="BS-BF | BT/TS | ÖBB-Task | NWF_OEBBTasks_MailVersand" Description="Umgesetzt aus Nintex-Workflow „NWF_OEBBTasks_MailVersand“ (Liste „ÖBB-Task“, Web /BT/TS, SharePoint 2016). Start: beim Erstellen und Ändern. Ursprüngliche Beschreibung: Nintex Mail-Versende-WF V2.0&#10;Neue Variante entsprechend Matrix.&#10;Die Variablen werden direkt gesetzt.">
-      <JsonFileName>/Workflows/BSBFBTTSOeBBTaskNWFOEBBTasksMailVersand-CA3FD362-1614-5463-B430-0AE2863F55CE.json</JsonFileName>
-      <Type>1</Type>
-      <Subprocess>0</Subprocess>
-      <Category>5</Category>
-      <Mode>0</Mode>
-      <Scope>4</Scope>
-      <OnDemand>0</OnDemand>
-      <TriggerOnCreate>0</TriggerOnCreate>
-      <TriggerOnDelete>0</TriggerOnDelete>
-      <AsyncAutodelete>0</AsyncAutodelete>
-      <SyncWorkflowLogOnFailure>0</SyncWorkflowLogOnFailure>
-      <StateCode>0</StateCode>
-      <StatusCode>1</StatusCode>
-      <RunAs>1</RunAs>
-      <IsTransacted>1</IsTransacted>
-      <IntroducedVersion>1.0.0.1</IntroducedVersion>
-      <IsCustomizable>1</IsCustomizable>
-      <IsCustomProcessingStepAllowedForOtherPublishers>1</IsCustomProcessingStepAllowedForOtherPublishers>
-      <PrimaryEntity>none</PrimaryEntity>
-      <LocalizedNames>
-        <LocalizedName languagecode="1033" description="BS-BF | BT/TS | ÖBB-Task | NWF_OEBBTasks_MailVersand" />
-      </LocalizedNames>
-      <Descriptions>
-        <Description languagecode="1033" description="Umgesetzt aus Nintex-Workflow „NWF_OEBBTasks_MailVersand“ (Liste „ÖBB-Task“, Web /BT/TS, SharePoint 2016). Start: beim Erstellen und Ändern. Ursprüngliche Beschreibung: Nintex Mail-Versende-WF V2.0&#10;Neue Variante entsprechend Matrix.&#10;Die Variablen werden direkt gesetzt." />
-      </Descriptions>
-    </Workflow>
-    <Workflow WorkflowId="{12164acc-69cd-5d65-933b-ba60f9f2f9fe}" Name="BS-BF | BT/TS | ÖBB-Task | NWF_setOeBBID" Description="Umgesetzt aus Nintex-Workflow „NWF_setOeBBID“ (Liste „ÖBB-Task“, Web /BT/TS, SharePoint 2016). Start: beim Erstellen und Ändern. Ursprüngliche Beschreibung: setzt die OeBBID wird vom NWF_OeBBTasks_Mailversand - WF aufgerufen.">
-      <JsonFileName>/Workflows/BSBFBTTSOeBBTaskNWFsetOeBBID-12164ACC-69CD-5D65-933B-BA60F9F2F9FE.json</JsonFileName>
-      <Type>1</Type>
-      <Subprocess>0</Subprocess>
-      <Category>5</Category>
-      <Mode>0</Mode>
-      <Scope>4</Scope>
-      <OnDemand>0</OnDemand>
-      <TriggerOnCreate>0</TriggerOnCreate>
-      <TriggerOnDelete>0</TriggerOnDelete>
-      <AsyncAutodelete>0</AsyncAutodelete>
-      <SyncWorkflowLogOnFailure>0</SyncWorkflowLogOnFailure>
-      <StateCode>0</StateCode>
-      <StatusCode>1</StatusCode>
-      <RunAs>1</RunAs>
-      <IsTransacted>1</IsTransacted>
-      <IntroducedVersion>1.0.0.1</IntroducedVersion>
-      <IsCustomizable>1</IsCustomizable>
-      <IsCustomProcessingStepAllowedForOtherPublishers>1</IsCustomProcessingStepAllowedForOtherPublishers>
-      <PrimaryEntity>none</PrimaryEntity>
-      <LocalizedNames>
-        <LocalizedName languagecode="1033" description="BS-BF | BT/TS | ÖBB-Task | NWF_setOeBBID" />
-      </LocalizedNames>
-      <Descriptions>
-        <Description languagecode="1033" description="Umgesetzt aus Nintex-Workflow „NWF_setOeBBID“ (Liste „ÖBB-Task“, Web /BT/TS, SharePoint 2016). Start: beim Erstellen und Ändern. Ursprüngliche Beschreibung: setzt die OeBBID wird vom NWF_OeBBTasks_Mailversand - WF aufgerufen." />
-      </Descriptions>
-    </Workflow>
-    <Workflow WorkflowId="{8a38fcd5-dd35-549c-a059-f4abcdf3737a}" Name="BS-BF | BT/TS/extern/voxtronVCC | Anfragen Störungen | NWF_Extern-VCC_Aufgaben_V2" Description="Umgesetzt aus Nintex-Workflow „NWF_Extern-VCC_Aufgaben_V2“ (Liste „Anfragen Störungen“, Web /BT/TS/extern/voxtronVCC, SharePoint 2016). Start: beim Erstellen und Ändern. Ursprüngliche Beschreibung: AnkuendigungIntern Automatisches Mail bei Erstellung und Änderung">
-      <JsonFileName>/Workflows/BSBFBTTSexternvoxtronVCCAnfragenStoerungenNWFExtern-8A38FCD5-DD35-549C-A059-F4ABCDF3737A.json</JsonFileName>
-      <Type>1</Type>
-      <Subprocess>0</Subprocess>
-      <Category>5</Category>
-      <Mode>0</Mode>
-      <Scope>4</Scope>
-      <OnDemand>0</OnDemand>
-      <TriggerOnCreate>0</TriggerOnCreate>
-      <TriggerOnDelete>0</TriggerOnDelete>
-      <AsyncAutodelete>0</AsyncAutodelete>
-      <SyncWorkflowLogOnFailure>0</SyncWorkflowLogOnFailure>
-      <StateCode>0</StateCode>
-      <StatusCode>1</StatusCode>
-      <RunAs>1</RunAs>
-      <IsTransacted>1</IsTransacted>
-      <IntroducedVersion>1.0.0.1</IntroducedVersion>
-      <IsCustomizable>1</IsCustomizable>
-      <IsCustomProcessingStepAllowedForOtherPublishers>1</IsCustomProcessingStepAllowedForOtherPublishers>
-      <PrimaryEntity>none</PrimaryEntity>
-      <LocalizedNames>
-        <LocalizedName languagecode="1033" description="BS-BF | BT/TS/extern/voxtronVCC | Anfragen Störungen | NWF_Extern-VCC_Aufgaben_V2" />
-      </LocalizedNames>
-      <Descriptions>
-        <Description languagecode="1033" description="Umgesetzt aus Nintex-Workflow „NWF_Extern-VCC_Aufgaben_V2“ (Liste „Anfragen Störungen“, Web /BT/TS/extern/voxtronVCC, SharePoint 2016). Start: beim Erstellen und Ändern. Ursprüngliche Beschreibung: AnkuendigungIntern Automatisches Mail bei Erstellung und Änderung" />
-      </Descriptions>
-    </Workflow>
-    <Workflow WorkflowId="{e3275337-647a-58c8-bd37-f40c9142a3ad}" Name="BS-BF | BT/TS/FAQAllgemein | Beiträge | NWF_FAQ_Mail" Description="Umgesetzt aus Nintex-Workflow „NWF_FAQ_Mail“ (Liste „Beiträge“, Web /BT/TS/FAQAllgemein, SharePoint 2016). Start: beim Erstellen und Ändern. Ursprüngliche Beschreibung: FAQ Automatisches Mail bei Erstellung und Änderung">
-      <JsonFileName>/Workflows/BSBFBTTSFAQAllgemeinBeitraegeNWFFAQMail-E3275337-647A-58C8-BD37-F40C9142A3AD.json</JsonFileName>
-      <Type>1</Type>
-      <Subprocess>0</Subprocess>
-      <Category>5</Category>
-      <Mode>0</Mode>
-      <Scope>4</Scope>
-      <OnDemand>0</OnDemand>
-      <TriggerOnCreate>0</TriggerOnCreate>
-      <TriggerOnDelete>0</TriggerOnDelete>
-      <AsyncAutodelete>0</AsyncAutodelete>
-      <SyncWorkflowLogOnFailure>0</SyncWorkflowLogOnFailure>
-      <StateCode>0</StateCode>
-      <StatusCode>1</StatusCode>
-      <RunAs>1</RunAs>
-      <IsTransacted>1</IsTransacted>
-      <IntroducedVersion>1.0.0.1</IntroducedVersion>
-      <IsCustomizable>1</IsCustomizable>
-      <IsCustomProcessingStepAllowedForOtherPublishers>1</IsCustomProcessingStepAllowedForOtherPublishers>
-      <PrimaryEntity>none</PrimaryEntity>
-      <LocalizedNames>
-        <LocalizedName languagecode="1033" description="BS-BF | BT/TS/FAQAllgemein | Beiträge | NWF_FAQ_Mail" />
-      </LocalizedNames>
-      <Descriptions>
-        <Description languagecode="1033" description="Umgesetzt aus Nintex-Workflow „NWF_FAQ_Mail“ (Liste „Beiträge“, Web /BT/TS/FAQAllgemein, SharePoint 2016). Start: beim Erstellen und Ändern. Ursprüngliche Beschreibung: FAQ Automatisches Mail bei Erstellung und Änderung" />
       </Descriptions>
     </Workflow>
     <Workflow WorkflowId="{ce8773e0-a1fe-50b9-8a5a-e56a0488a67b}" Name="BS-BF | BT/TS/KalenderBT | AEST | Felder_fuellen" Description="Umgesetzt aus SharePoint-Designer-2010-Workflow „Felder_fuellen“ (Liste „AEST“, Web /BT/TS/KalenderBT, SharePoint 2016). Start: beim Erstellen und Ändern.">
@@ -748,7 +478,7 @@
       <StatusCode>1</StatusCode>
       <RunAs>1</RunAs>
       <IsTransacted>1</IsTransacted>
-      <IntroducedVersion>1.0.0.1</IntroducedVersion>
+      <IntroducedVersion>1.0.0.2</IntroducedVersion>
       <IsCustomizable>1</IsCustomizable>
       <IsCustomProcessingStepAllowedForOtherPublishers>1</IsCustomProcessingStepAllowedForOtherPublishers>
       <PrimaryEntity>none</PrimaryEntity>
@@ -757,222 +487,6 @@
       </LocalizedNames>
       <Descriptions>
         <Description languagecode="1033" description="Umgesetzt aus SharePoint-Designer-2010-Workflow „Felder_fuellen“ (Liste „AEST“, Web /BT/TS/KalenderBT, SharePoint 2016). Start: beim Erstellen und Ändern." />
-      </Descriptions>
-    </Workflow>
-    <Workflow WorkflowId="{0a452b30-7dd7-589e-8f89-dfb100774775}" Name="BS-BF | Entstoermanagement | REM_Sued_Info | InfoMailREMSued" Description="Umgesetzt aus SharePoint-Designer-2010-Workflow „InfoMailREMSued“ (Liste „REM_Sued_Info“, Web /Entstoermanagement, SharePoint 2016). Start: beim Erstellen und Ändern. Ursprüngliche Beschreibung: sendet eine e-mail an die MA von REM Sued">
-      <JsonFileName>/Workflows/BSBFEntstoermanagementREMSuedInfoInfoMailREMSued-0A452B30-7DD7-589E-8F89-DFB100774775.json</JsonFileName>
-      <Type>1</Type>
-      <Subprocess>0</Subprocess>
-      <Category>5</Category>
-      <Mode>0</Mode>
-      <Scope>4</Scope>
-      <OnDemand>0</OnDemand>
-      <TriggerOnCreate>0</TriggerOnCreate>
-      <TriggerOnDelete>0</TriggerOnDelete>
-      <AsyncAutodelete>0</AsyncAutodelete>
-      <SyncWorkflowLogOnFailure>0</SyncWorkflowLogOnFailure>
-      <StateCode>0</StateCode>
-      <StatusCode>1</StatusCode>
-      <RunAs>1</RunAs>
-      <IsTransacted>1</IsTransacted>
-      <IntroducedVersion>1.0.0.1</IntroducedVersion>
-      <IsCustomizable>1</IsCustomizable>
-      <IsCustomProcessingStepAllowedForOtherPublishers>1</IsCustomProcessingStepAllowedForOtherPublishers>
-      <PrimaryEntity>none</PrimaryEntity>
-      <LocalizedNames>
-        <LocalizedName languagecode="1033" description="BS-BF | Entstoermanagement | REM_Sued_Info | InfoMailREMSued" />
-      </LocalizedNames>
-      <Descriptions>
-        <Description languagecode="1033" description="Umgesetzt aus SharePoint-Designer-2010-Workflow „InfoMailREMSued“ (Liste „REM_Sued_Info“, Web /Entstoermanagement, SharePoint 2016). Start: beim Erstellen und Ändern. Ursprüngliche Beschreibung: sendet eine e-mail an die MA von REM Sued" />
-      </Descriptions>
-    </Workflow>
-    <Workflow WorkflowId="{0885e62d-3fb3-5b08-a2a7-a5f3661ead9a}" Name="BS-BF | Entstoermanagement/REM | Bereitschaft Mitte | Bereitschaftsdatenpfelge Mitte" Description="Umgesetzt aus SharePoint-Designer-2010-Workflow „Bereitschaftsdatenpfelge Mitte“ (Liste „Bereitschaft Mitte“, Web /Entstoermanagement/REM, SharePoint 2016). Start: beim Erstellen und Ändern. Ursprüngliche Beschreibung: Befüllt automatisch das Feld Titel und Ort zur Verwendung in Outlook">
-      <JsonFileName>/Workflows/BSBFEntstoermanagementREMBereitschaftMitteBereitschaft-0885E62D-3FB3-5B08-A2A7-A5F3661EAD9A.json</JsonFileName>
-      <Type>1</Type>
-      <Subprocess>0</Subprocess>
-      <Category>5</Category>
-      <Mode>0</Mode>
-      <Scope>4</Scope>
-      <OnDemand>0</OnDemand>
-      <TriggerOnCreate>0</TriggerOnCreate>
-      <TriggerOnDelete>0</TriggerOnDelete>
-      <AsyncAutodelete>0</AsyncAutodelete>
-      <SyncWorkflowLogOnFailure>0</SyncWorkflowLogOnFailure>
-      <StateCode>0</StateCode>
-      <StatusCode>1</StatusCode>
-      <RunAs>1</RunAs>
-      <IsTransacted>1</IsTransacted>
-      <IntroducedVersion>1.0.0.1</IntroducedVersion>
-      <IsCustomizable>1</IsCustomizable>
-      <IsCustomProcessingStepAllowedForOtherPublishers>1</IsCustomProcessingStepAllowedForOtherPublishers>
-      <PrimaryEntity>none</PrimaryEntity>
-      <LocalizedNames>
-        <LocalizedName languagecode="1033" description="BS-BF | Entstoermanagement/REM | Bereitschaft Mitte | Bereitschaftsdatenpfelge Mitte" />
-      </LocalizedNames>
-      <Descriptions>
-        <Description languagecode="1033" description="Umgesetzt aus SharePoint-Designer-2010-Workflow „Bereitschaftsdatenpfelge Mitte“ (Liste „Bereitschaft Mitte“, Web /Entstoermanagement/REM, SharePoint 2016). Start: beim Erstellen und Ändern. Ursprüngliche Beschreibung: Befüllt automatisch das Feld Titel und Ort zur Verwendung in Outlook" />
-      </Descriptions>
-    </Workflow>
-    <Workflow WorkflowId="{51af6340-22f9-5673-9bdc-a7bfb150dbdd}" Name="BS-BF | Entstoermanagement/REM | Bereitschaft Nord | Bereitschaftsdatenpflege Nord" Description="Umgesetzt aus SharePoint-Designer-2010-Workflow „Bereitschaftsdatenpflege Nord“ (Liste „Bereitschaft Nord“, Web /Entstoermanagement/REM, SharePoint 2016). Start: beim Erstellen und Ändern. Ursprüngliche Beschreibung: Füllt automatisch Titel und Ort damit in Outlook die Daten korrekt dargestellt werden">
-      <JsonFileName>/Workflows/BSBFEntstoermanagementREMBereitschaftNordBereitschafts-51AF6340-22F9-5673-9BDC-A7BFB150DBDD.json</JsonFileName>
-      <Type>1</Type>
-      <Subprocess>0</Subprocess>
-      <Category>5</Category>
-      <Mode>0</Mode>
-      <Scope>4</Scope>
-      <OnDemand>0</OnDemand>
-      <TriggerOnCreate>0</TriggerOnCreate>
-      <TriggerOnDelete>0</TriggerOnDelete>
-      <AsyncAutodelete>0</AsyncAutodelete>
-      <SyncWorkflowLogOnFailure>0</SyncWorkflowLogOnFailure>
-      <StateCode>0</StateCode>
-      <StatusCode>1</StatusCode>
-      <RunAs>1</RunAs>
-      <IsTransacted>1</IsTransacted>
-      <IntroducedVersion>1.0.0.1</IntroducedVersion>
-      <IsCustomizable>1</IsCustomizable>
-      <IsCustomProcessingStepAllowedForOtherPublishers>1</IsCustomProcessingStepAllowedForOtherPublishers>
-      <PrimaryEntity>none</PrimaryEntity>
-      <LocalizedNames>
-        <LocalizedName languagecode="1033" description="BS-BF | Entstoermanagement/REM | Bereitschaft Nord | Bereitschaftsdatenpflege Nord" />
-      </LocalizedNames>
-      <Descriptions>
-        <Description languagecode="1033" description="Umgesetzt aus SharePoint-Designer-2010-Workflow „Bereitschaftsdatenpflege Nord“ (Liste „Bereitschaft Nord“, Web /Entstoermanagement/REM, SharePoint 2016). Start: beim Erstellen und Ändern. Ursprüngliche Beschreibung: Füllt automatisch Titel und Ort damit in Outlook die Daten korrekt dargestellt werden" />
-      </Descriptions>
-    </Workflow>
-    <Workflow WorkflowId="{d3db734d-6b22-5fee-9c73-66eccc98ceb2}" Name="BS-BF | Entstoermanagement/REM | Bereitschaft Ost | Bereitschaftsdatenpflege Ost" Description="Umgesetzt aus SharePoint-Designer-2010-Workflow „Bereitschaftsdatenpflege Ost“ (Liste „Bereitschaft Ost“, Web /Entstoermanagement/REM, SharePoint 2016). Start: beim Erstellen und Ändern. Ursprüngliche Beschreibung: Befüllt automatisch das Feld Titel und Ort zur Verwendung in Outlook">
-      <JsonFileName>/Workflows/BSBFEntstoermanagementREMBereitschaftOstBereitschaftsd-D3DB734D-6B22-5FEE-9C73-66ECCC98CEB2.json</JsonFileName>
-      <Type>1</Type>
-      <Subprocess>0</Subprocess>
-      <Category>5</Category>
-      <Mode>0</Mode>
-      <Scope>4</Scope>
-      <OnDemand>0</OnDemand>
-      <TriggerOnCreate>0</TriggerOnCreate>
-      <TriggerOnDelete>0</TriggerOnDelete>
-      <AsyncAutodelete>0</AsyncAutodelete>
-      <SyncWorkflowLogOnFailure>0</SyncWorkflowLogOnFailure>
-      <StateCode>0</StateCode>
-      <StatusCode>1</StatusCode>
-      <RunAs>1</RunAs>
-      <IsTransacted>1</IsTransacted>
-      <IntroducedVersion>1.0.0.1</IntroducedVersion>
-      <IsCustomizable>1</IsCustomizable>
-      <IsCustomProcessingStepAllowedForOtherPublishers>1</IsCustomProcessingStepAllowedForOtherPublishers>
-      <PrimaryEntity>none</PrimaryEntity>
-      <LocalizedNames>
-        <LocalizedName languagecode="1033" description="BS-BF | Entstoermanagement/REM | Bereitschaft Ost | Bereitschaftsdatenpflege Ost" />
-      </LocalizedNames>
-      <Descriptions>
-        <Description languagecode="1033" description="Umgesetzt aus SharePoint-Designer-2010-Workflow „Bereitschaftsdatenpflege Ost“ (Liste „Bereitschaft Ost“, Web /Entstoermanagement/REM, SharePoint 2016). Start: beim Erstellen und Ändern. Ursprüngliche Beschreibung: Befüllt automatisch das Feld Titel und Ort zur Verwendung in Outlook" />
-      </Descriptions>
-    </Workflow>
-    <Workflow WorkflowId="{c4ca631a-3ac4-5eeb-84c2-6e0a2f4fe0ea}" Name="BS-BF | Entstoermanagement/REM | Bereitschaft Süd | Bereitschaftsdatenpflege" Description="Umgesetzt aus SharePoint-Designer-2010-Workflow „Bereitschaftsdatenpflege“ (Liste „Bereitschaft Süd“, Web /Entstoermanagement/REM, SharePoint 2016). Start: beim Erstellen und Ändern. Ursprüngliche Beschreibung: Füllt automatisch Titel und Ort damit dies auch in Outlook korrekt dargestellt wird">
-      <JsonFileName>/Workflows/BSBFEntstoermanagementREMBereitschaftSuedBereitschafts-C4CA631A-3AC4-5EEB-84C2-6E0A2F4FE0EA.json</JsonFileName>
-      <Type>1</Type>
-      <Subprocess>0</Subprocess>
-      <Category>5</Category>
-      <Mode>0</Mode>
-      <Scope>4</Scope>
-      <OnDemand>0</OnDemand>
-      <TriggerOnCreate>0</TriggerOnCreate>
-      <TriggerOnDelete>0</TriggerOnDelete>
-      <AsyncAutodelete>0</AsyncAutodelete>
-      <SyncWorkflowLogOnFailure>0</SyncWorkflowLogOnFailure>
-      <StateCode>0</StateCode>
-      <StatusCode>1</StatusCode>
-      <RunAs>1</RunAs>
-      <IsTransacted>1</IsTransacted>
-      <IntroducedVersion>1.0.0.1</IntroducedVersion>
-      <IsCustomizable>1</IsCustomizable>
-      <IsCustomProcessingStepAllowedForOtherPublishers>1</IsCustomProcessingStepAllowedForOtherPublishers>
-      <PrimaryEntity>none</PrimaryEntity>
-      <LocalizedNames>
-        <LocalizedName languagecode="1033" description="BS-BF | Entstoermanagement/REM | Bereitschaft Süd | Bereitschaftsdatenpflege" />
-      </LocalizedNames>
-      <Descriptions>
-        <Description languagecode="1033" description="Umgesetzt aus SharePoint-Designer-2010-Workflow „Bereitschaftsdatenpflege“ (Liste „Bereitschaft Süd“, Web /Entstoermanagement/REM, SharePoint 2016). Start: beim Erstellen und Ändern. Ursprüngliche Beschreibung: Füllt automatisch Titel und Ort damit dies auch in Outlook korrekt dargestellt wird" />
-      </Descriptions>
-    </Workflow>
-    <Workflow WorkflowId="{87112e7e-d342-52aa-91a4-78cb76cc4227}" Name="BS-BF | Entstoermanagement/REM | Bereitschaft West | Bereitschaftsdatenplege West" Description="Umgesetzt aus SharePoint-Designer-2010-Workflow „Bereitschaftsdatenplege West“ (Liste „Bereitschaft West“, Web /Entstoermanagement/REM, SharePoint 2016). Start: beim Erstellen und Ändern. Ursprüngliche Beschreibung: Befüllt automatisch das Feld Titel und Ort zur Verwendung in Outlook">
-      <JsonFileName>/Workflows/BSBFEntstoermanagementREMBereitschaftWestBereitschafts-87112E7E-D342-52AA-91A4-78CB76CC4227.json</JsonFileName>
-      <Type>1</Type>
-      <Subprocess>0</Subprocess>
-      <Category>5</Category>
-      <Mode>0</Mode>
-      <Scope>4</Scope>
-      <OnDemand>0</OnDemand>
-      <TriggerOnCreate>0</TriggerOnCreate>
-      <TriggerOnDelete>0</TriggerOnDelete>
-      <AsyncAutodelete>0</AsyncAutodelete>
-      <SyncWorkflowLogOnFailure>0</SyncWorkflowLogOnFailure>
-      <StateCode>0</StateCode>
-      <StatusCode>1</StatusCode>
-      <RunAs>1</RunAs>
-      <IsTransacted>1</IsTransacted>
-      <IntroducedVersion>1.0.0.1</IntroducedVersion>
-      <IsCustomizable>1</IsCustomizable>
-      <IsCustomProcessingStepAllowedForOtherPublishers>1</IsCustomProcessingStepAllowedForOtherPublishers>
-      <PrimaryEntity>none</PrimaryEntity>
-      <LocalizedNames>
-        <LocalizedName languagecode="1033" description="BS-BF | Entstoermanagement/REM | Bereitschaft West | Bereitschaftsdatenplege West" />
-      </LocalizedNames>
-      <Descriptions>
-        <Description languagecode="1033" description="Umgesetzt aus SharePoint-Designer-2010-Workflow „Bereitschaftsdatenplege West“ (Liste „Bereitschaft West“, Web /Entstoermanagement/REM, SharePoint 2016). Start: beim Erstellen und Ändern. Ursprüngliche Beschreibung: Befüllt automatisch das Feld Titel und Ort zur Verwendung in Outlook" />
-      </Descriptions>
-    </Workflow>
-    <Workflow WorkflowId="{63fab011-9402-558c-8eb8-f8f6a4e212ee}" Name="BS-BF | Entstoermanagement/REM | Bereitschaft Überregional | Bereitschaftspflege Überregional" Description="Umgesetzt aus SharePoint-Designer-2010-Workflow „Bereitschaftspflege Überregional“ (Liste „Bereitschaft Überregional“, Web /Entstoermanagement/REM, SharePoint 2016). Start: beim Erstellen und Ändern. Ursprüngliche Beschreibung: Befüllt automatisch das Feld Titel und Ort zur Verwendung in Outlook">
-      <JsonFileName>/Workflows/BSBFEntstoermanagementREMBereitschaftUeberregionalBere-63FAB011-9402-558C-8EB8-F8F6A4E212EE.json</JsonFileName>
-      <Type>1</Type>
-      <Subprocess>0</Subprocess>
-      <Category>5</Category>
-      <Mode>0</Mode>
-      <Scope>4</Scope>
-      <OnDemand>0</OnDemand>
-      <TriggerOnCreate>0</TriggerOnCreate>
-      <TriggerOnDelete>0</TriggerOnDelete>
-      <AsyncAutodelete>0</AsyncAutodelete>
-      <SyncWorkflowLogOnFailure>0</SyncWorkflowLogOnFailure>
-      <StateCode>0</StateCode>
-      <StatusCode>1</StatusCode>
-      <RunAs>1</RunAs>
-      <IsTransacted>1</IsTransacted>
-      <IntroducedVersion>1.0.0.1</IntroducedVersion>
-      <IsCustomizable>1</IsCustomizable>
-      <IsCustomProcessingStepAllowedForOtherPublishers>1</IsCustomProcessingStepAllowedForOtherPublishers>
-      <PrimaryEntity>none</PrimaryEntity>
-      <LocalizedNames>
-        <LocalizedName languagecode="1033" description="BS-BF | Entstoermanagement/REM | Bereitschaft Überregional | Bereitschaftspflege Überregional" />
-      </LocalizedNames>
-      <Descriptions>
-        <Description languagecode="1033" description="Umgesetzt aus SharePoint-Designer-2010-Workflow „Bereitschaftspflege Überregional“ (Liste „Bereitschaft Überregional“, Web /Entstoermanagement/REM, SharePoint 2016). Start: beim Erstellen und Ändern. Ursprüngliche Beschreibung: Befüllt automatisch das Feld Titel und Ort zur Verwendung in Outlook" />
-      </Descriptions>
-    </Workflow>
-    <Workflow WorkflowId="{f5a5b1b1-67a3-5570-b49e-5f1437e0ca58}" Name="BS-BF | GSMR/TS | Betriebstagebuch | NWF_Betriebstagebuch_GSMR" Description="Umgesetzt aus Nintex-Workflow „NWF_Betriebstagebuch_GSMR“ (Liste „Betriebstagebuch“, Web /GSMR/TS, SharePoint 2016). Start: beim Erstellen und Ändern.">
-      <JsonFileName>/Workflows/BSBFGSMRTSBetriebstagebuchNWFBetriebstagebuchGSMR-F5A5B1B1-67A3-5570-B49E-5F1437E0CA58.json</JsonFileName>
-      <Type>1</Type>
-      <Subprocess>0</Subprocess>
-      <Category>5</Category>
-      <Mode>0</Mode>
-      <Scope>4</Scope>
-      <OnDemand>0</OnDemand>
-      <TriggerOnCreate>0</TriggerOnCreate>
-      <TriggerOnDelete>0</TriggerOnDelete>
-      <AsyncAutodelete>0</AsyncAutodelete>
-      <SyncWorkflowLogOnFailure>0</SyncWorkflowLogOnFailure>
-      <StateCode>0</StateCode>
-      <StatusCode>1</StatusCode>
-      <RunAs>1</RunAs>
-      <IsTransacted>1</IsTransacted>
-      <IntroducedVersion>1.0.0.1</IntroducedVersion>
-      <IsCustomizable>1</IsCustomizable>
-      <IsCustomProcessingStepAllowedForOtherPublishers>1</IsCustomProcessingStepAllowedForOtherPublishers>
-      <PrimaryEntity>none</PrimaryEntity>
-      <LocalizedNames>
-        <LocalizedName languagecode="1033" description="BS-BF | GSMR/TS | Betriebstagebuch | NWF_Betriebstagebuch_GSMR" />
-      </LocalizedNames>
-      <Descriptions>
-        <Description languagecode="1033" description="Umgesetzt aus Nintex-Workflow „NWF_Betriebstagebuch_GSMR“ (Liste „Betriebstagebuch“, Web /GSMR/TS, SharePoint 2016). Start: beim Erstellen und Ändern." />
       </Descriptions>
     </Workflow>
     <Workflow WorkflowId="{2181c3fe-5f37-5131-89d3-8eef8f375696}" Name="BS-BF | GSMR/TS | Doku_GSMR | NWF_Doku_Mail" Description="Umgesetzt aus Nintex-Workflow „NWF_Doku_Mail“ (Liste „Doku_GSMR“, Web /GSMR/TS, SharePoint 2016). Start: beim Erstellen und Ändern. Ursprüngliche Beschreibung: Doku-GSMR Automatisches Mail bei Hauptversion">
@@ -991,7 +505,7 @@
       <StatusCode>1</StatusCode>
       <RunAs>1</RunAs>
       <IsTransacted>1</IsTransacted>
-      <IntroducedVersion>1.0.0.1</IntroducedVersion>
+      <IntroducedVersion>1.0.0.2</IntroducedVersion>
       <IsCustomizable>1</IsCustomizable>
       <IsCustomProcessingStepAllowedForOtherPublishers>1</IsCustomProcessingStepAllowedForOtherPublishers>
       <PrimaryEntity>none</PrimaryEntity>
@@ -1018,7 +532,7 @@
       <StatusCode>1</StatusCode>
       <RunAs>1</RunAs>
       <IsTransacted>1</IsTransacted>
-      <IntroducedVersion>1.0.0.1</IntroducedVersion>
+      <IntroducedVersion>1.0.0.2</IntroducedVersion>
       <IsCustomizable>1</IsCustomizable>
       <IsCustomProcessingStepAllowedForOtherPublishers>1</IsCustomProcessingStepAllowedForOtherPublishers>
       <PrimaryEntity>none</PrimaryEntity>
@@ -1045,7 +559,7 @@
       <StatusCode>1</StatusCode>
       <RunAs>1</RunAs>
       <IsTransacted>1</IsTransacted>
-      <IntroducedVersion>1.0.0.1</IntroducedVersion>
+      <IntroducedVersion>1.0.0.2</IntroducedVersion>
       <IsCustomizable>1</IsCustomizable>
       <IsCustomProcessingStepAllowedForOtherPublishers>1</IsCustomProcessingStepAllowedForOtherPublishers>
       <PrimaryEntity>none</PrimaryEntity>
@@ -1072,7 +586,7 @@
       <StatusCode>1</StatusCode>
       <RunAs>1</RunAs>
       <IsTransacted>1</IsTransacted>
-      <IntroducedVersion>1.0.0.1</IntroducedVersion>
+      <IntroducedVersion>1.0.0.2</IntroducedVersion>
       <IsCustomizable>1</IsCustomizable>
       <IsCustomProcessingStepAllowedForOtherPublishers>1</IsCustomProcessingStepAllowedForOtherPublishers>
       <PrimaryEntity>none</PrimaryEntity>
@@ -1099,7 +613,7 @@
       <StatusCode>1</StatusCode>
       <RunAs>1</RunAs>
       <IsTransacted>1</IsTransacted>
-      <IntroducedVersion>1.0.0.1</IntroducedVersion>
+      <IntroducedVersion>1.0.0.2</IntroducedVersion>
       <IsCustomizable>1</IsCustomizable>
       <IsCustomProcessingStepAllowedForOtherPublishers>1</IsCustomProcessingStepAllowedForOtherPublishers>
       <PrimaryEntity>none</PrimaryEntity>
@@ -1126,7 +640,7 @@
       <StatusCode>1</StatusCode>
       <RunAs>1</RunAs>
       <IsTransacted>1</IsTransacted>
-      <IntroducedVersion>1.0.0.1</IntroducedVersion>
+      <IntroducedVersion>1.0.0.2</IntroducedVersion>
       <IsCustomizable>1</IsCustomizable>
       <IsCustomProcessingStepAllowedForOtherPublishers>1</IsCustomProcessingStepAllowedForOtherPublishers>
       <PrimaryEntity>none</PrimaryEntity>
@@ -1153,7 +667,7 @@
       <StatusCode>1</StatusCode>
       <RunAs>1</RunAs>
       <IsTransacted>1</IsTransacted>
-      <IntroducedVersion>1.0.0.1</IntroducedVersion>
+      <IntroducedVersion>1.0.0.2</IntroducedVersion>
       <IsCustomizable>1</IsCustomizable>
       <IsCustomProcessingStepAllowedForOtherPublishers>1</IsCustomProcessingStepAllowedForOtherPublishers>
       <PrimaryEntity>none</PrimaryEntity>
@@ -1180,7 +694,7 @@
       <StatusCode>1</StatusCode>
       <RunAs>1</RunAs>
       <IsTransacted>1</IsTransacted>
-      <IntroducedVersion>1.0.0.1</IntroducedVersion>
+      <IntroducedVersion>1.0.0.2</IntroducedVersion>
       <IsCustomizable>1</IsCustomizable>
       <IsCustomProcessingStepAllowedForOtherPublishers>1</IsCustomProcessingStepAllowedForOtherPublishers>
       <PrimaryEntity>none</PrimaryEntity>
@@ -1207,7 +721,7 @@
       <StatusCode>1</StatusCode>
       <RunAs>1</RunAs>
       <IsTransacted>1</IsTransacted>
-      <IntroducedVersion>1.0.0.1</IntroducedVersion>
+      <IntroducedVersion>1.0.0.2</IntroducedVersion>
       <IsCustomizable>1</IsCustomizable>
       <IsCustomProcessingStepAllowedForOtherPublishers>1</IsCustomProcessingStepAllowedForOtherPublishers>
       <PrimaryEntity>none</PrimaryEntity>
@@ -1234,7 +748,7 @@
       <StatusCode>1</StatusCode>
       <RunAs>1</RunAs>
       <IsTransacted>1</IsTransacted>
-      <IntroducedVersion>1.0.0.1</IntroducedVersion>
+      <IntroducedVersion>1.0.0.2</IntroducedVersion>
       <IsCustomizable>1</IsCustomizable>
       <IsCustomProcessingStepAllowedForOtherPublishers>1</IsCustomProcessingStepAllowedForOtherPublishers>
       <PrimaryEntity>none</PrimaryEntity>
@@ -1261,7 +775,7 @@
       <StatusCode>1</StatusCode>
       <RunAs>1</RunAs>
       <IsTransacted>1</IsTransacted>
-      <IntroducedVersion>1.0.0.1</IntroducedVersion>
+      <IntroducedVersion>1.0.0.2</IntroducedVersion>
       <IsCustomizable>1</IsCustomizable>
       <IsCustomProcessingStepAllowedForOtherPublishers>1</IsCustomProcessingStepAllowedForOtherPublishers>
       <PrimaryEntity>none</PrimaryEntity>

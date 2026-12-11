@@ -2,7 +2,7 @@
   "uniqueName": "BSBFWorkflows",
   "displayName": "BS-BF Workflows (Migration SharePoint 2016)",
   "description": "Power-Automate-Flows für die Websitesammlung BS-BF, umgesetzt aus den Nintex- und SharePoint-Designer-Workflows von SharePoint 2016.",
-  "version": "1.0.0.1",
+  "version": "1.0.0.2",
   "publisher": {
     "uniqueName": "BSBF",
     "displayName": "BS-BF",
@@ -38,22 +38,57 @@
       ]
     }
   },
-  "ausloeserAnpassungen": {
-    "BS-BF | BT/TS | ÖBB-Task | Mail_an_Anforderer": {
-      "begruendung": "In SharePoint 2016 startete dieser Workflow (Start bei Ändern) durch die Aktualisierung von NWF_setOeBBID nach der Neuanlage – die Mail ging mit gesetzter Tasknummer hinaus. Die Flows schreiben als Dienstkonto, das der Schleifenschutz ausschließt. Deshalb hier: Start bei jeder Änderung (auch durch das Dienstkonto), sobald MailAnforderer = Ja und die Tasknummer gesetzt ist. Der Neuabruf zu Beginn verhindert doppelte Mails; eine Schleife entsteht nicht, weil der Flow MailAnforderer auf Nein setzt.",
-      "schleifenschutz": false,
-      "nurAenderung": false,
-      "bedingungen": [
-        {
-          "ausdruck": "@equals(triggerBody()?['MailAnforderer']?['Value'], 'Ja')",
-          "text": "MailAnforderer ist Ja"
-        },
-        {
-          "ausdruck": "@greater(float(coalesce(triggerBody()?['OeBBID'], 0)), 0)",
-          "text": "Tasknummer (OeBBID) ist gesetzt"
-        }
-      ],
-      "neuAbrufen": true
+  "ausloeserAnpassungen": {},
+  "kundenauswahl": {
+    "hinweis": "Kundenfeedback vom 11.12.2026: grün und orange = benötigt (wird gebaut), entfällt = wird nicht mehr benötigt (nicht in der Solution). Flows, die hier fehlen, werden gebaut und beim Bau gemeldet.",
+    "status": {
+      "BS-BF | APPL | Info | WF-Nintex_Info-SOC_Mail_neu": "entfällt",
+      "BS-BF | APPL | Info | WF-Nintex_Info-SOC_Mail_Ändern": "entfällt",
+      "BS-BF | BT/TS | CC_Info | WF_CC-Info_Mail-Erstellt": "grün",
+      "BS-BF | BT/TS | CC_Info | WF_CC-Info_Mail-Ändern": "grün",
+      "BS-BF | BT/TS | Definierte Abläufe | Wf_Doku_Definierte Abläufe": "orange",
+      "BS-BF | BT/TS | Doku BT1 | NWF_Doku_BT1": "orange",
+      "BS-BF | BT/TS | GSMR_Info | WF_GSMR-Info_Mail-Erstellt": "grün",
+      "BS-BF | BT/TS | GSMR_Info | WF_GSMR-Info_Mail-Ändern": "grün",
+      "BS-BF | BT/TS | InfoAllgemein | WF-Nintex_InfoAllgemein_Mail_neu": "grün",
+      "BS-BF | BT/TS | InfoAllgemein | WF-Nintex_InfoAllgemein_Mail_Ändern": "grün",
+      "BS-BF | BT/TS | InfoIntern | WF-Nintex_InfoIntern_Mail_neu": "grün",
+      "BS-BF | BT/TS | InfoIntern | WF-Nintex_InfoIntern_Mail_Ändern": "grün",
+      "BS-BF | BT/TS | MFD_Info | NWF_MFD-Info_Mail-Erstellt": "grün",
+      "BS-BF | BT/TS | MFD_Info | NWF_MFD-Info_Mail-Ändern": "grün",
+      "BS-BF | BT/TS | MX_Info | WF_MX-Info_Mail-Erstellt": "grün",
+      "BS-BF | BT/TS | MX_Info | WF_MX-Info_Mail-Ändern": "grün",
+      "BS-BF | BT/TS | SSP-Info | NWF-SprSp-Info_Mail": "grün",
+      "BS-BF | BT/TS | Störungshilfe | WF_Stoerungshilfe_Mail_erstellt": "orange",
+      "BS-BF | BT/TS | Störungshilfe | WF_Stoerungshilfe_Mail_ändern": "orange",
+      "BS-BF | BT/TS | Team Aufgaben | NWF_BS-TBF-BK-Team-Aufgaben_Mail_erstellt": "entfällt",
+      "BS-BF | BT/TS | Team Aufgaben | NWF_BS-TBF-BK-Team-Aufgaben_Mail_geändert": "entfällt",
+      "BS-BF | BT/TS | Website-Workflow | Website-WF_Team-Aufgaben_Fälligkeit": "entfällt",
+      "BS-BF | BT/TS | ÖBB-Task | Mail_an_Anforderer": "entfällt",
+      "BS-BF | BT/TS | ÖBB-Task | NWF_OEBBTasks_MailVersand": "entfällt",
+      "BS-BF | BT/TS | ÖBB-Task | NWF_setOeBBID": "entfällt",
+      "BS-BF | BT/TS/FAQAllgemein | Beiträge | NWF_FAQ_Mail": "entfällt",
+      "BS-BF | BT/TS/KalenderBT | AEST | Felder_fuellen": "grün",
+      "BS-BF | BT/TS/extern/voxtronVCC | Anfragen Störungen | NWF_Extern-VCC_Aufgaben_V2": "entfällt",
+      "BS-BF | Entstoermanagement | REM_Sued_Info | InfoMailREMSued": "entfällt",
+      "BS-BF | Entstoermanagement/REM | Bereitschaft Mitte | Bereitschaftsdatenpfelge Mitte": "entfällt",
+      "BS-BF | Entstoermanagement/REM | Bereitschaft Nord | Bereitschaftsdatenpflege Nord": "entfällt",
+      "BS-BF | Entstoermanagement/REM | Bereitschaft Ost | Bereitschaftsdatenpflege Ost": "entfällt",
+      "BS-BF | Entstoermanagement/REM | Bereitschaft Süd | Bereitschaftsdatenpflege": "entfällt",
+      "BS-BF | Entstoermanagement/REM | Bereitschaft West | Bereitschaftsdatenplege West": "entfällt",
+      "BS-BF | Entstoermanagement/REM | Bereitschaft Überregional | Bereitschaftspflege Überregional": "entfällt",
+      "BS-BF | GSMR/TS | Betriebstagebuch | NWF_Betriebstagebuch_GSMR": "entfällt",
+      "BS-BF | GSMR/TS | Doku_GSMR | NWF_Doku_Mail": "orange",
+      "BS-BF | GSMR/TS | Info Allgemein | WF-Nintex_InfoAllgemein_Mail_neu": "grün",
+      "BS-BF | GSMR/TS | Info Allgemein | WF-Nintex_InfoAllgemein_Mail_Ändern": "grün",
+      "BS-BF | GSMR/TS | Info Intern | WF-Nintex_InfoIntern_Mail_neu": "grün",
+      "BS-BF | GSMR/TS | Info Intern | WF-Nintex_InfoIntern_Mail_Ändern": "grün",
+      "BS-BF | LS | LS-Info | WF-Nintex_Info-LS_Mail_neu": "grün",
+      "BS-BF | LS | LS-Info | WF-Nintex_Info-LS_Mail_Ändern": "grün",
+      "BS-BF | LS/Technik | AEST | Felder_fuellen": "grün",
+      "BS-BF | TEPOS | TEPOS-Info | WF-Nintex_Info-TEPOS_Mail_neu": "orange",
+      "BS-BF | TEPOS | TEPOS-Info | WF-Nintex_Info-TEPOS_Mail_Ändern": "orange",
+      "BS-BF | ZEM | KalenderZEM | FelderFuellen-KalenderZEM": "grün"
     }
   }
 }

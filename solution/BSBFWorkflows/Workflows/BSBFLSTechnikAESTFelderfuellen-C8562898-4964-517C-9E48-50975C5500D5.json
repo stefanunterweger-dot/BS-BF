@@ -48,12 +48,28 @@
             "description": "E-Mail-Adresse(n), durch ; getrennt, für Fehlermeldungen der Flows. Leer = keine Fehlermail."
           }
         },
+        "BS-BF Fehlerprotokoll-Liste (bsbf_FehlerprotokollListe)": {
+          "defaultValue": "Flow-Fehlerprotokoll",
+          "type": "String",
+          "metadata": {
+            "schemaName": "bsbf_FehlerprotokollListe",
+            "description": "Titel oder GUID der Liste in der Stamm-Websitesammlung (bsbf_SiteCollectionUrl), in die jeder Flow bei einem Fehler einen Eintrag schreibt (Flow, Fehlermeldung, Link zur Ausführung). Anlegen mit skripte/New-BSBFFehlerprotokollListe.ps1."
+          }
+        },
         "BS-BF Liste LS-Technik - AEST (bsbf_Liste_LS_Technik_AEST)": {
           "defaultValue": "AEST",
           "type": "String",
           "metadata": {
             "schemaName": "bsbf_Liste_LS_Technik_AEST",
             "description": "Titel oder GUID der Liste „AEST“ im Web LS/Technik (SharePoint Online). Standard: Titel wie in SharePoint 2016."
+          }
+        },
+        "BS-BF SiteCollection-URL (bsbf_SiteCollectionUrl)": {
+          "defaultValue": "",
+          "type": "String",
+          "metadata": {
+            "schemaName": "bsbf_SiteCollectionUrl",
+            "description": "Adresse der Websitesammlung BS-BF in SharePoint Online, z. B. https://<tenant>.sharepoint.com/sites/BS-BF (ohne abschließenden Schrägstrich). Ersetzt in Mailtexten Links auf https://connect.oebb.at/sites/bs-bf."
           }
         },
         "BS-BF Web LS-Technik URL (bsbf_Web_LS_Technik)": {
@@ -163,9 +179,69 @@
             ]
           },
           "actions": {
+            "Fehlgeschlagene_Aktionen_ermitteln": {
+              "type": "Query",
+              "runAfter": {},
+              "inputs": {
+                "from": "@result('Versuch_-_Hauptablauf')",
+                "where": "@or(equals(item()?['status'], 'Failed'), equals(item()?['status'], 'TimedOut'))"
+              }
+            },
+            "Fehlermeldungen_zusammenstellen": {
+              "type": "Select",
+              "runAfter": {
+                "Fehlgeschlagene_Aktionen_ermitteln": [
+                  "Succeeded"
+                ]
+              },
+              "inputs": {
+                "from": "@body('Fehlgeschlagene_Aktionen_ermitteln')",
+                "select": "@concat(item()?['name'], ': ', string(coalesce(item()?['outputs']?['body']?['error']?['message'], item()?['outputs']?['body']?['message'], item()?['error']?['message'], item()?['code'], item()?['status'])))"
+              }
+            },
+            "Fehler_in_Fehlerprotokoll_schreiben": {
+              "type": "OpenApiConnection",
+              "runAfter": {
+                "Fehlermeldungen_zusammenstellen": [
+                  "Succeeded",
+                  "Failed",
+                  "Skipped"
+                ]
+              },
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_sharepointonline",
+                  "operationId": "PostItem",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline"
+                },
+                "parameters": {
+                  "dataset": "@parameters('BS-BF SiteCollection-URL (bsbf_SiteCollectionUrl)')",
+                  "table": "@parameters('BS-BF Fehlerprotokoll-Liste (bsbf_FehlerprotokollListe)')",
+                  "item/Title": "@{workflow()?['tags']?['flowDisplayName']}",
+                  "item/Unterweb": "LS/Technik",
+                  "item/Liste": "AEST",
+                  "item/Fehlermeldung": "@{join(body('Fehlermeldungen_zusammenstellen'), decodeUriComponent('%0A'))}",
+                  "item/Ausfuehrung": "@{concat('https://make.powerautomate.com/environments/', workflow()?['tags']?['environmentName'], '/flows/', workflow()?['name'], '/runs/', workflow()?['run']?['name'])}",
+                  "item/Zeitpunkt": "@utcNow()",
+                  "item/FlowId": "@{workflow()?['name']}",
+                  "item/LaufId": "@{workflow()?['run']?['name']}",
+                  "item/Umgebung": "@{workflow()?['tags']?['environmentName']}",
+                  "item/ElementLink": "@{triggerBody()?['{Link}']}"
+                },
+                "authentication": "@parameters('$authentication')"
+              },
+              "description": "Fehler in die Liste bsbf_FehlerprotokollListe der Stamm-Websitesammlung schreiben. Schlägt das fehl, wird trotzdem die Fehlermail gesendet."
+            },
             "Bedingung_-_Fehler-Empfänger_hinterlegt": {
               "type": "If",
-              "runAfter": {},
+              "runAfter": {
+                "Fehler_in_Fehlerprotokoll_schreiben": [
+                  "Succeeded",
+                  "Failed",
+                  "Skipped",
+                  "TimedOut"
+                ]
+              },
               "expression": {
                 "and": [
                   {
@@ -191,7 +267,7 @@
                     "parameters": {
                       "emailMessage/To": "@parameters('BS-BF Fehler-Empfänger (bsbf_FehlerEmpfaenger)')",
                       "emailMessage/Subject": "Power Automate – Fehler im Flow @{workflow()?['tags']?['flowDisplayName']}",
-                      "emailMessage/Body": "<p>Der Flow <b>@{workflow()?['tags']?['flowDisplayName']}</b> ist fehlgeschlagen.</p><p>Zeitpunkt: @{formatDateTime(convertFromUtc(utcNow(), 'W. Europe Standard Time'), 'dd.MM.yyyy HH:mm:ss')}</p><p><a href=\"@{concat('https://make.powerautomate.com/environments/', workflow()?['tags']?['environmentName'], '/flows/', workflow()?['name'], '/runs/', workflow()?['run']?['name'])}\">Flow-Ausführung öffnen</a></p><p>Element: @{triggerBody()?['{Link}']}</p>",
+                      "emailMessage/Body": "<p>Der Flow <b>@{workflow()?['tags']?['flowDisplayName']}</b> ist fehlgeschlagen.</p><p>Zeitpunkt: @{formatDateTime(convertFromUtc(utcNow(), 'W. Europe Standard Time'), 'dd.MM.yyyy HH:mm:ss')}</p><p>Fehler:<br>@{replace(join(body('Fehlermeldungen_zusammenstellen'), decodeUriComponent('%0A')), decodeUriComponent('%0A'), '<br>')}</p><p><a href=\"@{concat('https://make.powerautomate.com/environments/', workflow()?['tags']?['environmentName'], '/flows/', workflow()?['name'], '/runs/', workflow()?['run']?['name'])}\">Flow-Ausführung öffnen</a></p><p>Element: @{triggerBody()?['{Link}']}</p>",
                       "emailMessage/Importance": "High"
                     },
                     "authentication": "@parameters('$authentication')"
@@ -218,7 +294,7 @@
               }
             }
           },
-          "description": "Fehlerbehandlung (Try/Catch nach Microsoft-Empfehlung): Benachrichtigung und Lauf als fehlgeschlagen markieren."
+          "description": "Fehlerbehandlung (Try/Catch nach Microsoft-Empfehlung): Eintrag im Fehlerprotokoll, Benachrichtigung und Lauf als fehlgeschlagen markieren."
         }
       },
       "outputs": {}

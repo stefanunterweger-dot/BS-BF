@@ -24,6 +24,14 @@
     "required": false
   },
   {
+    "schema": "bsbf_FehlerprotokollListe",
+    "displayName": "BS-BF Fehlerprotokoll-Liste",
+    "type": "String",
+    "description": "Titel oder GUID der Liste in der Stamm-Websitesammlung (bsbf_SiteCollectionUrl), in die jeder Flow bei einem Fehler einen Eintrag schreibt (Flow, Fehlermeldung, Link zur Ausführung). Anlegen mit skripte/New-BSBFFehlerprotokollListe.ps1.",
+    "default": "Flow-Fehlerprotokoll",
+    "required": false
+  },
+  {
     "schema": "bsbf_TestmodusEmpfaenger",
     "displayName": "BS-BF Testmodus-Empfänger",
     "type": "String",
@@ -44,23 +52,7 @@
     "displayName": "BS-BF Empfängerzuordnung",
     "type": "JSON",
     "description": "JSON-Objekt: Windows-Konto aus SharePoint 2016 (klein geschrieben, z. B. buero\\\\g123456) -> E-Mail-Adresse(n). Wird mit skripte/Fill-EmpfaengerZuordnung.ps1 aus dem Active Directory befüllt.",
-    "default": "{\n \"buero\\\\bfzv-beko\": \"\",\n \"buero\\\\f001294\": \"\",\n \"buero\\\\f001423\": \"\",\n \"buero\\\\f001457\": \"\",\n \"buero\\\\f001458\": \"\",\n \"buero\\\\f001459\": \"\",\n \"buero\\\\f001956\": \"\",\n \"buero\\\\f001957\": \"\",\n \"buero\\\\f001958\": \"\",\n \"buero\\\\f001959\": \"\",\n \"buero\\\\f001960\": \"\",\n \"buero\\\\f050220\": \"\",\n \"buero\\\\g510005\": \"\",\n \"buero\\\\g510610\": \"\",\n \"buero\\\\g512129\": \"\",\n \"buero\\\\g800031\": \"\",\n \"buero\\\\g800170\": \"\",\n \"buero\\\\g940570\": \"\",\n \"buero\\\\g940571\": \"\",\n \"buero\\\\g940572\": \"\",\n \"buero\\\\g940575\": \"\",\n \"buero\\\\g940576\": \"\",\n \"buero\\\\g940642\": \"\",\n \"buero\\\\z161738\": \"\",\n \"buero\\\\z165169\": \"\",\n \"buero\\\\z177542\": \"\",\n \"buero\\\\z193948\": \"\",\n \"buero\\\\z202724\": \"\",\n \"buero\\\\z202778\": \"\",\n \"buero\\\\z204678\": \"\",\n \"buero\\\\z205682\": \"\",\n \"buero\\\\z206862\": \"\",\n \"buero\\\\z212578\": \"\",\n \"buero\\\\z214074\": \"\",\n \"buero\\\\z214094\": \"\",\n \"buero\\\\z214199\": \"\",\n \"buero\\\\z215978\": \"\",\n \"buero\\\\z216651\": \"\",\n \"buero\\\\z219900\": \"\",\n \"buero\\\\z221992\": \"\",\n \"buero\\\\z222465\": \"\",\n \"buero\\\\z225752\": \"\",\n \"buero\\\\z228678\": \"\",\n \"buero\\\\z237681\": \"\",\n \"buero\\\\z240274\": \"\",\n \"buero\\\\z240285\": \"\",\n \"buero\\\\z240300\": \"\",\n \"buero\\\\z248201\": \"\",\n \"buero\\\\z248283\": \"\",\n \"buero\\\\z248358\": \"\",\n \"buero\\\\z249808\": \"\",\n \"buero\\\\z249996\": \"\",\n \"buero\\\\z250974\": \"\",\n \"buero\\\\z251479\": \"\",\n \"buero\\\\z252030\": \"\",\n \"buero\\\\z253251\": \"\",\n \"buero\\\\z259993\": \"\",\n \"buero\\\\z267357\": \"\",\n \"buero\\\\z268024\": \"\",\n \"buero\\\\z269343\": \"\",\n \"buero\\\\z270186\": \"\",\n \"buero\\\\z275958\": \"\",\n \"buero\\\\z277984\": \"\",\n \"buero\\\\z278823\": \"\",\n \"buero\\\\z279908\": \"\",\n \"buero\\\\z403809\": \"\",\n \"buero\\\\z414546\": \"\",\n \"buero\\\\z422318\": \"\",\n \"buero\\\\z425133\": \"\",\n \"buero\\\\z426236\": \"\",\n \"buero\\\\z442867\": \"\",\n \"buero\\\\z603817\": \"\",\n \"buero\\\\z627342\": \"\",\n \"buero\\\\z631217\": \"\",\n \"buero\\\\z637519\": \"\",\n \"buero\\\\z640726\": \"\",\n \"buero\\\\z643139\": \"\",\n \"org\\\\z263656\": \"\",\n \"org\\\\z401495a\": \"\"\n}",
-    "required": false
-  },
-  {
-    "schema": "bsbf_Web_APPL",
-    "displayName": "BS-BF Web APPL URL",
-    "type": "String",
-    "description": "Vollständige URL des Unterwebs APPL in SharePoint Online, z. B. https://<tenant>.sharepoint.com/sites/BS-BF/APPL",
-    "default": null,
-    "required": true
-  },
-  {
-    "schema": "bsbf_Liste_APPL_Info",
-    "displayName": "BS-BF Liste APPL - Info",
-    "type": "String",
-    "description": "Titel oder GUID der Liste „Info“ im Web APPL (SharePoint Online). Standard: Titel wie in SharePoint 2016.",
-    "default": "Info",
+    "default": "{\n \"buero\\\\bfzv-beko\": \"\",\n \"buero\\\\f001423\": \"\",\n \"buero\\\\f001457\": \"\",\n \"buero\\\\f001458\": \"\",\n \"buero\\\\f001459\": \"\",\n \"buero\\\\f001956\": \"\",\n \"buero\\\\f001957\": \"\",\n \"buero\\\\f001958\": \"\",\n \"buero\\\\f001959\": \"\",\n \"buero\\\\f001960\": \"\",\n \"buero\\\\f050220\": \"\",\n \"buero\\\\g510005\": \"\",\n \"buero\\\\g510610\": \"\",\n \"buero\\\\g512129\": \"\",\n \"buero\\\\g800031\": \"\",\n \"buero\\\\g800170\": \"\",\n \"buero\\\\g940570\": \"\",\n \"buero\\\\g940571\": \"\",\n \"buero\\\\g940572\": \"\",\n \"buero\\\\g940575\": \"\",\n \"buero\\\\g940576\": \"\",\n \"buero\\\\g940642\": \"\",\n \"buero\\\\z161738\": \"\",\n \"buero\\\\z165169\": \"\",\n \"buero\\\\z193948\": \"\",\n \"buero\\\\z202724\": \"\",\n \"buero\\\\z202778\": \"\",\n \"buero\\\\z204678\": \"\",\n \"buero\\\\z205682\": \"\",\n \"buero\\\\z206862\": \"\",\n \"buero\\\\z212578\": \"\",\n \"buero\\\\z214074\": \"\",\n \"buero\\\\z214094\": \"\",\n \"buero\\\\z214199\": \"\",\n \"buero\\\\z215978\": \"\",\n \"buero\\\\z216651\": \"\",\n \"buero\\\\z219900\": \"\",\n \"buero\\\\z221992\": \"\",\n \"buero\\\\z222465\": \"\",\n \"buero\\\\z225752\": \"\",\n \"buero\\\\z228678\": \"\",\n \"buero\\\\z237681\": \"\",\n \"buero\\\\z240274\": \"\",\n \"buero\\\\z240285\": \"\",\n \"buero\\\\z240300\": \"\",\n \"buero\\\\z248201\": \"\",\n \"buero\\\\z248283\": \"\",\n \"buero\\\\z248358\": \"\",\n \"buero\\\\z249808\": \"\",\n \"buero\\\\z249996\": \"\",\n \"buero\\\\z250974\": \"\",\n \"buero\\\\z251479\": \"\",\n \"buero\\\\z252030\": \"\",\n \"buero\\\\z259993\": \"\",\n \"buero\\\\z267357\": \"\",\n \"buero\\\\z268024\": \"\",\n \"buero\\\\z269343\": \"\",\n \"buero\\\\z270186\": \"\",\n \"buero\\\\z277984\": \"\",\n \"buero\\\\z278823\": \"\",\n \"buero\\\\z403809\": \"\",\n \"buero\\\\z414546\": \"\",\n \"buero\\\\z422318\": \"\",\n \"buero\\\\z425133\": \"\",\n \"buero\\\\z426236\": \"\",\n \"buero\\\\z442867\": \"\",\n \"buero\\\\z603817\": \"\",\n \"buero\\\\z627342\": \"\",\n \"buero\\\\z631217\": \"\",\n \"buero\\\\z637519\": \"\",\n \"buero\\\\z640726\": \"\",\n \"buero\\\\z643139\": \"\",\n \"org\\\\z263656\": \"\",\n \"org\\\\z401495a\": \"\"\n}",
     "required": false
   },
   {
@@ -70,14 +62,6 @@
     "description": "Vollständige URL des Unterwebs BT/TS in SharePoint Online, z. B. https://<tenant>.sharepoint.com/sites/BS-BF/BT/TS",
     "default": null,
     "required": true
-  },
-  {
-    "schema": "bsbf_Liste_BT_TS_Team_Aufgaben",
-    "displayName": "BS-BF Liste BT/TS - Team Aufgaben",
-    "type": "String",
-    "description": "Titel oder GUID der Liste „Team Aufgaben“ im Web BT/TS (SharePoint Online). Standard: Titel wie in SharePoint 2016.",
-    "default": "Team Aufgaben",
-    "required": false
   },
   {
     "schema": "bsbf_Liste_BT_TS_CC_Info",
@@ -168,54 +152,6 @@
     "required": false
   },
   {
-    "schema": "bsbf_Liste_BT_TS_OeBB_Task",
-    "displayName": "BS-BF Liste BT/TS - ÖBB-Task",
-    "type": "String",
-    "description": "Titel oder GUID der Liste „ÖBB-Task“ im Web BT/TS (SharePoint Online). Standard: Titel wie in SharePoint 2016.",
-    "default": "ÖBB-Task",
-    "required": false
-  },
-  {
-    "schema": "bsbf_Ansicht_BT_TS_OeBB_Task",
-    "displayName": "BS-BF Ansicht BT/TS - ÖBB-Task",
-    "type": "String",
-    "description": "GUID einer Ansicht der Liste „ÖBB-Task“ (Web BT/TS), die nur die von den Flows benötigten Spalten enthält. Pflicht: Die Liste hat mehr als 12 Nachschlage-/Personenspalten (Grenze in SharePoint Online), ohne Ansicht scheitern Auslöser und „Element aktualisieren“. Spalten (interne Namen): AP_x003a_AP, AP_x003a_BASA, AP_x003a_Bereich, AP_x003a_DNS, AP_x003a_Extender, AP_x003a_Freeset_x002d_Type, AP_x003a_Funktion, AP_x003a_Handset_x002d_Type, AP_x003a_Headset_x002d_Type, AP_x003a_IP_x002d_Adresse1, AP_x003a_MFDC_x002d_Version, AP_x003a_Monitor_x002d_Type, AP_x003a_SIP1, AP_x003a_Standort, AP_x003a_VLAN1, AP_x003a_VoIP_x002d_SIP_x002d_Lo, AP_x003a_ssca_x002d_Version, AenderungsMail, AktuellerStand, AnalyseInfo, ArtdesTask, AssignedTo, Attachments, Bereich, Besitzer2, Besitzer20, BesitzerNamen, Body, Created, Editor, ErstelltFlag, Ext_x002e_Ticket_x002d_ID, Fehlerursache, Fehlerzeitpunkt, Gemeldet_x0020_von, ID, InterneInfo, Klasse, Kontaktperson_x003a_Name, Kontaktperson_x003a_Rufnummer_x0, L_x00f6_sungsDatum, Linie, LoesungstypDetail, Logfilepfad, MailAnforderer, MailSendeInfo, Modified, OeBBID, Priority, SAMID, SG_KBC, Server_x002d_MFD_x003a_Bereich, Server_x002d_MFD_x003a_Bezeichnu, Server_x002d_MFD_x003a_CDS_x002d, Server_x002d_MFD_x003a_DB, Server_x002d_MFD_x003a_DNSMgmt, Server_x002d_MFD_x003a_DNSVoIP1, Server_x002d_MFD_x003a_IPAdresse, Server_x002d_MFD_x003a_IPAdresse0, Server_x002d_MFD_x003a_SN, Server_x002d_MFD_x003a_System_x0, Server_x002d_SprSp_x003a_Bereich, Server_x002d_SprSp_x003a_Bezeich, Server_x002d_SprSp_x003a_DNSMgmt, Server_x002d_SprSp_x003a_IPAdres, Server_x002d_SprSp_x003a_SN, Status0, Status_x003a_Status, TTID, TaskStatusOeBB, Title, ToDo, Versionsart, angefordertvon, betrifft",
-    "default": null,
-    "required": true
-  },
-  {
-    "schema": "bsbf_Web_BT_TS_extern_voxtronVCC",
-    "displayName": "BS-BF Web BT/TS/extern/voxtronVCC URL",
-    "type": "String",
-    "description": "Vollständige URL des Unterwebs BT/TS/extern/voxtronVCC in SharePoint Online, z. B. https://<tenant>.sharepoint.com/sites/BS-BF/BT/TS/extern/voxtronVCC",
-    "default": null,
-    "required": true
-  },
-  {
-    "schema": "bsbf_Liste_BT_TS_extern_voxtronVCC_Anfragen_Stoerungen",
-    "displayName": "BS-BF Liste BT/TS/extern/voxtronVCC - Anfragen Störungen",
-    "type": "String",
-    "description": "Titel oder GUID der Liste „Anfragen Störungen“ im Web BT/TS/extern/voxtronVCC (SharePoint Online). Standard: Titel wie in SharePoint 2016.",
-    "default": "Anfragen Störungen",
-    "required": false
-  },
-  {
-    "schema": "bsbf_Web_BT_TS_FAQAllgemein",
-    "displayName": "BS-BF Web BT/TS/FAQAllgemein URL",
-    "type": "String",
-    "description": "Vollständige URL des Unterwebs BT/TS/FAQAllgemein in SharePoint Online, z. B. https://<tenant>.sharepoint.com/sites/BS-BF/BT/TS/FAQAllgemein",
-    "default": null,
-    "required": true
-  },
-  {
-    "schema": "bsbf_Liste_BT_TS_FAQAllgemein_Beitraege",
-    "displayName": "BS-BF Liste BT/TS/FAQAllgemein - Beiträge",
-    "type": "String",
-    "description": "Titel oder GUID der Liste „Beiträge“ im Web BT/TS/FAQAllgemein (SharePoint Online). Standard: Titel wie in SharePoint 2016.",
-    "default": "Beiträge",
-    "required": false
-  },
-  {
     "schema": "bsbf_Web_BT_TS_KalenderBT",
     "displayName": "BS-BF Web BT/TS/KalenderBT URL",
     "type": "String",
@@ -232,92 +168,12 @@
     "required": false
   },
   {
-    "schema": "bsbf_Web_Entstoermanagement",
-    "displayName": "BS-BF Web Entstoermanagement URL",
-    "type": "String",
-    "description": "Vollständige URL des Unterwebs Entstoermanagement in SharePoint Online, z. B. https://<tenant>.sharepoint.com/sites/BS-BF/Entstoermanagement",
-    "default": null,
-    "required": true
-  },
-  {
-    "schema": "bsbf_Liste_Entstoermanagement_REM_Sued_Info",
-    "displayName": "BS-BF Liste Entstoermanagement - REM_Sued_Info",
-    "type": "String",
-    "description": "Titel oder GUID der Liste „REM_Sued_Info“ im Web Entstoermanagement (SharePoint Online). Standard: Titel wie in SharePoint 2016.",
-    "default": "REM_Sued_Info",
-    "required": false
-  },
-  {
-    "schema": "bsbf_Web_Entstoermanagement_REM",
-    "displayName": "BS-BF Web Entstoermanagement/REM URL",
-    "type": "String",
-    "description": "Vollständige URL des Unterwebs Entstoermanagement/REM in SharePoint Online, z. B. https://<tenant>.sharepoint.com/sites/BS-BF/Entstoermanagement/REM",
-    "default": null,
-    "required": true
-  },
-  {
-    "schema": "bsbf_Liste_Entstoermanagement_REM_Bereitschaft_Mitte",
-    "displayName": "BS-BF Liste Entstoermanagement/REM - Bereitschaft Mitte",
-    "type": "String",
-    "description": "Titel oder GUID der Liste „Bereitschaft Mitte“ im Web Entstoermanagement/REM (SharePoint Online). Standard: Titel wie in SharePoint 2016.",
-    "default": "Bereitschaft Mitte",
-    "required": false
-  },
-  {
-    "schema": "bsbf_Liste_Entstoermanagement_REM_Bereitschaft_Nord",
-    "displayName": "BS-BF Liste Entstoermanagement/REM - Bereitschaft Nord",
-    "type": "String",
-    "description": "Titel oder GUID der Liste „Bereitschaft Nord“ im Web Entstoermanagement/REM (SharePoint Online). Standard: Titel wie in SharePoint 2016.",
-    "default": "Bereitschaft Nord",
-    "required": false
-  },
-  {
-    "schema": "bsbf_Liste_Entstoermanagement_REM_Bereitschaft_Ost",
-    "displayName": "BS-BF Liste Entstoermanagement/REM - Bereitschaft Ost",
-    "type": "String",
-    "description": "Titel oder GUID der Liste „Bereitschaft Ost“ im Web Entstoermanagement/REM (SharePoint Online). Standard: Titel wie in SharePoint 2016.",
-    "default": "Bereitschaft Ost",
-    "required": false
-  },
-  {
-    "schema": "bsbf_Liste_Entstoermanagement_REM_Bereitschaft_Sued",
-    "displayName": "BS-BF Liste Entstoermanagement/REM - Bereitschaft Süd",
-    "type": "String",
-    "description": "Titel oder GUID der Liste „Bereitschaft Süd“ im Web Entstoermanagement/REM (SharePoint Online). Standard: Titel wie in SharePoint 2016.",
-    "default": "Bereitschaft Süd",
-    "required": false
-  },
-  {
-    "schema": "bsbf_Liste_Entstoermanagement_REM_Bereitschaft_West",
-    "displayName": "BS-BF Liste Entstoermanagement/REM - Bereitschaft West",
-    "type": "String",
-    "description": "Titel oder GUID der Liste „Bereitschaft West“ im Web Entstoermanagement/REM (SharePoint Online). Standard: Titel wie in SharePoint 2016.",
-    "default": "Bereitschaft West",
-    "required": false
-  },
-  {
-    "schema": "bsbf_Liste_Entstoermanagement_REM_Bereitschaft_Ueberregional",
-    "displayName": "BS-BF Liste Entstoermanagement/REM - Bereitschaft Überregional",
-    "type": "String",
-    "description": "Titel oder GUID der Liste „Bereitschaft Überregional“ im Web Entstoermanagement/REM (SharePoint Online). Standard: Titel wie in SharePoint 2016.",
-    "default": "Bereitschaft Überregional",
-    "required": false
-  },
-  {
     "schema": "bsbf_Web_GSMR_TS",
     "displayName": "BS-BF Web GSMR/TS URL",
     "type": "String",
     "description": "Vollständige URL des Unterwebs GSMR/TS in SharePoint Online, z. B. https://<tenant>.sharepoint.com/sites/BS-BF/GSMR/TS",
     "default": null,
     "required": true
-  },
-  {
-    "schema": "bsbf_Liste_GSMR_TS_Betriebstagebuch",
-    "displayName": "BS-BF Liste GSMR/TS - Betriebstagebuch",
-    "type": "String",
-    "description": "Titel oder GUID der Liste „Betriebstagebuch“ im Web GSMR/TS (SharePoint Online). Standard: Titel wie in SharePoint 2016.",
-    "default": "Betriebstagebuch",
-    "required": false
   },
   {
     "schema": "bsbf_Liste_GSMR_TS_Doku_GSMR",

@@ -5,8 +5,9 @@
 | Unterweb | GSMR/TS |
 | Liste | Doku_GSMR |
 | Ursprung | Nintex-Workflow „NWF_Doku_Mail“ |
+| Kundenstatus | orange |
 | Start | beim Erstellen und Ändern |
-| Aktionen | 12 |
+| Aktionen | 15 |
 | Flow-ID | `2181c3fe-5f37-5131-89d3-8eef8f375696` |
 
 ## Hinweise zur Umsetzung
@@ -36,6 +37,9 @@ PARALLEL (2 Zweige)
 - `Bedingung_-_Version_enthält_.0`
 - `E-Mail_senden_-_an_SP-Gruppe_BS-TBF-GSMR-Team`
 - `Fehler_-_Behandlung`
+- `Fehlgeschlagene_Aktionen_ermitteln`
+- `Fehlermeldungen_zusammenstellen`
+- `Fehler_in_Fehlerprotokoll_schreiben`
 - `Bedingung_-_Fehler-Empfänger_hinterlegt`
 - `Fehlermail_an_Administratoren_senden`
 - `Beenden_-_Fehlgeschlagen`

@@ -5,8 +5,9 @@
 | Unterweb | BT/TS |
 | Liste | CC_Info |
 | Ursprung | Nintex-Workflow „WF_CC-Info_Mail-Ändern“ |
+| Kundenstatus | grün |
 | Start | beim Ändern |
-| Aktionen | 31 |
+| Aktionen | 34 |
 | Flow-ID | `4d3763d2-ea07-5a15-a06c-ceac615bc69a` |
 
 ## Hinweise zur Umsetzung
@@ -79,6 +80,9 @@ FELD SETZEN MailCMN (Choice) = "Nein"
 - `Fehler_-_Behandlung`
 - `Bedingung_-_Element_inzwischen_gelöscht`
 - `Beenden_-_Element_gelöscht`
+- `Fehlgeschlagene_Aktionen_ermitteln`
+- `Fehlermeldungen_zusammenstellen`
+- `Fehler_in_Fehlerprotokoll_schreiben`
 - `Bedingung_-_Fehler-Empfänger_hinterlegt`
 - `Fehlermail_an_Administratoren_senden`
 - `Beenden_-_Fehlgeschlagen`

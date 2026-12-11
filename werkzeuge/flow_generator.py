@@ -55,6 +55,7 @@ class FlowContext:
         self.p_map = kw['p_map']
         self.p_test = kw['p_test']
         self.p_error = kw['p_error']
+        self.p_errlog = kw.get('p_errlog')               # Fehlerprotokoll-Liste in der Stamm-Websitesammlung
         self.p_fallback = kw['p_fallback']
         self.p_service = kw['p_service']
         self.p_sitecoll = kw['p_sitecoll']
@@ -1338,25 +1339,63 @@ class FlowGenerator:
         mail_name = 'Fehlermail_an_Administratoren_senden'
         cond_name = 'Bedingung_-_Fehler-Empfänger_hinterlegt'
         term_name = 'Beenden_-_Fehlgeschlagen'
+        flt_name = 'Fehlgeschlagene_Aktionen_ermitteln'
+        sel_name = 'Fehlermeldungen_zusammenstellen'
+        log_name = 'Fehler_in_Fehlerprotokoll_schreiben'
         run_link = ("concat('https://make.powerautomate.com/environments/', workflow()?['tags']?['environmentName'], "
                     "'/flows/', workflow()?['name'], '/runs/', workflow()?['run']?['name'])")
+        meldung = "join(body(%s), decodeUriComponent('%%0A'))" % q(sel_name)
         body = ('<p>Der Flow <b>@{workflow()?[\'tags\']?[\'flowDisplayName\']}</b> ist fehlgeschlagen.</p>'
                 '<p>Zeitpunkt: @{formatDateTime(convertFromUtc(utcNow(), %s), \'dd.MM.yyyy HH:mm:ss\')}</p>'
-                '<p><a href="@{%s}">Flow-Ausführung öffnen</a></p>' % (q(self.tz), run_link))
+                '<p>Fehler:<br>@{replace(%s, decodeUriComponent(\'%%0A\'), \'<br>\')}</p>'
+                '<p><a href="@{%s}">Flow-Ausführung öffnen</a></p>' % (q(self.tz), meldung, run_link))
+        link = None
         if c.trigger not in ('schedule',):
-            body += '<p>Element: @{%s}</p>' % path_get('triggerBody()', '{Link}' if c.trigger != 'manual' else 'number')
+            link = path_get('triggerBody()', '{Link}' if c.trigger != 'manual' else 'number')
+            body += '<p>Element: @{%s}</p>' % link
+        # 1) fehlgeschlagene Aktionen des Hauptablaufs mit Meldung
+        flt = {'type': 'Query', 'runAfter': {},
+               'inputs': {'from': "@result(%s)" % q(try_name),
+                          'where': "@or(equals(item()?['status'], 'Failed'), equals(item()?['status'], 'TimedOut'))"}}
+        sel = {'type': 'Select', 'runAfter': {flt_name: ['Succeeded']},
+               'inputs': {'from': "@body(%s)" % q(flt_name),
+                          'select': "@concat(item()?['name'], ': ', string(coalesce(item()?['outputs']?['body']?['error']?['message'], "
+                                    "item()?['outputs']?['body']?['message'], item()?['error']?['message'], item()?['code'], "
+                                    "item()?['status'])))"}}
+        inner = {flt_name: flt, sel_name: sel}
+        prev = sel_name
+        # 2) Eintrag in der Fehlerprotokoll-Liste (Stamm-Websitesammlung)
+        if c.p_errlog:
+            item = {'dataset': '@' + self.param(c.p_sitecoll), 'table': '@' + self.param(c.p_errlog),
+                    'item/Title': "@{workflow()?['tags']?['flowDisplayName']}",
+                    'item/Unterweb': c.web_path or '(Stammweb)',
+                    'item/Liste': c.list_title or 'Website-Workflow',
+                    'item/Fehlermeldung': '@{%s}' % meldung,
+                    'item/Ausfuehrung': '@{%s}' % run_link,
+                    'item/Zeitpunkt': '@utcNow()',
+                    'item/FlowId': "@{workflow()?['name']}",
+                    'item/LaufId': "@{workflow()?['run']?['name']}",
+                    'item/Umgebung': "@{workflow()?['tags']?['environmentName']}"}
+            if link and c.trigger != 'manual':
+                item['item/ElementLink'] = '@{%s}' % link
+            inner[log_name] = {
+                'type': 'OpenApiConnection', 'runAfter': {sel_name: ['Succeeded', 'Failed', 'Skipped']},
+                'inputs': {'host': {'connectionName': 'shared_sharepointonline', 'operationId': 'PostItem', 'apiId': SP_API},
+                           'parameters': item, 'authentication': "@parameters('$authentication')"},
+                'description': 'Fehler in die Liste bsbf_FehlerprotokollListe der Stamm-Websitesammlung schreiben. '
+                               'Schlägt das fehl, wird trotzdem die Fehlermail gesendet.'}
+            prev = log_name
         mail = {'type': 'OpenApiConnection', 'runAfter': {},
                 'inputs': {'host': {'connectionName': 'shared_office365', 'operationId': 'SendEmailV2', 'apiId': OL_API},
                            'parameters': {'emailMessage/To': '@' + err,
                                           'emailMessage/Subject': "Power Automate – Fehler im Flow @{workflow()?['tags']?['flowDisplayName']}",
                                           'emailMessage/Body': body, 'emailMessage/Importance': 'High'},
                            'authentication': "@parameters('$authentication')"}}
-        cond = {'type': 'If', 'runAfter': {},
-                'expression': {'and': [{'not': {'equals': ['@empty(%s)' % err, True]}}]},
-                'actions': {mail_name: mail}}
-        term = {'type': 'Terminate', 'runAfter': {cond_name: ['Succeeded', 'Failed', 'Skipped', 'TimedOut']},
-                'inputs': {'runStatus': 'Failed', 'runError': {'code': 'Fehler', 'message': 'Der Hauptablauf ist fehlgeschlagen.'}}}
-        inner = {cond_name: cond, term_name: term}
+        inner[cond_name] = {'type': 'If', 'runAfter': {prev: ['Succeeded', 'Failed', 'Skipped', 'TimedOut']},
+                            'expression': {'and': [{'not': {'equals': ['@empty(%s)' % err, True]}}]},
+                            'actions': {mail_name: mail}}
+        inner[term_name] = {'type': 'Terminate', 'runAfter': {cond_name: ['Succeeded', 'Failed', 'Skipped', 'TimedOut']},
+                            'inputs': {'runStatus': 'Failed', 'runError': {'code': 'Fehler', 'message': 'Der Hauptablauf ist fehlgeschlagen.'}}}
         if self.refetch_names:
             del_name = 'Bedingung_-_Element_inzwischen_gelöscht'
             inner = {del_name: {
@@ -1371,7 +1410,8 @@ class FlowGenerator:
                 'description': 'Gelöschtes Element ist kein Fehler (Neuabruf liefert 404).'}}
         return {'type': 'Scope', 'runAfter': {try_name: ['Failed', 'TimedOut']},
                 'actions': inner,
-                'description': 'Fehlerbehandlung (Try/Catch nach Microsoft-Empfehlung): Benachrichtigung und Lauf als fehlgeschlagen markieren.'}
+                'description': 'Fehlerbehandlung (Try/Catch nach Microsoft-Empfehlung): Eintrag im Fehlerprotokoll, '
+                               'Benachrichtigung und Lauf als fehlgeschlagen markieren.'}
 
     def parameters_block(self):
         params = {'$connections': {'defaultValue': {}, 'type': 'Object'},

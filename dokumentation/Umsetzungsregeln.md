@@ -36,10 +36,8 @@ schalten (bei Flows mit Wartezeit spürbar). Restrisiko: Zwei Läufe für dassel
 
 **Ausnahme (konfigurierbar):** In `konfiguration/solution.json` unter `ausloeserAnpassungen` kann je Flow der
 Schleifenschutz aufgehoben, die Einschränkung „nur bei Änderung“ entfernt, eigene Auslösebedingungen ergänzt,
-die Parallelität begrenzt (`parallelitaet`) und ein Neuabruf des Elements zu Beginn eingeschaltet werden. Genutzt für
-`BS-BF | BT/TS | ÖBB-Task | Mail_an_Anforderer`: In SharePoint 2016 wurde er durch die Aktualisierung von
-NWF_setOeBBID gestartet; der Flow startet daher auch bei Änderungen des Dienstkontos, sobald MailAnforderer = Ja
-und die Tasknummer gesetzt ist, und liest das Element zu Beginn neu.
+die Parallelität begrenzt (`parallelitaet`) und ein Neuabruf des Elements zu Beginn eingeschaltet werden. Derzeit
+nicht genutzt (der einzige Anwendungsfall, ÖBB-Task Mail_an_Anforderer, entfällt laut Kunde).
 
 Startart: Maßgeblich ist die SharePoint-Zuordnung im Inventar des Exports. Bei Nintex mit bedingtem Start
 gelten die Startoptionen aus dem Nintex-Workflow, weil Nintex die SharePoint-Autostarts dann ausschaltet.
@@ -83,9 +81,9 @@ gelten die Startoptionen aus dem Nintex-Workflow, weil Nintex die SharePoint-Aut
 | Ersteller/Bearbeiter des Starts (`InitiatorsDisplayName`) | Anzeigename des Bearbeiters |
 | aktuelles Datum / aktuelle Uhrzeit | `utcNow()` umgerechnet |
 
-**Listen mit mehr als 12 Nachschlage-/Personenspalten** (ÖBB-Task): SharePoint Online bricht Abfragen ab 13
+**Listen mit mehr als 12 Nachschlage-/Personenspalten**: SharePoint Online bricht Abfragen ab 13
 Verknüpfungen ab. Auslöser, *Element abrufen* und *Element aktualisieren* verwenden deshalb eine Ansicht
-(Umgebungsvariable `bsbf_Ansicht_…`), die nur die benötigten Spalten enthält, siehe [Ansichten](Ansichten.md).
+(Umgebungsvariable `bsbf_Ansicht_…`), die nur die benötigten Spalten enthält, siehe [Ansichten](Ansichten.md). In der aktuellen Auswahl ist keine solche Liste enthalten (ÖBB-Task entfällt).
 
 Alte Links auf `https://connect.oebb.at/sites/BS-BF` in Mailtexten werden durch `bsbf_SiteCollectionUrl` ersetzt.
 
@@ -103,6 +101,16 @@ Alte Links auf `https://connect.oebb.at/sites/BS-BF` in Mailtexten werden durch 
 
 ## Fehlerbehandlung
 
-Alle fachlichen Aktionen liegen im Bereich `Versuch - Hauptablauf`. Schlägt etwas fehl, sendet
-`Fehler - Behandlung` eine Mail an `bsbf_FehlerEmpfaenger` (Flowname, Zeitpunkt, Link zur Ausführung, Element)
-und beendet den Lauf als fehlgeschlagen. Er bleibt damit in der Ausführungsübersicht sichtbar.
+Alle fachlichen Aktionen liegen im Bereich `Versuch - Hauptablauf`. Schlägt etwas fehl, läuft `Fehler - Behandlung`:
+
+1. *Fehlgeschlagene Aktionen ermitteln* (`result()` des Hauptablaufs) und *Fehlermeldungen zusammenstellen*
+   (je Aktion `Name: Meldung`).
+2. *Fehler in Fehlerprotokoll schreiben*: neuer Eintrag in der Liste `bsbf_FehlerprotokollListe` der
+   Stamm-Websitesammlung (`bsbf_SiteCollectionUrl`). Spalten: Flow (Titel), Zeitpunkt, Unterweb, Liste,
+   Fehlermeldung, Ausführung (Link zum Lauf), Element (Link), Flow-ID, Lauf-ID, Umgebung; Bearbeitungsstatus
+   startet mit *Offen*. Anlegen der Liste: `skripte/New-BSBFFehlerprotokollListe.ps1`.
+3. Fehlermail an `bsbf_FehlerEmpfaenger` (falls gesetzt) mit denselben Angaben – auch wenn Schritt 2 scheitert.
+4. Lauf als fehlgeschlagen beenden; er bleibt damit in der Ausführungsübersicht sichtbar.
+
+Ein Element, das vor dem Lauf oder während einer Wartezeit gelöscht wurde, gilt nicht als Fehler (kein Eintrag,
+keine Mail).

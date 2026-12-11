@@ -5,8 +5,9 @@
 | Unterweb | BT/TS |
 | Liste | MFD_Info |
 | Ursprung | Nintex-Workflow „NWF_MFD-Info_Mail-Erstellt“ |
+| Kundenstatus | grün |
 | Start | beim Erstellen |
-| Aktionen | 24 |
+| Aktionen | 27 |
 | Flow-ID | `1516c4a2-e8c4-5093-983b-f0b64ca87d22` |
 
 ## Hinweise zur Umsetzung
@@ -99,6 +100,9 @@ PROTOKOLL "Änderungsmail NEIN? = {Feld:Aenderungsmail}"
 - `Element_aktualisieren_-_Änderungsmail`
 - `Elementdaten_nachführen_-_Änderungsmail`
 - `Fehler_-_Behandlung`
+- `Fehlgeschlagene_Aktionen_ermitteln`
+- `Fehlermeldungen_zusammenstellen`
+- `Fehler_in_Fehlerprotokoll_schreiben`
 - `Bedingung_-_Fehler-Empfänger_hinterlegt`
 - `Fehlermail_an_Administratoren_senden`
 - `Beenden_-_Fehlgeschlagen`

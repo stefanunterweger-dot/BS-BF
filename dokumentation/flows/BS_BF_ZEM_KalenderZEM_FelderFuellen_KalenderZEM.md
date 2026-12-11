@@ -5,8 +5,9 @@
 | Unterweb | ZEM |
 | Liste | KalenderZEM |
 | Ursprung | SPD2010-Workflow „FelderFuellen-KalenderZEM“ |
+| Kundenstatus | grün |
 | Start | beim Erstellen und Ändern |
-| Aktionen | 7 |
+| Aktionen | 10 |
 | Flow-ID | `b93e8b6d-9b66-5ccf-8da9-fefdea93d90d` |
 
 ## Hinweise zur Umsetzung
@@ -24,6 +25,9 @@ ELEMENT AKTUALISIEREN aktuelles: Title=Feld[Category:?]
 - `Versuch_-_Hauptablauf`
 - `Element_aktualisieren_-_Titel`
 - `Fehler_-_Behandlung`
+- `Fehlgeschlagene_Aktionen_ermitteln`
+- `Fehlermeldungen_zusammenstellen`
+- `Fehler_in_Fehlerprotokoll_schreiben`
 - `Bedingung_-_Fehler-Empfänger_hinterlegt`
 - `Fehlermail_an_Administratoren_senden`
 - `Beenden_-_Fehlgeschlagen`

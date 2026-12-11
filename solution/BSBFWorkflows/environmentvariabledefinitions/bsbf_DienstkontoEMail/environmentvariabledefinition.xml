@@ -5,7 +5,7 @@
   <displayname default="BS-BF Dienstkonto E-Mail">
     <label description="BS-BF Dienstkonto E-Mail" languagecode="1033" />
   </displayname>
-  <introducedversion>1.0.0.1</introducedversion>
+  <introducedversion>1.0.0.2</introducedversion>
   <iscustomizable>1</iscustomizable>
   <isrequired>1</isrequired>
   <secretstore>0</secretstore>
