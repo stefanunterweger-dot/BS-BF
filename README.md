@@ -52,7 +52,8 @@ Die Flowbeschreibung nennt Quelle (Nintex/SharePoint Designer), Liste, Web und S
 Sprechende deutsche Namen nach dem Muster *Tätigkeit – Gegenstand*, z. B.
 `Bedingung - Mail-BT ist Ja`, `E-Mail senden - an g940572`, `Element aktualisieren - Änderungs-Mail`,
 `Verzögerung - 1 Minuten`. Bedingungen und Mail-Aktionen tragen in der
-Notiz die ursprüngliche Bedingung bzw. die ursprünglichen Empfänger.
+Notiz die ursprüngliche Bedingung bzw. die ursprünglichen Empfänger. Notizen sind auf 256 Zeichen begrenzt (Microsoft-Grenze);
+längere stehen vollständig auf der Flowseite unter `dokumentation/flows/`.
 
 ### Verbindungsverweise
 | Logischer Name | Connector |
@@ -88,8 +89,10 @@ Insgesamt 33 Umgebungsvariablen (nur solche, die ein enthaltener Flow verwendet)
   Liste **Flow-Fehlerprotokoll** der Stamm-Websitesammlung (Flow, Unterweb, Liste, Fehlermeldung, Link zur
   Ausführung, Element), danach wird der Lauf als fehlgeschlagen markiert.
 * **Zentrale Fehlerbenachrichtigung:** Der Flow `BS-BF | (Stammweb) | Flow-Fehlerprotokoll | Fehlerbenachrichtigung`
-  startet bei jedem neuen Eintrag im Fehlerprotokoll und schickt eine Mail an `bsbf_FehlerEmpfaenger`. Scheitert
-  das Schreiben ins Protokoll, sendet der betroffene Flow die Fehlermail selbst (Notfallweg).
+  läuft alle 15 Minuten und schickt **eine Sammelmail** mit allen neuen Einträgen an `bsbf_FehlerEmpfaenger`
+  (keine Mailflut bei Massenfehlern; erst nach erfolgreichem Versand gelten Einträge als gemeldet). Gemeldet werden
+  nur Einträge des Dienstkontos, alle Werte werden HTML-maskiert. Scheitert das Schreiben ins Protokoll, sendet der
+  betroffene Flow die Fehlermail selbst (Notfallweg).
 * **Ressourcenschonend:** alle Variablen in einer Aktion, aufeinanderfolgende Feldänderungen in einem
   Aktualisierungsaufruf, SharePoint-Gruppen einmal je Lauf aufgelöst, Werte aus Listen ohne Zusatzaktionen gelesen.
 * **Ausgeschaltet importiert:** Flows laufen erst, wenn Verbindungen und Variablen gesetzt sind.
@@ -113,10 +116,12 @@ Flowseite unter `dokumentation/flows/`.
    **in PowerShell 7 / pwsh** – PnP.PowerShell läuft nicht unter Windows PowerShell 5.1):
    ```powershell
    .\skripte\New-BSBFFehlerprotokollListe.ps1 -SiteUrl "https://<tenant>.sharepoint.com/sites/BS-BF" `
-       -ClientId "<Client-ID der PnP-App-Registrierung>" -Dienstkonto "<dienstkonto>@oebb.at"
+       -ClientId "<Client-ID der PnP-App-Registrierung>" -Dienstkonto "<dienstkonto>@oebb.at" `
+       -Bearbeiter "<admin1>@oebb.at", "<admin2>@oebb.at"
    ```
-   Legt die Liste `Flow-Fehlerprotokoll` mit allen Spalten und den Ansichten *Alle Elemente* und *Offene Fehler* an
-   und gibt dem Dienstkonto Mitwirken-Rechte. Mehrfach ausführbar.
+   Legt die Liste `Flow-Fehlerprotokoll` mit allen Spalten und den Ansichten *Alle Elemente* und *Offene Fehler* an.
+   Dienstkonto und Bearbeiter erhalten Mitwirken, alle anderen mit Schreibrecht werden auf Lesen gesetzt (nur die
+   Flows sollen Einträge anlegen; `-SchreibrechteBelassen` schaltet das ab). Mehrfach ausführbar.
 3. **Bereitstellungsdatei erzeugen**, zuerst mit Testmodus:
    ```powershell
    .\skripte\New-DeploymentSettings.ps1 -BasisUrl "https://<tenant>.sharepoint.com/sites/BS-BF" `

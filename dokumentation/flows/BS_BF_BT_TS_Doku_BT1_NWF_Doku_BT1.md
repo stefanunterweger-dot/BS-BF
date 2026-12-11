@@ -7,12 +7,18 @@
 | Ursprung | Nintex-Workflow „NWF_Doku_BT1“ |
 | Kundenstatus | orange |
 | Start | beim Erstellen und Ändern |
-| Aktionen | 25 |
+| Aktionen | 26 |
 | Flow-ID | `06d5fab9-2698-5c85-9c42-7e0734eaae1d` |
 
 ## Hinweise zur Umsetzung
 
 - keine
+
+## Vollständige Notizen (im Flow auf 256 Zeichen gekürzt)
+
+- **Bedingung - … oder Var DokuTyp ist CoCTelDokuTyp**: Original: (((Var[Var_DokuTyp] Equal Listec649e4b3-1ace-4f36-9ab1-5facf65846ba[CoCTelDokuTyp wo CoCTelDokuTyp={'v': 'tpl', 'parts': [('text', 'SK-II Intern (TE-edit)')]}] ODER Var[Var_DokuTyp] Equal Listec649e4b3-1ace-4f36-9ab1-5facf65846ba[CoCTelDokuTyp wo CoCTelDokuTyp={'v': 'tpl', 'parts': [('text', 'SK-III Intern (TE)')]}]) ODER Var[Var_DokuTyp] Equal Listec649e4b3-1ace-4f36-9ab1-5facf65846ba[CoCTelDokuTyp wo CoCTelDokuTyp={'v': 'tpl', 'parts': [('text', 'SK-IV Konzern (ÖBB)')]}]) ODER Var[Va
+- **Bedingung - … oder Var DokuTyp ist CoCTelDokuTyp 2**: Original: (((((Var[Var_DokuTyp] Equal Listec649e4b3-1ace-4f36-9ab1-5facf65846ba[CoCTelDokuTyp wo CoCTelDokuTyp={'v': 'tpl', 'parts': [('text', 'SK-II Intern (SZ-BT)')]}] ODER Var[Var_DokuTyp] Equal Listec649e4b3-1ace-4f36-9ab1-5facf65846ba[CoCTelDokuTyp wo CoCTelDokuTyp={'v': 'tpl', 'parts': [('text', 'SK-II Intern (TE-edit)')]}]) ODER Var[Var_DokuTyp] Equal Listec649e4b3-1ace-4f36-9ab1-5facf65846ba[CoCTelDokuTyp wo CoCTelDokuTyp={'v': 'tpl', 'parts': [('text', 'SK-III Intern (TE)')]}]) ODER Var
+- **Bedingung - … oder Var DokuTyp ist CoCTelDokuTyp 3**: Original: ((((Var[Var_DokuTyp] Equal Listec649e4b3-1ace-4f36-9ab1-5facf65846ba[CoCTelDokuTyp wo CoCTelDokuTyp={'v': 'tpl', 'parts': [('text', 'SK-II Intern (TE-edit)')]}] ODER Var[Var_DokuTyp] Equal Listec649e4b3-1ace-4f36-9ab1-5facf65846ba[CoCTelDokuTyp wo CoCTelDokuTyp={'v': 'tpl', 'parts': [('text', 'SK-III Intern (TE)')]}]) ODER Var[Var_DokuTyp] Equal Listec649e4b3-1ace-4f36-9ab1-5facf65846ba[CoCTelDokuTyp wo CoCTelDokuTyp={'v': 'tpl', 'parts': [('text', 'SK-III Intern (KD)')]}]) ODER Var[Va
 
 ## Ursprüngliche Logik (vereinfachte Darstellung)
 
@@ -62,6 +68,7 @@ PARALLEL (2 Zweige)
 - `E-Mail_senden_-_an_SP-Gruppe_TE-BN-BF-BT-SZ-Team_Mail`
 - `Bedingung_-_…_oder_Var_DokuTyp_ist_CoCTelDokuTyp_3`
 - `Bedingung_-_Name_beginnt_nicht_mit_A_RB`
+- `Empfänger_zuordnen_-_An_g940572_5`
 - `E-Mail_senden_-_an_g940572_5`
 - `Fehler_-_Behandlung`
 - `Fehlgeschlagene_Aktionen_in_Bedingungen_ermitteln`

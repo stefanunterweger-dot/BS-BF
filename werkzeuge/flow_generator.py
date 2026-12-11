@@ -27,6 +27,10 @@ NUM_TYPES = {'Number', 'Currency', 'Counter', 'Integer'}
 BOOL_TYPES = {'Boolean', 'AllDayEvent'}
 
 
+USER_SELECT_MIN = 5   # ab mehr Einzelpersonen je Mailfeld: Zuordnung per Auswählen-Aktion
+DESC_MAX = 256       # Microsoft-Grenze für description
+
+
 class Unit:
     """Element einer Aktionsfolge: einzelne Aktion oder Parallelgruppe."""
 
@@ -348,11 +352,13 @@ class FlowGenerator:
         return "''"
 
     # ------------------------------------------------------------------ Empfänger
-    def recipient_parts(self, recips):
+    def recipient_parts(self, recips, skip_users=False):
         """Liste von (rohausdruck, ist_dynamisch)."""
         out = []
         for r in recips:
             k = r['r']
+            if k == 'user' and skip_users:
+                continue
             if k == 'email':
                 addr = r['address'].strip()
                 if '@' in addr:
@@ -378,8 +384,21 @@ class FlowGenerator:
                         out.append((self.common_raw(val), True))
         return out
 
-    def recipients_raw(self, recips, clean=False):
-        parts = self.recipient_parts(recips)
+    def recipients_raw(self, recips, clean=False, pre=None, label=''):
+        users = [r['account'].lower() for r in recips if r['r'] == 'user']
+        # Viele Einzelpersonen: einmal je Mail über eine Auswählen-Aktion zuordnen, statt jeden Eintrag
+        # einzeln in den Ausdruck zu schreiben (Grenze 8.192 Zeichen je Ausdruck)
+        use_select = pre is not None and len(users) > USER_SELECT_MIN
+        parts = self.recipient_parts(recips, skip_users=use_select)
+        if use_select:
+            sel = self.name('Empfänger zuordnen - %s' % label)
+            pre.append(Unit(sel, {
+                'type': 'Select',
+                'inputs': {'from': '@createArray(%s)' % ', '.join(q(a) for a in users),
+                           'select': "@coalesce(%s?[item()], '')" % self.param(self.ctx.p_map)},
+                'description': 'Konten der Empfänger über bsbf_EmpfaengerZuordnung in Mailadressen umsetzen '
+                               '(einmal je Mail, hält die Ausdrücke kurz).'}))
+            parts.append(("join(body(%s), ';')" % q(sel), True))
         if not parts:
             return "''"
         raws = []
@@ -387,7 +406,9 @@ class FlowGenerator:
         for raw, dyn in parts:
             if dyn:
                 dynamic = True
-                raws.append("if(empty(%s), '', concat(%s, ';'))" % (raw, raw))
+                # Bereinigt: leere Einträge entfernt die xpath-Bereinigung, der Ausdruck steht nur einmal
+                raws.append("concat(coalesce(%s, ''), ';')" % raw if clean else
+                            "if(empty(%s), '', concat(%s, ';'))" % (raw, raw))
             else:
                 raws.append(raw)
         res = raws[0] if len(raws) == 1 else "concat(%s)" % ', '.join(raws)
@@ -759,9 +780,11 @@ class FlowGenerator:
     def emit_mail(self, node):
         c = self.ctx
         test = self.param(c.p_test)
-        to = self.recipients_raw(node['to'], clean=True)
-        cc = self.recipients_raw(node['cc'], clean=True)
-        bcc = self.recipients_raw(node['bcc'], clean=True)
+        pre = []
+        who = self.recipient_label(node['to'])
+        to = self.recipients_raw(node['to'], clean=True, pre=pre, label='An ' + who)
+        cc = self.recipients_raw(node['cc'], clean=True, pre=pre, label='Cc ' + who)
+        bcc = self.recipients_raw(node['bcc'], clean=True, pre=pre, label='Bcc ' + who)
         fallback = self.param(c.p_fallback)
         to_final = "if(empty(%s), if(empty(%s), %s, %s), %s)" % (test, to, fallback, to, test)
         params = {'emailMessage/To': '@' + to_final}
@@ -782,7 +805,6 @@ class FlowGenerator:
         if node.get('attach') and not c.is_library:
             self.attach_needed = True
             params['emailMessage/Attachments'] = "@variables('varAnhaenge')"
-        who = self.recipient_label(node['to'])
         n = self.name('E-Mail senden - an ' + who)
         orig = 'Original-Empfänger: An=%s; Cc=%s' % (
             ', '.join(self.recip_short(r) for r in node['to']) or '-', ', '.join(self.recip_short(r) for r in node['cc']) or '-')
@@ -791,8 +813,8 @@ class FlowGenerator:
         act = {'type': 'OpenApiConnection',
                'inputs': {'host': {'connectionName': 'shared_office365', 'operationId': 'SendEmailV2', 'apiId': OL_API},
                           'parameters': params, 'authentication': "@parameters('$authentication')"},
-               'description': orig[:1000]}
-        return [Unit(n, act)]
+               'description': orig}
+        return pre + [Unit(n, act)]
 
     def recip_short(self, r):
         k = r['r']
@@ -1376,7 +1398,7 @@ class FlowGenerator:
                    "decodeUriComponent('%%0A')), 30000)" % q(sel_name))
         body = ('<p>Der Flow <b>@{workflow()?[\'tags\']?[\'flowDisplayName\']}</b> ist fehlgeschlagen.</p>'
                 '<p>Zeitpunkt: @{formatDateTime(convertFromUtc(utcNow(), %s), \'dd.MM.yyyy HH:mm:ss\')}</p>'
-                '<p>Fehler:<br>@{replace(%s, decodeUriComponent(\'%%0A\'), \'<br>\')}</p>'
+                '<p>Fehler:<br>@{replace(replace(replace(replace(%s, \'&\', \'&amp;\'), \'<\', \'&lt;\'), \'>\', \'&gt;\'), decodeUriComponent(\'%%0A\'), \'<br>\')}</p>'
                 '<p><a href="@{%s}">Flow-Ausführung öffnen</a></p>' % (q(self.tz), meldung, run_link))
         link = None
         if c.trigger not in ('schedule',):

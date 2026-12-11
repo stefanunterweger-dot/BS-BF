@@ -55,35 +55,54 @@
             "schemaName": "bsbf_FehlerEmpfaenger",
             "description": "E-Mail-Adresse(n), durch ; getrennt. Erhalten über den Flow „Fehlerbenachrichtigung“ eine Mail zu jedem neuen Eintrag im Fehlerprotokoll; die einzelnen Flows senden nur dann direkt, wenn das Schreiben ins Protokoll scheitert. Leer = keine Fehlermails."
           }
+        },
+        "BS-BF Dienstkonto E-Mail (bsbf_DienstkontoEMail)": {
+          "defaultValue": "",
+          "type": "String",
+          "metadata": {
+            "schemaName": "bsbf_DienstkontoEMail",
+            "description": "E-Mail-Adresse des Kontos, mit dem die SharePoint-Verbindung der Flows läuft. Änderungen dieses Kontos lösen die Änderungs-Flows nicht erneut aus (Schleifenschutz). Unbedingt setzen!"
+          }
         }
       },
       "triggers": {
-        "Wenn_ein_Fehler_protokolliert_wird": {
+        "Wiederholung_-_alle_15_Minuten": {
+          "type": "Recurrence",
           "recurrence": {
-            "interval": 1,
+            "interval": 15,
             "frequency": "Minute"
           },
-          "splitOn": "@triggerOutputs()?['body/value']",
+          "description": "Sammelbenachrichtigung: eine Mail je Lauf mit allen neuen Einträgen."
+        }
+      },
+      "actions": {
+        "Neue_Fehlereinträge_abrufen": {
           "type": "OpenApiConnection",
           "inputs": {
             "host": {
               "connectionName": "shared_sharepointonline",
-              "operationId": "GetOnNewItems",
+              "operationId": "GetItems",
               "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline"
             },
             "parameters": {
               "dataset": "@parameters('BS-BF SiteCollection-URL (bsbf_SiteCollectionUrl)')",
-              "table": "@parameters('BS-BF Fehlerprotokoll-Liste (bsbf_FehlerprotokollListe)')"
+              "table": "@parameters('BS-BF Fehlerprotokoll-Liste (bsbf_FehlerprotokollListe)')",
+              "$filter": "Benachrichtigt eq 0",
+              "$orderby": "ID asc",
+              "$top": 100
             },
             "authentication": "@parameters('$authentication')"
           },
-          "description": "Neuer Eintrag in der Fehlerprotokoll-Liste der Stamm-Websitesammlung."
-        }
-      },
-      "actions": {
-        "Bedingung_-_Fehler-Empfänger_hinterlegt": {
-          "type": "If",
           "runAfter": {},
+          "description": "Höchstens 100 noch nicht gemeldete Einträge (Spalte Benachrichtigt, indiziert)."
+        },
+        "Bedingung_-_neue_Einträge_und_Fehler-Empfänger_hinterlegt": {
+          "type": "If",
+          "runAfter": {
+            "Neue_Fehlereinträge_abrufen": [
+              "Succeeded"
+            ]
+          },
           "expression": {
             "and": [
               {
@@ -93,31 +112,111 @@
                     true
                   ]
                 }
+              },
+              {
+                "greater": [
+                  "@length(body('Neue_Fehlereinträge_abrufen')?['value'])",
+                  0
+                ]
               }
             ]
           },
           "actions": {
-            "Fehlerbenachrichtigung_senden": {
-              "type": "OpenApiConnection",
+            "Einträge_des_Dienstkontos_auswählen": {
+              "type": "Query",
               "runAfter": {},
               "inputs": {
-                "host": {
-                  "connectionName": "shared_office365",
-                  "operationId": "SendEmailV2",
-                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_office365"
-                },
-                "parameters": {
-                  "emailMessage/To": "@parameters('BS-BF Fehler-Empfänger (bsbf_FehlerEmpfaenger)')",
-                  "emailMessage/Subject": "Power Automate – Fehler im Flow @{triggerBody()?['Title']}",
-                  "emailMessage/Body": "<p>Ein Flow der Lösung BS-BF ist fehlgeschlagen.</p><table><tr><td style=\"padding:2px 12px 2px 0\"><b>Flow</b></td><td>@{triggerBody()?['Title']}</td></tr><tr><td style=\"padding:2px 12px 2px 0\"><b>Zeitpunkt</b></td><td>@{if(empty(triggerBody()?['Zeitpunkt']), '', formatDateTime(convertFromUtc(triggerBody()?['Zeitpunkt'], 'W. Europe Standard Time'), 'dd.MM.yyyy HH:mm:ss'))}</td></tr><tr><td style=\"padding:2px 12px 2px 0\"><b>Unterweb</b></td><td>@{triggerBody()?['Unterweb']}</td></tr><tr><td style=\"padding:2px 12px 2px 0\"><b>Liste</b></td><td>@{triggerBody()?['Liste']}</td></tr><tr><td style=\"padding:2px 12px 2px 0\"><b>Ausführung</b></td><td>@{if(empty(triggerBody()?['Ausfuehrung']), '–', concat('<a href=\"', triggerBody()?['Ausfuehrung'], '\">öffnen</a>'))}</td></tr><tr><td style=\"padding:2px 12px 2px 0\"><b>Element</b></td><td>@{if(empty(triggerBody()?['ElementLink']), '–', concat('<a href=\"', triggerBody()?['ElementLink'], '\">öffnen</a>'))}</td></tr><tr><td style=\"padding:2px 12px 2px 0\"><b>Protokolleintrag</b></td><td>@{if(empty(triggerBody()?['{Link}']), '–', concat('<a href=\"', triggerBody()?['{Link}'], '\">öffnen</a>'))}</td></tr></table><p><b>Fehlermeldung:</b><br>@{replace(coalesce(triggerBody()?['Fehlermeldung'], ''), decodeUriComponent('%0A'), '<br>')}</p><p style=\"color:#666\">Automatische Nachricht des Flows „Fehlerbenachrichtigung“. Empfänger: Umgebungsvariable bsbf_FehlerEmpfaenger. Bearbeitungsstatus bitte in der Liste pflegen.</p>",
-                  "emailMessage/Importance": "High"
-                },
-                "authentication": "@parameters('$authentication')"
+                "from": "@body('Neue_Fehlereinträge_abrufen')?['value']",
+                "where": "@or(empty(parameters('BS-BF Dienstkonto E-Mail (bsbf_DienstkontoEMail)')), equals(toLower(string(item()?['Author']?['Email'])), toLower(parameters('BS-BF Dienstkonto E-Mail (bsbf_DienstkontoEMail)'))))"
               },
-              "description": "Empfänger: Umgebungsvariable bsbf_FehlerEmpfaenger (mehrere Adressen mit ; trennen)."
+              "description": "Nur Einträge, die das Dienstkonto der Flows angelegt hat."
+            },
+            "Bedingung_-_Einträge_des_Dienstkontos_vorhanden": {
+              "type": "If",
+              "runAfter": {
+                "Einträge_des_Dienstkontos_auswählen": [
+                  "Succeeded"
+                ]
+              },
+              "expression": {
+                "and": [
+                  {
+                    "greater": [
+                      "@length(body('Einträge_des_Dienstkontos_auswählen'))",
+                      0
+                    ]
+                  }
+                ]
+              },
+              "actions": {
+                "Tabellenzeilen_erstellen": {
+                  "type": "Select",
+                  "runAfter": {},
+                  "inputs": {
+                    "from": "@body('Einträge_des_Dienstkontos_auswählen')",
+                    "select": "@concat('<tr>', '<td style=\"padding:4px 8px;border:1px solid #ccc;vertical-align:top\">', if(empty(item()?['Zeitpunkt']), '', formatDateTime(convertFromUtc(item()?['Zeitpunkt'], 'W. Europe Standard Time'), 'dd.MM.yyyy HH:mm')), '</td>', '<td style=\"padding:4px 8px;border:1px solid #ccc;vertical-align:top\">', replace(replace(replace(string(coalesce(item()?['Title'], '')), '&', '&amp;'), '<', '&lt;'), '>', '&gt;'), '</td>', '<td style=\"padding:4px 8px;border:1px solid #ccc;vertical-align:top\">', replace(replace(replace(string(coalesce(item()?['Unterweb'], '')), '&', '&amp;'), '<', '&lt;'), '>', '&gt;'), '<br>', replace(replace(replace(string(coalesce(item()?['Liste'], '')), '&', '&amp;'), '<', '&lt;'), '>', '&gt;'), '</td>', '<td style=\"padding:4px 8px;border:1px solid #ccc;vertical-align:top\">', replace(take(replace(replace(replace(string(coalesce(item()?['Fehlermeldung'], '')), '&', '&amp;'), '<', '&lt;'), '>', '&gt;'), 1500), decodeUriComponent('%0A'), '<br>'), '</td>', '<td style=\"padding:4px 8px;border:1px solid #ccc;vertical-align:top\">', if(startsWith(toLower(string(coalesce(item()?['Ausfuehrung'], ''))), 'https://'), concat('<a href=\"', replace(replace(replace(replace(string(coalesce(item()?['Ausfuehrung'], '')), '&', '&amp;'), '<', '&lt;'), '>', '&gt;'), '\"', '&quot;'), '\">Ausführung</a>'), ''), '<br>', if(startsWith(toLower(string(coalesce(item()?['ElementLink'], ''))), 'https://'), concat('<a href=\"', replace(replace(replace(replace(string(coalesce(item()?['ElementLink'], '')), '&', '&amp;'), '<', '&lt;'), '>', '&gt;'), '\"', '&quot;'), '\">Element</a>'), ''), '<br>', if(startsWith(toLower(string(coalesce(item()?['{Link}'], ''))), 'https://'), concat('<a href=\"', replace(replace(replace(replace(string(coalesce(item()?['{Link}'], '')), '&', '&amp;'), '<', '&lt;'), '>', '&gt;'), '\"', '&quot;'), '\">Protokolleintrag</a>'), ''), '</td>', '</tr>')"
+                  },
+                  "description": "Eine Tabellenzeile je Eintrag; alle Werte HTML-maskiert, Links nur für https-Adressen."
+                },
+                "Fehlerbenachrichtigung_senden": {
+                  "type": "OpenApiConnection",
+                  "runAfter": {
+                    "Tabellenzeilen_erstellen": [
+                      "Succeeded"
+                    ]
+                  },
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_office365",
+                      "operationId": "SendEmailV2",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_office365"
+                    },
+                    "parameters": {
+                      "emailMessage/To": "@parameters('BS-BF Fehler-Empfänger (bsbf_FehlerEmpfaenger)')",
+                      "emailMessage/Subject": "Power Automate – @{length(body('Einträge_des_Dienstkontos_auswählen'))} Fehler in Flows der Lösung BS-BF",
+                      "emailMessage/Body": "<p>@{length(body('Einträge_des_Dienstkontos_auswählen'))} Flow-Fehler der Lösung BS-BF seit der letzten Benachrichtigung:</p><table style=\"border-collapse:collapse;font-size:10pt\"><tr><th style=\"padding:4px 8px;border:1px solid #ccc;text-align:left;background:#f2f2f2\">Zeitpunkt</th><th style=\"padding:4px 8px;border:1px solid #ccc;text-align:left;background:#f2f2f2\">Flow</th><th style=\"padding:4px 8px;border:1px solid #ccc;text-align:left;background:#f2f2f2\">Unterweb / Liste</th><th style=\"padding:4px 8px;border:1px solid #ccc;text-align:left;background:#f2f2f2\">Fehlermeldung</th><th style=\"padding:4px 8px;border:1px solid #ccc;text-align:left;background:#f2f2f2\">Links</th></tr>@{join(body('Tabellenzeilen_erstellen'), '')}</table>@{if(equals(length(body('Neue_Fehlereinträge_abrufen')?['value']), 100), '<p><b>Es gibt weitere Einträge – sie folgen mit der nächsten Benachrichtigung.</b></p>', '')}<p style=\"color:#666\">Automatische Nachricht des Flows „Fehlerbenachrichtigung“. Empfänger: Umgebungsvariable bsbf_FehlerEmpfaenger. Bearbeitungsstatus bitte in der Liste pflegen.</p>",
+                      "emailMessage/Importance": "High"
+                    },
+                    "authentication": "@parameters('$authentication')"
+                  },
+                  "description": "Empfänger: Umgebungsvariable bsbf_FehlerEmpfaenger (mehrere Adressen mit ; trennen)."
+                }
+              }
+            },
+            "Für_jeden_Eintrag": {
+              "type": "Foreach",
+              "foreach": "@body('Neue_Fehlereinträge_abrufen')?['value']",
+              "runAfter": {
+                "Bedingung_-_Einträge_des_Dienstkontos_vorhanden": [
+                  "Succeeded"
+                ]
+              },
+              "actions": {
+                "Eintrag_als_benachrichtigt_markieren": {
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_sharepointonline",
+                      "operationId": "PatchItem",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline"
+                    },
+                    "parameters": {
+                      "dataset": "@parameters('BS-BF SiteCollection-URL (bsbf_SiteCollectionUrl)')",
+                      "table": "@parameters('BS-BF Fehlerprotokoll-Liste (bsbf_FehlerprotokollListe)')",
+                      "id": "@items('Für_jeden_Eintrag')?['ID']",
+                      "item/Title": "@items('Für_jeden_Eintrag')?['Title']",
+                      "item/Benachrichtigt": true
+                    },
+                    "authentication": "@parameters('$authentication')"
+                  },
+                  "runAfter": {},
+                  "description": "Titel ist Pflichtfeld und wird unverändert mitgegeben."
+                }
+              },
+              "description": "Alle abgerufenen Einträge als benachrichtigt markieren – erst nach erfolgreichem Versand. Einträge anderer Konten werden ebenfalls markiert (nicht gemeldet)."
             }
           },
-          "description": "Ohne Empfänger wird nichts gesendet (der Eintrag bleibt in der Liste)."
+          "description": "Ohne Empfänger bleibt alles unverändert (Einträge werden gemeldet, sobald Empfänger hinterlegt sind)."
         }
       },
       "outputs": {}

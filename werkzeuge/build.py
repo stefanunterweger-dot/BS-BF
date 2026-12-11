@@ -362,6 +362,7 @@ def build(cfg, prefix, flow_prefix, exp, run_name, info):
         # Parameter nachtragen (Generator hat nur genutzte Variablen registriert)
         gen_cfg['_envvars_by_param'] = {v['param']: v for v in envvars.values()}
         definition['parameters'] = gen.parameters_block()
+        notizen = cap_descriptions(definition)
 
         if p_view:
             schema_v = [k for k, v in envvars.items() if v['param'] == p_view][0]
@@ -422,7 +423,7 @@ def build(cfg, prefix, flow_prefix, exp, run_name, info):
         ueber.append({'name': flow_name, 'web': web_label, 'status': e['status'], 'liste': list_title or '–', 'quelle': item['Type'],
                       'wf': wf_name, 'start': trig_text, 'aktionen': stats['count'], 'tiefe': stats['depth'],
                       'hinweise': len(notes), 'datei': slug(flow_name.replace('|', ' '), 90) + '.md',
-                      'id': fid, 'notes': notes, 'pseudo': '\n'.join(pseudo(model)),
+                      'id': fid, 'notes': notes, 'pseudo': '\n'.join(pseudo(model)), 'notizen': notizen,
                       'aktionsnamen': collect_names(definition['actions'], [])})
 
     # ------------------------------------------------------------ Solution schreiben
@@ -437,12 +438,14 @@ def build(cfg, prefix, flow_prefix, exp, run_name, info):
         by_param = {v['param']: v for v in envvars.values()}
         pb = {'$connections': {'defaultValue': {}, 'type': 'Object'},
               '$authentication': {'defaultValue': {}, 'type': 'SecureObject'}}
-        for pn in (g['sitecoll'], g['errlog'], g['error']):
+        for pn in (g['sitecoll'], g['errlog'], g['error'], g['service']):
             v = by_param[pn]
             pb[pn] = {'defaultValue': v['flow_default'], 'type': v['flow_type'],
                       'metadata': {'schemaName': v['schema'], 'description': v['description']}}
-        definition = benachrichtigung.definition(g['sitecoll'], g['errlog'], g['error'], cfg.get('zeitzone', 'W. Europe Standard Time'),
-                                                 int(cfg.get('triggerIntervallMinuten', 1)), pb)
+        intervall = int(cfg.get('fehlerbenachrichtigungIntervallMinuten', 15))
+        definition = benachrichtigung.definition(g['sitecoll'], g['errlog'], g['error'], g['service'],
+                                                 cfg.get('zeitzone', 'W. Europe Standard Time'), intervall, pb)
+        notizen_zusatz = cap_descriptions(definition)
         flow_name = '%s | (Stammweb) | Flow-Fehlerprotokoll | Fehlerbenachrichtigung' % flow_prefix
         conn = {'shared_sharepointonline': {'runtimeSource': 'embedded', 'connection': {
                     'connectionReferenceLogicalName': prefix + '_SharePointOnline'}, 'api': {'name': 'shared_sharepointonline'}},
@@ -451,21 +454,30 @@ def build(cfg, prefix, flow_prefix, exp, run_name, info):
         fid = str(uuid.uuid5(NS, 'flow|zusatz|fehlerbenachrichtigung'))
         file_name = '%s-%s.json' % (slug(flow_name.replace('|', ' '), 60).replace('_', ''), fid.upper())
         flows.append({'id': fid, 'name': flow_name, 'file': file_name,
-                      'description': 'Zusätzlicher Flow (kein Gegenstück in SharePoint 2016): verständigt bei jedem neuen Eintrag in '
-                                     'der Fehlerprotokoll-Liste die Empfänger aus bsbf_FehlerEmpfaenger.',
+                      'description': 'Zusätzlicher Flow (kein Gegenstück in SharePoint 2016): verständigt alle %d Minuten die '
+                                     'Empfänger aus bsbf_FehlerEmpfaenger über neue Einträge in der Fehlerprotokoll-Liste '
+                                     '(eine Sammelmail je Lauf).' % intervall,
                       'json': {'properties': {'connectionReferences': conn, 'definition': definition, 'templateName': ''},
                                'schemaVersion': '1.0.0.0'}})
         stats = count_actions(definition['actions'])
         ueber.append({'name': flow_name, 'web': '(Stammweb)', 'status': 'zusätzlich', 'liste': 'Flow-Fehlerprotokoll',
-                      'quelle': 'neu', 'wf': 'Fehlerbenachrichtigung', 'start': 'beim Erstellen',
-                      'aktionen': stats['count'], 'tiefe': stats['depth'], 'hinweise': 2,
+                      'quelle': 'neu', 'wf': 'Fehlerbenachrichtigung', 'start': 'nach Zeitplan (alle %d Minuten)' % intervall,
+                      'aktionen': stats['count'], 'tiefe': stats['depth'], 'hinweise': 4, 'notizen': notizen_zusatz,
                       'datei': slug(flow_name.replace('|', ' '), 90) + '.md', 'id': fid,
                       'notes': ['Zusätzlicher Flow ohne Gegenstück in SharePoint 2016 (Kundenwunsch).',
-                                'Schreibt eigene Fehler bewusst nicht ins Fehlerprotokoll (sonst Endlosschleife bei Mailfehlern); '
-                                'Fehler dieses Flows sind nur im Ausführungsverlauf sichtbar.'],
-                      'pseudo': 'NEUER EINTRAG in Fehlerprotokoll-Liste (Stamm-Websitesammlung)\n'
-                                '  WENN bsbf_FehlerEmpfaenger nicht leer\n'
-                                '    MAIL an bsbf_FehlerEmpfaenger: Flow, Zeitpunkt, Unterweb, Liste, Fehlermeldung, Links',
+                                'Sammelflow nach Zeitplan: eine Mail je Lauf (keine Mailflut bei Massenfehlern); läuft regelmäßig '
+                                'und wird daher nicht wegen fehlender Auslöseraktivität abgeschaltet.',
+                                'Gemeldet werden nur Einträge des Dienstkontos (bsbf_DienstkontoEMail); alle Werte HTML-maskiert, '
+                                'Links nur für https-Adressen.',
+                                'Schreibt eigene Fehler bewusst nicht ins Fehlerprotokoll (sonst Endlosschleife bei Mailfehlern). '
+                                'Scheitert er 14 Tage lang, schaltet Power Automate ihn ab – Mitbesitzer mit gelesenem Postfach '
+                                'eintragen (erhält die Warnmails).'],
+                      'pseudo': 'ALLE %d MINUTEN\n'
+                                '  Einträge mit Benachrichtigt = Nein abrufen (höchstens %d)\n'
+                                '  WENN Einträge vorhanden UND bsbf_FehlerEmpfaenger nicht leer\n'
+                                '    nur Einträge des Dienstkontos\n'
+                                '    WENN welche vorhanden: SAMMELMAIL an bsbf_FehlerEmpfaenger (Tabelle)\n'
+                                '    alle abgerufenen Einträge: Benachrichtigt = Ja' % (intervall, benachrichtigung.MAX_EINTRAEGE),
                       'aktionsnamen': collect_names(definition['actions'], [])})
 
     # Nur Umgebungsvariablen, die ein enthaltener Flow tatsächlich verwendet
@@ -647,11 +659,38 @@ def write_docs(ueber, run_name, info, ev_list, accounts, groups, cfg, entfallen=
               '| Kundenstatus | %s |' % u['status'], '| Start | %s |' % u['start'], '| Aktionen | %d |' % u['aktionen'], '| Flow-ID | `%s` |' % u['id'], '',
               '## Hinweise zur Umsetzung', '']
         md += ['- ' + n for n in u['notes']] or ['- keine']
+        if u.get('notizen'):
+            md += ['', '## Vollständige Notizen (im Flow auf %d Zeichen gekürzt)' % DESC_MAX, '']
+            md += ['- **%s**: %s' % (n.replace('_', ' '), t.replace('|', '\\|')) for n, t in u['notizen']]
         md += ['', '## Ursprüngliche Logik (vereinfachte Darstellung)', '', '```', u['pseudo'], '```', '',
                '## Aktionen im Flow', '']
         md += ['- `%s`' % a for a in u['aktionsnamen']]
         with open(os.path.join(fdir, u['datei']), 'w', encoding='utf-8') as f:
             f.write('\n'.join(md) + '\n')
+
+
+DESC_MAX = 256   # Microsoft-Grenze für „description“ von Auslöser und Aktionen
+
+
+def cap_descriptions(definition):
+    """Notizen auf DESC_MAX kürzen; liefert (Aktionsname, Volltext) der gekürzten für die Doku."""
+    lang = []
+
+    def walk(acts):
+        for name, a in acts.items():
+            d = a.get('description')
+            if isinstance(d, str) and len(d) > DESC_MAX:
+                lang.append((name, d))
+                a['description'] = d[:DESC_MAX - 1].rstrip() + '…'
+            walk(a.get('actions', {}))
+            walk(a.get('else', {}).get('actions', {}))
+            for case in a.get('cases', {}).values():
+                walk(case.get('actions', {}))
+            walk(a.get('default', {}).get('actions', {}))
+
+    walk(definition.get('triggers', {}))
+    walk(definition.get('actions', {}))
+    return lang
 
 
 if __name__ == '__main__':

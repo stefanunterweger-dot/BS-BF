@@ -91,7 +91,7 @@ Alte Links auf `https://connect.oebb.at/sites/BS-BF` in Mailtexten werden durch 
 
 | SharePoint 2016 | Power Automate |
 |---|---|
-| Benutzer (`buero\…`, `org\…`) | Adresse aus `bsbf_EmpfaengerZuordnung` |
+| Benutzer (`buero\…`, `org\…`) | Adresse aus `bsbf_EmpfaengerZuordnung`; ab 6 Personen je Mailfeld über eine Aktion *Empfänger zuordnen* (Auswählen) direkt vor der Mail – hält die Ausdrücke unter der Grenze von 8.192 Zeichen |
 | SharePoint-Gruppe | einmal je Lauf per *HTTP-Anforderung an SharePoint senden* aufgelöst (`sitegroups/getbyname`). Fehlt die Gruppe, läuft der Flow ohne diese Empfänger weiter. |
 | feste Mailadresse | unverändert; Teile ohne `@` (z. B. `&nbsp;`) werden entfernt |
 | Personenfeld / Variable | Mailadresse aus dem Feld bzw. der Variable. SharePoint-Gruppen in Personenfeldern liefern keine Adresse und entfallen (Hinweis auf der Flowseite) |
@@ -124,9 +124,21 @@ keine Mail).
 
 ### Flow „Fehlerbenachrichtigung“ (zusätzlich, kein Gegenstück in SharePoint 2016)
 
-`BS-BF | (Stammweb) | Flow-Fehlerprotokoll | Fehlerbenachrichtigung` startet bei jedem neuen Eintrag in der Liste
-`bsbf_FehlerprotokollListe` der Stamm-Websitesammlung und sendet eine Mail an die Empfänger in
-`bsbf_FehlerEmpfaenger` (mehrere Adressen mit `;` trennen; Pflege: Lösung → Umgebungsvariable → *Aktueller Wert*).
-Inhalt: Flow, Zeitpunkt, Unterweb, Liste, Fehlermeldung, Links zur Ausführung, zum Element und zum Protokolleintrag.
-Der Flow schreibt eigene Fehler bewusst nicht ins Protokoll (sonst Endlosschleife bei Mailfehlern); sie sind im
-Ausführungsverlauf sichtbar. Abschaltbar mit `"fehlerbenachrichtigung": false` in `konfiguration/solution.json`.
+`BS-BF | (Stammweb) | Flow-Fehlerprotokoll | Fehlerbenachrichtigung` ist ein **Sammelflow nach Zeitplan**
+(Standard alle 15 Minuten, `fehlerbenachrichtigungIntervallMinuten` in `konfiguration/solution.json`):
+
+1. höchstens 100 Einträge mit *Benachrichtigt = Nein* aus `bsbf_FehlerprotokollListe` der Stamm-Websitesammlung
+   abrufen (Spalte indiziert),
+2. nur wenn Einträge da sind und `bsbf_FehlerEmpfaenger` gesetzt ist: Einträge des Dienstkontos
+   (`bsbf_DienstkontoEMail`) auswählen und **eine** Mail mit einer Tabelle an `bsbf_FehlerEmpfaenger` senden
+   (mehrere Adressen mit `;` trennen; Pflege: Lösung → Umgebungsvariable → *Aktueller Wert*). Inhalt je Zeile:
+   Zeitpunkt, Flow, Unterweb/Liste, Fehlermeldung, Links zur Ausführung, zum Element und zum Protokolleintrag.
+3. erst danach alle abgerufenen Einträge auf *Benachrichtigt = Ja* setzen – scheitert der Versand, folgen sie im
+   nächsten Lauf.
+
+Warum kein Auslöser je Eintrag: keine Mailflut bei Massenfehlern, und ein Flow, der regelmäßig läuft, wird nicht
+wegen fehlender Auslöseraktivität (90 Tage) abgeschaltet. Sicherheit: Einträge anderer Konten werden nicht gemeldet,
+alle Werte werden HTML-maskiert, Links nur für `https://`-Adressen. Last: ein Abruf je Intervall (96 am Tag bei
+15 Minuten). Der Flow schreibt eigene Fehler bewusst nicht ins Protokoll (sonst Endlosschleife bei Mailfehlern);
+scheitert er 14 Tage lang, schaltet Power Automate ihn ab – deshalb einen Mitbesitzer mit gelesenem Postfach
+eintragen (erhält die Warnmails). Abschaltbar mit `"fehlerbenachrichtigung": false` in `konfiguration/solution.json`.

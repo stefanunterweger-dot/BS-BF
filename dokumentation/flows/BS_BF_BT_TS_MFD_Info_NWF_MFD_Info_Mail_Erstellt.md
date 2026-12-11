@@ -7,7 +7,7 @@
 | Ursprung | Nintex-Workflow „NWF_MFD-Info_Mail-Erstellt“ |
 | Kundenstatus | grün |
 | Start | beim Erstellen |
-| Aktionen | 28 |
+| Aktionen | 37 |
 | Flow-ID | `1516c4a2-e8c4-5093-983b-f0b64ca87d22` |
 
 ## Hinweise zur Umsetzung
@@ -15,6 +15,12 @@
 - Der zusätzliche manuelle Start aus SharePoint 2016 ist nicht enthalten (bei Bedarf eigenen Sofort-Flow für ausgewählte Elemente ergänzen).
 - Felder werden im Ablauf geschrieben und danach wieder gelesen (Aenderungsmail) – Elementdaten werden in der Variable varElement nachgeführt.
 - Pflichtfelder der Liste werden bei „Element aktualisieren“ mit ihrem aktuellen Wert mitgegeben (Vorgabe des SharePoint-Connectors): Ansprechpartner, Datum, Detailinfo, Infotype, Server, Title.
+
+## Vollständige Notizen (im Flow auf 256 Zeichen gekürzt)
+
+- **E-Mail senden - an z221992 20**: Original-Empfänger: An=buero\z221992, buero\z212578, buero\z248283, buero\z228678, buero\z204678, buero\z237681, buero\z270186, buero\z640726, org\z263656, buero\z403809, buero\z202778, buero\z205682, buero\g510005, buero\bfzv-beko, buero\g940642, buero\g800170, buero\g512129, buero\g510610, buero\z222465, buero\z206862, buero\z414546; Cc=buero\z643139, buero\z268024, buero\z214094, buero\z165169, buero\z215978, buero\z267357, buero\f001459, buero\g940572, buero\g940571, buero\g940570, buero\g940575, buero\g940576, buero\z240300, buero\z202724, buero\z627342, buero\z603817, buero\z252030, buero\z225752, buero\z278823, buero\z219900, buero\z250974, buero\z216651
+- **E-Mail senden - an z237681 3**: Original-Empfänger: An=buero\z237681, buero\z270186, buero\g940642, buero\z414546; Cc=buero\z643139, buero\z268024, buero\z214094, buero\z165169, buero\z215978, buero\z267357, buero\g940572, buero\f001459, buero\z240300, buero\z202724, buero\z627342, buero\z603817
+- **E-Mail senden - an z221992 4**: Original-Empfänger: An=buero\z221992, buero\z640726, buero\g510610, org\z263656, buero\z403809; Cc=buero\z643139, buero\z268024, buero\z214094, buero\z165169, buero\z215978, buero\z267357, buero\g940572, buero\f001459, buero\z240300, buero\z202724, buero\z627342, buero\z603817
 
 ## Ursprüngliche Logik (vereinfachte Darstellung)
 
@@ -82,20 +88,29 @@ PROTOKOLL "Änderungsmail NEIN? = {Feld:Aenderungsmail}"
 
 - `Variablen_initialisieren`
 - `Versuch_-_Hauptablauf`
+- `Empfänger_zuordnen_-_An_g940572_5`
 - `E-Mail_senden_-_an_g940572_5`
 - `Bedingung_-_Mail-Bfz-Leiter_ist_An_alle_BFZ-Leiter`
+- `Empfänger_zuordnen_-_An_z221992_20`
+- `Empfänger_zuordnen_-_Cc_z221992_20`
 - `E-Mail_senden_-_an_z221992_20`
 - `Bedingung_-_Mail-Bfz-Leiter_ist_BFZ-Linz`
+- `Empfänger_zuordnen_-_Cc_z221992_3`
 - `E-Mail_senden_-_an_z221992_3`
 - `Bedingung_-_Mail-Bfz-Leiter_ist_BFZ-Villach`
+- `Empfänger_zuordnen_-_Cc_z228678_3`
 - `E-Mail_senden_-_an_z228678_3`
 - `Bedingung_-_Mail-Bfz-Leiter_ist_BFZ-Wien-Bfz`
+- `Empfänger_zuordnen_-_Cc_z237681_3`
 - `E-Mail_senden_-_an_z237681_3`
 - `Bedingung_-_Mail-Bfz-Leiter_ist_BFZ-Wien-Zur`
+- `Empfänger_zuordnen_-_Cc_z221992_4`
 - `E-Mail_senden_-_an_z221992_4`
 - `Bedingung_-_Mail-Bfz-Leiter_ist_BFZ-Salzburg`
+- `Empfänger_zuordnen_-_Cc_g800170_2`
 - `E-Mail_senden_-_an_g800170_2`
 - `Bedingung_-_Mail-Bfz-Leiter_ist_BFZ-Innsbruck`
+- `Empfänger_zuordnen_-_Cc_g800031_2`
 - `E-Mail_senden_-_an_g800031_2`
 - `Element_aktualisieren_-_Änderungsmail`
 - `Elementdaten_nachführen_-_Änderungsmail`

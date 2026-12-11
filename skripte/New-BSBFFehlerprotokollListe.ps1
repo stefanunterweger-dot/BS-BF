@@ -12,18 +12,22 @@
     - Anmeldung interaktiv mit dem eigenen Konto (delegiert). Das Konto braucht Vollzugriff auf die Website.
     - Das Skript kann mehrfach ausgeführt werden: Vorhandene Liste und Spalten bleiben erhalten, Fehlendes wird ergänzt.
     - Mit -Dienstkonto erhält das Konto der SharePoint-Verbindung der Flows Mitwirken-Rechte auf der Liste
-      (die Liste erhält dafür eigene Berechtigungen, die bestehenden werden kopiert).
+      (die Liste erhält dafür eigene Berechtigungen, die bestehenden werden kopiert). Alle anderen Konten und
+      Gruppen mit Schreibrecht (außer Vollzugriff und -Bearbeiter) werden auf Lesen gesetzt: Nur die Flows sollen
+      Einträge anlegen. Mit -SchreibrechteBelassen bleibt das aus.
+    - Spalte Benachrichtigt: setzt der Flow „Fehlerbenachrichtigung“ nach dem Versand der Sammelmail auf Ja.
 
     Spalten (interne Namen, müssen so heißen – die Flows schreiben genau diese):
       Title (Anzeige "Flow"), Zeitpunkt, Unterweb, Liste, Fehlermeldung, Ausfuehrung, ElementLink, FlowId, LaufId,
-      Umgebung, Bearbeitungsstatus, Bemerkung
+      Umgebung, Bearbeitungsstatus, Bemerkung, Benachrichtigt
 
     Nach dem Anlegen: Titel (oder GUID) der Liste in die Umgebungsvariable bsbf_FehlerprotokollListe eintragen
     (Standard "Flow-Fehlerprotokoll" passt, wenn der Titel nicht geändert wird).
 
 .EXAMPLE
     .\New-BSBFFehlerprotokollListe.ps1 -SiteUrl "https://contoso.sharepoint.com/sites/BS-BF" `
-        -ClientId "00000000-0000-0000-0000-000000000000" -Dienstkonto "svc-flow@contoso.com"
+        -ClientId "00000000-0000-0000-0000-000000000000" -Dienstkonto "svc-flow@contoso.com" `
+        -Bearbeiter "admin1@contoso.com", "admin2@contoso.com"
 #>
 [CmdletBinding()]
 param(
@@ -38,7 +42,13 @@ param(
     [string] $ListenTitel = 'Flow-Fehlerprotokoll',
 
     # Optional: Konto der SharePoint-Verbindung der Flows (UPN), erhält Mitwirken auf der Liste
-    [string] $Dienstkonto = ''
+    [string] $Dienstkonto = '',
+
+    # Optional: Personen (UPN), die Fehler bearbeiten (Bearbeitungsstatus, Bemerkung) – erhalten Mitwirken
+    [string[]] $Bearbeiter = @(),
+
+    # Schreibrechte anderer Konten nicht auf Lesen setzen
+    [switch] $SchreibrechteBelassen
 )
 
 $ErrorActionPreference = 'Stop'
@@ -83,6 +93,8 @@ $spalten = @(
     '<Field Type="Text" Name="Umgebung" StaticName="Umgebung" DisplayName="Umgebung" MaxLength="255" />'
     '<Field Type="Choice" Name="Bearbeitungsstatus" StaticName="Bearbeitungsstatus" DisplayName="Bearbeitungsstatus" Format="Dropdown" Indexed="TRUE"><Default>Offen</Default><CHOICES><CHOICE>Offen</CHOICE><CHOICE>In Bearbeitung</CHOICE><CHOICE>Erledigt</CHOICE></CHOICES></Field>'
     '<Field Type="Note" Name="Bemerkung" StaticName="Bemerkung" DisplayName="Bemerkung" RichText="FALSE" NumLines="4" />'
+    # Vom Flow „Fehlerbenachrichtigung“ gesetzt; indiziert, weil der Flow danach filtert
+    '<Field Type="Boolean" Name="Benachrichtigt" StaticName="Benachrichtigt" DisplayName="Benachrichtigt" Indexed="TRUE"><Default>0</Default></Field>'
 )
 $vorhanden = @{}
 Get-PnPField -List $liste | ForEach-Object { $vorhanden[$_.InternalName] = $_.TypeAsString }
@@ -101,6 +113,16 @@ foreach ($xml in $spalten) {
     $mitId = $xml -replace '^<Field ', ('<Field ID="{' + [guid]::NewGuid() + '}" ')
     Add-PnPFieldFromXml -List $liste -FieldXml $mitId | Out-Null
     Write-Host "  Spalte $name angelegt" -ForegroundColor Green
+    if ($name -eq 'Benachrichtigt') {
+        # Bereits vorhandene Einträge gelten als gemeldet (sonst kämen sie alle in der ersten Sammelmail)
+        $alt = @(Get-PnPListItem -List $liste -PageSize 500 -Fields 'ID')
+        if ($alt.Count -gt 0) {
+            $batch = New-PnPBatch
+            foreach ($e in $alt) { Set-PnPListItem -List $liste -Identity $e.Id -Values @{ Benachrichtigt = $true } -Batch $batch | Out-Null }
+            Invoke-PnPBatch -Batch $batch
+            Write-Host "  $($alt.Count) vorhandene Einträge als benachrichtigt markiert"
+        }
+    }
 }
 
 # ------------------------------------------------------------------ Ansichten
@@ -114,16 +136,52 @@ if (-not (Get-PnPView -List $liste -Identity 'Offene Fehler' -ErrorAction Silent
     Write-Host "Ansicht 'Offene Fehler' angelegt" -ForegroundColor Green
 }
 
-# ------------------------------------------------------------------ Berechtigung Dienstkonto
+# ------------------------------------------------------------------ Berechtigungen
 if ($Dienstkonto) {
     $liste = Get-PnPList -Identity $liste.Id -Includes HasUniqueRoleAssignments
     if (-not $liste.HasUniqueRoleAssignments) {
         Set-PnPList -Identity $liste -BreakRoleInheritance -CopyRoleAssignments | Out-Null
     }
-    # Rollenname sprachunabhängig über den Rollentyp ermitteln
-    $rolle = Get-PnPRoleDefinition | Where-Object { $_.RoleTypeKind -eq 'Contributor' } | Select-Object -First 1
-    Set-PnPListPermission -Identity $liste -User $Dienstkonto -AddRole $rolle.Name | Out-Null
-    Write-Host "Dienstkonto $Dienstkonto hat '$($rolle.Name)' auf der Liste." -ForegroundColor Green
+    # Rollennamen sprachunabhängig über den Rollentyp ermitteln
+    $rollen = Get-PnPRoleDefinition
+    $mitwirken = ($rollen | Where-Object { $_.RoleTypeKind -eq 'Contributor' } | Select-Object -First 1).Name
+    $lesen = ($rollen | Where-Object { $_.RoleTypeKind -eq 'Reader' } | Select-Object -First 1).Name
+    $berechtigt = @($Dienstkonto) + $Bearbeiter | ForEach-Object { $_.ToLowerInvariant() }
+
+    if (-not $SchreibrechteBelassen) {
+        # Wer außer Vollzugriff, Dienstkonto und Bearbeitern Einträge anlegen darf, wird auf Lesen gesetzt
+        $kannSchreiben = @{}
+        foreach ($r in $rollen) {
+            Get-PnPProperty -ClientObject $r -Property BasePermissions | Out-Null
+            $kannSchreiben[$r.Name] = $r.BasePermissions.Has([Microsoft.SharePoint.Client.PermissionKind]::AddListItems)
+        }
+        $aenderungen = @()
+        foreach ($ra in (Get-PnPProperty -ClientObject $liste -Property RoleAssignments)) {
+            Get-PnPProperty -ClientObject $ra -Property Member, RoleDefinitionBindings | Out-Null
+            $namen = @($ra.RoleDefinitionBindings | ForEach-Object { $_.Name })
+            if ($ra.RoleDefinitionBindings | Where-Object { $_.RoleTypeKind -eq 'Administrator' }) { continue }
+            $login = $ra.Member.LoginName.ToLowerInvariant()
+            if ($berechtigt | Where-Object { $login.EndsWith("|$_") -or $login -eq $_ }) { continue }
+            $schreib = @($namen | Where-Object { $kannSchreiben[$_] })
+            if ($schreib.Count -gt 0) {
+                $aenderungen += [pscustomobject]@{ Member = $ra.Member; Rollen = $schreib }
+            }
+        }
+        foreach ($a in $aenderungen) {
+            $ziel = if ($a.Member.PrincipalType -eq 'SharePointGroup') { @{ Group = $a.Member.Title } } else { @{ User = $a.Member.LoginName } }
+            # erst Lesen geben, dann Schreibrollen entfernen (eine Zuweisung ohne Rolle ist nicht zulässig)
+            Set-PnPListPermission -Identity $liste @ziel -AddRole $lesen | Out-Null
+            foreach ($rn in $a.Rollen) { Set-PnPListPermission -Identity $liste @ziel -RemoveRole $rn | Out-Null }
+            Write-Host "  $($a.Member.Title): $($a.Rollen -join ', ') → $lesen" -ForegroundColor Yellow
+        }
+    }
+
+    foreach ($konto in @($Dienstkonto) + $Bearbeiter) {
+        Set-PnPListPermission -Identity $liste -User $konto -AddRole $mitwirken | Out-Null
+        Write-Host "$konto hat '$mitwirken' auf der Liste." -ForegroundColor Green
+    }
+} else {
+    Write-Warning 'Ohne -Dienstkonto erbt die Liste die Rechte der Website: Alle Mitglieder können Einträge anlegen.'
 }
 
 $liste = Get-PnPList -Identity $liste.Id

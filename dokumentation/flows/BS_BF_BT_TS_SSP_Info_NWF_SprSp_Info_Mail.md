@@ -18,6 +18,10 @@
 - Variable var_Mail_an-1: ungültige Adressteile entfernt: &nbsp
 - Pflichtfelder der Liste werden bei „Element aktualisieren“ mit ihrem aktuellen Wert mitgegeben (Vorgabe des SharePoint-Connectors): Ansprechpartner, Bereich, Datum, Detailinfo, Title.
 
+## Vollständige Notizen (im Flow auf 256 Zeichen gekürzt)
+
+- **Bedingung - … oder Mail-Nord ist Ja**: Original: ((((((Feld[Mail_x002d_BT:Choice] Equal "Ja" ODER Feld[Mail_x002d_ZEM:Choice] Equal "Ja") ODER Feld[Mail_x002d_Ost:Choice] Equal "Ja") ODER Feld[Mail_x002d_Sued:Choice] Equal "Ja") ODER Feld[Mail_x002d_West:Choice] Equal "Ja") ODER Feld[Mail_x002d_Mitte:Choice] Equal "Ja") ODER Feld[Mail_x002d_Nord:Choice] Equal "Ja")
+
 ## Ursprüngliche Logik (vereinfachte Darstellung)
 
 ```

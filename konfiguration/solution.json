@@ -14,6 +14,7 @@
   "flowsAktiv": false,
   "zeitzone": "W. Europe Standard Time",
   "triggerIntervallMinuten": 1,
+  "fehlerbenachrichtigungIntervallMinuten": 15,
   "protokollAlsCompose": false,
   "alteSiteUrls": [
     "https://connect.oebb.at/sites/BS-BF",

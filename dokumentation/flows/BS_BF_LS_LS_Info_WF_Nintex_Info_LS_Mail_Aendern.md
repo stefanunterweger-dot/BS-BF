@@ -7,7 +7,7 @@
 | Ursprung | Nintex-Workflow „WF-Nintex_Info-LS_Mail_Ändern“ |
 | Kundenstatus | grün |
 | Start | beim Ändern |
-| Aktionen | 44 |
+| Aktionen | 45 |
 | Flow-ID | `690e9881-5fb2-5ed7-ab3a-32c548dbc001` |
 
 ## Hinweise zur Umsetzung
@@ -106,6 +106,7 @@ FELD SETZEN Aenderungsmail (Choice) = "Nein"
 - `Bedingung_-_Mail-NM_ist_Ja`
 - `E-Mail_senden_-_an_f001458_1`
 - `Bedingung_-_Mail-LS-ALL_ist_Ja`
+- `Empfänger_zuordnen_-_An_z259993_6`
 - `E-Mail_senden_-_an_z259993_6`
 - `Bedingung_-_Mail-LS-Ost_ist_Ja`
 - `E-Mail_senden_-_an_f001960_2`

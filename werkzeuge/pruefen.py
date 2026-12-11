@@ -217,6 +217,8 @@ def check_flow(path):
                 errs.append('Unzulässiges Zeichen im Aktionsnamen: %s' % n)
             if n in all_actions:
                 errs.append('Doppelter Aktionsname: %s' % n)
+            if len(a.get('description') or '') > 256:
+                errs.append('Notiz von %s länger als 256 Zeichen' % n)
             all_actions[n] = {'action': a, 'loops': list(loops), 'scope': id(actions)}
             for p in a.get('runAfter', {}):
                 if p not in names:
@@ -274,6 +276,8 @@ def check_flow(path):
             errs.append('%s %s: %s' % (owner, where, e))
             return
         for ex in exprs:
+            if len(ex) > 8192:
+                errs.append('%s %s: Ausdruck mit %d Zeichen (Grenze 8.192)' % (owner, where, len(ex)))
             try:
                 calls = Parser(tokenize(ex)).parse_all()
             except ExprError as e:
@@ -287,6 +291,8 @@ def check_flow(path):
                 ref = args[0][0][1]
                 if fn in REF_FUNCS and ref not in all_actions:
                     errs.append('%s: %s(%r) – Aktion fehlt' % (owner, fn, ref))
+                elif fn in REF_FUNCS and not set(all_actions[ref]['loops']) <= set(loops):
+                    errs.append('%s: %s(%r) – Aktion liegt in einer Schleife, von außen nicht referenzierbar' % (owner, fn, ref))
                 if fn == 'items' and ref not in loops:
                     errs.append('%s: items(%r) außerhalb der Schleife' % (owner, ref))
                 if fn == 'variables' and ref not in variables:
@@ -295,6 +301,8 @@ def check_flow(path):
                     errs.append('%s: parameters(%r) nicht definiert' % (owner, ref))
 
     for tn, t in df['triggers'].items():
+        if len(t.get('description') or '') > 256:
+            errs.append('Notiz des Auslösers %s länger als 256 Zeichen' % tn)
         for where, s in walk_strings(t):
             check_value(tn, [], s, where)
     for n, info in all_actions.items():
