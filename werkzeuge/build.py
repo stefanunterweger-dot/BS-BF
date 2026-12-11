@@ -467,17 +467,19 @@ def build(cfg, prefix, flow_prefix, exp, run_name, info):
                       'notes': ['Zusätzlicher Flow ohne Gegenstück in SharePoint 2016 (Kundenwunsch).',
                                 'Sammelflow nach Zeitplan: eine Mail je Lauf (keine Mailflut bei Massenfehlern); läuft regelmäßig '
                                 'und wird daher nicht wegen fehlender Auslöseraktivität abgeschaltet.',
-                                'Gemeldet werden nur Einträge des Dienstkontos (bsbf_DienstkontoEMail); alle Werte HTML-maskiert, '
-                                'Links nur für https-Adressen.',
-                                'Schreibt eigene Fehler bewusst nicht ins Fehlerprotokoll (sonst Endlosschleife bei Mailfehlern). '
-                                'Scheitert er 14 Tage lang, schaltet Power Automate ihn ab – Mitbesitzer mit gelesenem Postfach '
-                                'eintragen (erhält die Warnmails).'],
+                                'Inhalte nur für Einträge des Dienstkontos (bsbf_DienstkontoEMail); andere werden in der Mail '
+                                'gezählt, nie still verworfen. Alle Werte HTML-maskiert, Links nur zu Power Automate bzw. zum '
+                                'SharePoint-Host. Höchstens ein Lauf gleichzeitig.',
+                                'Eigene Fehler: kurze Direktmail an bsbf_FehlerEmpfaenger (höchstens etwa einmal je Stunde), '
+                                'bewusst kein Eintrag ins Fehlerprotokoll (sonst Endlosschleife). Scheitert er 14 Tage lang, '
+                                'schaltet Power Automate ihn ab – Mitbesitzer mit gelesenem Postfach eintragen.'],
                       'pseudo': 'ALLE %d MINUTEN\n'
                                 '  Einträge mit Benachrichtigt = Nein abrufen (höchstens %d)\n'
                                 '  WENN Einträge vorhanden UND bsbf_FehlerEmpfaenger nicht leer\n'
-                                '    nur Einträge des Dienstkontos\n'
-                                '    WENN welche vorhanden: SAMMELMAIL an bsbf_FehlerEmpfaenger (Tabelle)\n'
-                                '    alle abgerufenen Einträge: Benachrichtigt = Ja' % (intervall, benachrichtigung.MAX_EINTRAEGE),
+                                '    SAMMELMAIL an bsbf_FehlerEmpfaenger: Tabelle der Einträge des Dienstkontos,\n'
+                                '      Anzahl der Einträge anderer Konten\n'
+                                '    danach alle abgerufenen Einträge: Benachrichtigt = Ja\n'
+                                '  BEI FEHLER: Direktmail (höchstens etwa stündlich), Lauf fehlgeschlagen' % (intervall, benachrichtigung.MAX_EINTRAEGE),
                       'aktionsnamen': collect_names(definition['actions'], [])})
 
     # Nur Umgebungsvariablen, die ein enthaltener Flow tatsächlich verwendet

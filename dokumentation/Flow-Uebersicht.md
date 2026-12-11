@@ -35,7 +35,7 @@ Automatisch erzeugt von `werkzeuge/build.py` aus dem Export `WFExport_20261210_1
 | [BS-BF \| TEPOS \| TEPOS-Info \| WF-Nintex_Info-TEPOS_Mail_neu](flows/BS_BF_TEPOS_TEPOS_Info_WF_Nintex_Info_TEPOS_Mail_neu.md) | orange | Nintex | beim Erstellen | 29 | 3 | 2 |
 | [BS-BF \| TEPOS \| TEPOS-Info \| WF-Nintex_Info-TEPOS_Mail_Ändern](flows/BS_BF_TEPOS_TEPOS_Info_WF_Nintex_Info_TEPOS_Mail_Aendern.md) | orange | Nintex | beim Ändern | 34 | 4 | 2 |
 | [BS-BF \| ZEM \| KalenderZEM \| FelderFuellen-KalenderZEM](flows/BS_BF_ZEM_KalenderZEM_FelderFuellen_KalenderZEM.md) | grün | SPD2010 | beim Erstellen und Ändern | 10 | 3 | 1 |
-| [BS-BF \| (Stammweb) \| Flow-Fehlerprotokoll \| Fehlerbenachrichtigung](flows/BS_BF_Stammweb_Flow_Fehlerprotokoll_Fehlerbenachrichtigung.md) | zusätzlich | neu | nach Zeitplan (alle 15 Minuten) | 8 | 3 | 4 |
+| [BS-BF \| (Stammweb) \| Flow-Fehlerprotokoll \| Fehlerbenachrichtigung](flows/BS_BF_Stammweb_Flow_Fehlerprotokoll_Fehlerbenachrichtigung.md) | zusätzlich | neu | nach Zeitplan (alle 15 Minuten) | 12 | 4 | 4 |
 
 Grenzen in Power Automate: höchstens 500 Aktionen je Flow, Verschachtelungstiefe höchstens 8.
 

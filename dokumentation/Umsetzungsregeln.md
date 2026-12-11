@@ -129,16 +129,22 @@ keine Mail).
 
 1. höchstens 100 Einträge mit *Benachrichtigt = Nein* aus `bsbf_FehlerprotokollListe` der Stamm-Websitesammlung
    abrufen (Spalte indiziert),
-2. nur wenn Einträge da sind und `bsbf_FehlerEmpfaenger` gesetzt ist: Einträge des Dienstkontos
-   (`bsbf_DienstkontoEMail`) auswählen und **eine** Mail mit einer Tabelle an `bsbf_FehlerEmpfaenger` senden
-   (mehrere Adressen mit `;` trennen; Pflege: Lösung → Umgebungsvariable → *Aktueller Wert*). Inhalt je Zeile:
-   Zeitpunkt, Flow, Unterweb/Liste, Fehlermeldung, Links zur Ausführung, zum Element und zum Protokolleintrag.
+2. nur wenn Einträge da sind und `bsbf_FehlerEmpfaenger` gesetzt ist: **eine** Mail an `bsbf_FehlerEmpfaenger`
+   (mehrere Adressen mit `;` trennen; Pflege: Lösung → Umgebungsvariable → *Aktueller Wert*) mit einer Tabelle der
+   Einträge des Dienstkontos (`bsbf_DienstkontoEMail`, verglichen mit Mailadresse und Anmeldename des Erstellers).
+   Inhalt je Zeile: Zeitpunkt, Flow, Unterweb/Liste, Fehlermeldung, Links zur Ausführung, zum Element und zum
+   Protokolleintrag. Einträge anderer Konten werden nur gezählt (Hinweis in der Mail), nie still verworfen.
 3. erst danach alle abgerufenen Einträge auf *Benachrichtigt = Ja* setzen – scheitert der Versand, folgen sie im
    nächsten Lauf.
 
 Warum kein Auslöser je Eintrag: keine Mailflut bei Massenfehlern, und ein Flow, der regelmäßig läuft, wird nicht
-wegen fehlender Auslöseraktivität (90 Tage) abgeschaltet. Sicherheit: Einträge anderer Konten werden nicht gemeldet,
-alle Werte werden HTML-maskiert, Links nur für `https://`-Adressen. Last: ein Abruf je Intervall (96 am Tag bei
-15 Minuten). Der Flow schreibt eigene Fehler bewusst nicht ins Protokoll (sonst Endlosschleife bei Mailfehlern);
-scheitert er 14 Tage lang, schaltet Power Automate ihn ab – deshalb einen Mitbesitzer mit gelesenem Postfach
-eintragen (erhält die Warnmails). Abschaltbar mit `"fehlerbenachrichtigung": false` in `konfiguration/solution.json`.
+wegen fehlender Auslöseraktivität (90 Tage) abgeschaltet. Höchstens ein Lauf gleichzeitig (Parallelität 1), damit
+überlappende Läufe nichts doppelt senden. Sicherheit: Inhalte nur von Einträgen des Dienstkontos, alle Werte
+HTML-maskiert, Links nur zu `https://make.powerautomate.com/` bzw. zum SharePoint-Host der Stamm-Websitesammlung.
+Last: ein Abruf je Intervall (96 am Tag bei 15 Minuten).
+
+Eigene Fehler (Liste nicht erreichbar, Spalte fehlt, Rechte, Markieren gescheitert): Bereich *Fehler - Behandlung*
+sendet eine kurze Mail direkt an `bsbf_FehlerEmpfaenger` – nur im ersten Lauf jeder Stunde, damit ein Dauerfehler
+keine Mailflut auslöst – und beendet den Lauf als fehlgeschlagen. Ins Protokoll schreibt der Flow bewusst nicht
+(sonst Endlosschleife). Scheitert er 14 Tage lang, schaltet Power Automate ihn ab – deshalb einen Mitbesitzer mit
+gelesenem Postfach eintragen (erhält Warnmails). Abschaltbar mit `"fehlerbenachrichtigung": false` in `konfiguration/solution.json`.

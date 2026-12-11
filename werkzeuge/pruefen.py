@@ -24,7 +24,7 @@ concat substring slice replace guid toLower toUpper indexOf lastIndexOf startsWi
 contains empty first last intersection union join skip take createArray chunk sort reverse
 if equals less lessOrEquals greater greaterOrEquals and or not
 int float string bool array json xml xpath base64 base64ToString base64ToBinary dataUri decodeDataUri uriComponent
-uriComponentToString encodeUriComponent decodeUriComponent binary coalesce isInt isFloat
+uriComponentToString uriHost uriPath uriPathAndQuery uriPort uriQuery uriScheme encodeUriComponent decodeUriComponent binary coalesce isInt isFloat
 add sub mul div mod min max range rand
 utcNow addDays addHours addMinutes addSeconds addToTime subtractFromTime getFutureTime getPastTime startOfDay startOfHour
 startOfMonth dayOfWeek dayOfMonth dayOfYear month year formatDateTime convertFromUtc convertToUtc convertTimeZone ticks

@@ -90,8 +90,9 @@ Insgesamt 33 Umgebungsvariablen (nur solche, die ein enthaltener Flow verwendet)
   Ausführung, Element), danach wird der Lauf als fehlgeschlagen markiert.
 * **Zentrale Fehlerbenachrichtigung:** Der Flow `BS-BF | (Stammweb) | Flow-Fehlerprotokoll | Fehlerbenachrichtigung`
   läuft alle 15 Minuten und schickt **eine Sammelmail** mit allen neuen Einträgen an `bsbf_FehlerEmpfaenger`
-  (keine Mailflut bei Massenfehlern; erst nach erfolgreichem Versand gelten Einträge als gemeldet). Gemeldet werden
-  nur Einträge des Dienstkontos, alle Werte werden HTML-maskiert. Scheitert das Schreiben ins Protokoll, sendet der
+  (keine Mailflut bei Massenfehlern; erst nach erfolgreichem Versand gelten Einträge als gemeldet). Angezeigt werden
+  nur Einträge des Dienstkontos, alle Werte werden HTML-maskiert. Eigene Fehler meldet er direkt (höchstens etwa
+  stündlich). Scheitert das Schreiben ins Protokoll, sendet der
   betroffene Flow die Fehlermail selbst (Notfallweg).
 * **Ressourcenschonend:** alle Variablen in einer Aktion, aufeinanderfolgende Feldänderungen in einem
   Aktualisierungsaufruf, SharePoint-Gruppen einmal je Lauf aufgelöst, Werte aus Listen ohne Zusatzaktionen gelesen.

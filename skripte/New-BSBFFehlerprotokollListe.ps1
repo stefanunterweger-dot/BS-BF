@@ -148,37 +148,43 @@ if ($Dienstkonto) {
     $lesen = ($rollen | Where-Object { $_.RoleTypeKind -eq 'Reader' } | Select-Object -First 1).Name
     $berechtigt = @($Dienstkonto) + $Bearbeiter | ForEach-Object { $_.ToLowerInvariant() }
 
+    # Zuerst Dienstkonto und Bearbeiter berechtigen – danach erst andere herabstufen
+    foreach ($konto in @($Dienstkonto) + $Bearbeiter) {
+        Set-PnPListPermission -Identity $liste -User $konto -AddRole $mitwirken | Out-Null
+        Write-Host "$konto hat '$mitwirken' auf der Liste." -ForegroundColor Green
+    }
+
     if (-not $SchreibrechteBelassen) {
-        # Wer außer Vollzugriff, Dienstkonto und Bearbeitern Einträge anlegen darf, wird auf Lesen gesetzt
+        # Wer außer Vollzugriff, Dienstkonto und Bearbeitern Einträge anlegen darf, wird auf Lesen gesetzt.
+        # Direkt an der Rollenzuweisung (CSOM), ohne Konten neu aufzulösen – verwaiste oder migrierte Konten
+        # (z. B. i:0#.w|buero\…) brechen das Skript so nicht ab.
+        $ctx = Get-PnPContext
+        $leseRolle = Get-PnPRoleDefinition -Identity $lesen
         $kannSchreiben = @{}
         foreach ($r in $rollen) {
             Get-PnPProperty -ClientObject $r -Property BasePermissions | Out-Null
             $kannSchreiben[$r.Name] = $r.BasePermissions.Has([Microsoft.SharePoint.Client.PermissionKind]::AddListItems)
         }
-        $aenderungen = @()
-        foreach ($ra in (Get-PnPProperty -ClientObject $liste -Property RoleAssignments)) {
+        foreach ($ra in @(Get-PnPProperty -ClientObject $liste -Property RoleAssignments)) {
             Get-PnPProperty -ClientObject $ra -Property Member, RoleDefinitionBindings | Out-Null
-            $namen = @($ra.RoleDefinitionBindings | ForEach-Object { $_.Name })
             if ($ra.RoleDefinitionBindings | Where-Object { $_.RoleTypeKind -eq 'Administrator' }) { continue }
             $login = $ra.Member.LoginName.ToLowerInvariant()
             if ($berechtigt | Where-Object { $login.EndsWith("|$_") -or $login -eq $_ }) { continue }
-            $schreib = @($namen | Where-Object { $kannSchreiben[$_] })
-            if ($schreib.Count -gt 0) {
-                $aenderungen += [pscustomobject]@{ Member = $ra.Member; Rollen = $schreib }
+            $schreib = @($ra.RoleDefinitionBindings | Where-Object { $kannSchreiben[$_.Name] })
+            if ($schreib.Count -eq 0) { continue }
+            try {
+                # erst Lesen geben, dann Schreibrollen entfernen (eine Zuweisung ohne Rolle ist nicht zulässig)
+                if (-not ($ra.RoleDefinitionBindings | Where-Object { $_.Name -eq $lesen })) {
+                    $ra.RoleDefinitionBindings.Add($leseRolle)
+                }
+                foreach ($rd in $schreib) { $ra.RoleDefinitionBindings.Remove($rd) }
+                $ra.Update()
+                $ctx.ExecuteQuery()
+                Write-Host "  $($ra.Member.Title): $(($schreib | ForEach-Object Name) -join ', ') → $lesen" -ForegroundColor Yellow
+            } catch {
+                Write-Warning "Konnte Rechte von '$($ra.Member.Title)' ($($ra.Member.LoginName)) nicht ändern: $($_.Exception.Message)"
             }
         }
-        foreach ($a in $aenderungen) {
-            $ziel = if ($a.Member.PrincipalType -eq 'SharePointGroup') { @{ Group = $a.Member.Title } } else { @{ User = $a.Member.LoginName } }
-            # erst Lesen geben, dann Schreibrollen entfernen (eine Zuweisung ohne Rolle ist nicht zulässig)
-            Set-PnPListPermission -Identity $liste @ziel -AddRole $lesen | Out-Null
-            foreach ($rn in $a.Rollen) { Set-PnPListPermission -Identity $liste @ziel -RemoveRole $rn | Out-Null }
-            Write-Host "  $($a.Member.Title): $($a.Rollen -join ', ') → $lesen" -ForegroundColor Yellow
-        }
-    }
-
-    foreach ($konto in @($Dienstkonto) + $Bearbeiter) {
-        Set-PnPListPermission -Identity $liste -User $konto -AddRole $mitwirken | Out-Null
-        Write-Host "$konto hat '$mitwirken' auf der Liste." -ForegroundColor Green
     }
 } else {
     Write-Warning 'Ohne -Dienstkonto erbt die Liste die Rechte der Website: Alle Mitglieder können Einträge anlegen.'
